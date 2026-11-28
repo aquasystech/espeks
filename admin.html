@@ -837,6 +837,17 @@
                     </tbody>
                   </table>
                 </div>
+
+                <!-- REKOD PENGESAHAN KEHADIRAN AWAL (RSVP) -->
+                <div class="mt-3 pt-2 border-top">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold small text-secondary"><i class="bi bi-envelope-check text-primary me-1"></i> Pengesahan Kehadiran Awal (RSVP)</span>
+                    <span class="badge bg-info text-dark" id="rsvpWizardSummaryBadge">0 Maklum Balas</span>
+                  </div>
+                  <div id="rsvpWizardListWrap" class="small text-muted bg-light border rounded p-2" style="max-height:110px; overflow-y:auto;">
+                    Tiada maklum balas RSVP direkodkan.
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -863,7 +874,17 @@
               </div>
             </div>
             <div id="minitLaluStatusAlert" class="alert alert-info py-2 small mb-2">Memeriksa fail minit terdahulu...</div>
-            <div id="minitViewerContainer" style="height:480px; width:100%; border:1px solid #dee2e6; border-radius:6px; overflow:hidden; background:#525659; display:none;">
+            <div class="row g-2 mb-3 bg-light p-2 rounded border">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-secondary mb-1">Pencadang Pengesahan Minit Lalu</label>
+                <input type="text" id="wizardPencadangMinit" class="form-control form-control-sm" placeholder="Nama &amp; Jawatan Pencadang">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-secondary mb-1">Penyokong Pengesahan Minit Lalu</label>
+                <input type="text" id="wizardPenyokongMinit" class="form-control form-control-sm" placeholder="Nama &amp; Jawatan Penyokong">
+              </div>
+            </div>
+            <div id="minitViewerContainer" style="height:440px; width:100%; border:1px solid #dee2e6; border-radius:6px; overflow:hidden; background:#525659; display:none;">
               <iframe id="iframeMinitLalu" src="" style="width:100%; height:100%; border:none; transform-origin: top center; transition: transform 0.2s ease;"></iframe>
             </div>
           </div>
@@ -1718,6 +1739,17 @@
                 <input type="date" id="negeriPageTarikhMesyuarat" class="form-control form-control-sm" required>
               </div>
 
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary mb-1">Pencadang Minit <span class="text-danger">*</span></label>
+                  <input type="text" id="negeriPagePencadang" class="form-control form-control-sm" placeholder="Nama Pencadang" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary mb-1">Penyokong Minit <span class="text-danger">*</span></label>
+                  <input type="text" id="negeriPagePenyokong" class="form-control form-control-sm" placeholder="Nama Penyokong" required>
+                </div>
+              </div>
+
               <div class="mb-3">
                 <label class="form-label small fw-bold text-secondary mb-1">Fail Minit Mesyuarat (PDF) <span class="text-danger">*</span></label>
                 <input type="file" id="negeriPageFile" class="form-control form-control-sm" accept=".pdf" required>
@@ -1792,7 +1824,8 @@
                 <h5 class="m-0 fw-bold text-primary d-inline-block ms-2" id="evalAppIdDisplay">SPEKS-XXXX-XXXX</h5>
               </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span id="evalBtnMinitNegeriWrap"></span>
               <span class="badge bg-info text-dark px-3 py-2" id="evalStatusDisplay" style="font-size:0.8rem;">Status: Baru</span>
             </div>
           </div>
@@ -3187,7 +3220,13 @@
         let btnViewMinitHtml = '';
         let pautanMinitInduk = app['Pautan Minit Mesyuarat Induk'] || app.pautanMinitInduk || '';
         if (pautanMinitInduk && pautanMinitInduk !== '' && pautanMinitInduk !== '-') {
-            btnViewMinitHtml = ' <a href="' + pautanMinitInduk + '" target="_blank" class="btn btn-sm btn-outline-danger py-1 px-2 ms-1 fw-bold" style="font-size:0.75rem;" title="Lihat Minit Mesyuarat Induk">📄 Minit Induk</a>';
+            btnViewMinitHtml += ' <a href="' + pautanMinitInduk + '" target="_blank" class="btn btn-sm btn-outline-danger py-1 px-2 ms-1 fw-bold" style="font-size:0.75rem;" title="Lihat Minit Mesyuarat Induk">📄 Minit Induk</a>';
+        }
+
+        const isPaparanPra = (role === 'Jawatan Kuasa Pra SPeKS' || role === 'Urusetia HQ' || role === 'PIC HQ');
+        const pautanMinitNegeri = app['Pautan Minit Mesyuarat Negeri'] || app.pautanMinitNegeri || '';
+        if (isPaparanPra && (pautanMinitNegeri || (app.negeri && app.bilMesyuarat))) {
+            btnViewMinitHtml += ' <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 ms-1 fw-bold" style="font-size:0.75rem;" onclick="paparMinitNegeriModal(\'' + escapeAttrInduk(app.negeri || '') + '\', \'' + escapeAttrInduk(app.bilMesyuarat || '') + '\', \'' + escapeAttrInduk(pautanMinitNegeri) + '\')"><i class="bi bi-file-earmark-text me-1"></i>Minit Negeri</button>';
         }
 
         let agingBadgeHtml = kiraAgingBadge(app.tarikhTerimaStage || app.tarikh, app.status);
@@ -3767,6 +3806,20 @@
 
         var evalStatusEl = document.getElementById('evalStatusDisplay');
         if (evalStatusEl) evalStatusEl.innerText = 'Status: ' + (app['Status Semasa'] || 'Baru');
+
+        var minitNegeriWrap = document.getElementById('evalBtnMinitNegeriWrap');
+        if (minitNegeriWrap) {
+          const rUpper = String(r || '').toUpperCase();
+          const bolehPaparMinitNegeri = rUpper.includes('PRA') || rUpper.includes('HQ') || rUpper.includes('NEGERI');
+          const urlMN = app['Pautan Minit Mesyuarat Negeri'] || '';
+          const negMN = app['Negeri Perusahaan'] || app.negeri || '';
+          const bilMN = app['Bil Mesyuarat Jawatan Kuasa'] || '';
+          if (bolehPaparMinitNegeri && (urlMN || negMN)) {
+            minitNegeriWrap.innerHTML = `<button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="paparMinitNegeriModal('${escapeAttrInduk(negMN)}', '${escapeAttrInduk(bilMN)}', '${escapeAttrInduk(urlMN)}')"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Papar Minit Negeri &amp; Pencadang</button>`;
+          } else {
+            minitNegeriWrap.innerHTML = '';
+          }
+        }
 
         // Kawalan paparan Banner Peringatan Biru mengikut mod Urusetia
         const bannerUrusetia = document.getElementById('bannerModUrusetia');
@@ -5900,6 +5953,31 @@ function escapeHtmlInduk(value) {
         }
       })
       .dapatkanStatusKehadiranLengkapBatch(bKey);
+
+    // Muatkan juga maklum balas RSVP jemputan bagi sidang ini
+    const rsvpBadge = document.getElementById('rsvpWizardSummaryBadge');
+    const rsvpWrap = document.getElementById('rsvpWizardListWrap');
+    if (rsvpWrap) {
+      google.script.run
+        .withSuccessHandler(rsvpList => {
+          if (!rsvpList || rsvpList.length === 0) {
+            if (rsvpBadge) rsvpBadge.innerText = '0 Maklum Balas';
+            rsvpWrap.innerHTML = 'Tiada maklum balas RSVP direkodkan setakat ini.';
+            return;
+          }
+          const bilHadir = rsvpList.filter(x => x.status === 'HADIR').length;
+          const bilTidak = rsvpList.filter(x => x.status !== 'HADIR').length;
+          if (rsvpBadge) rsvpBadge.innerText = `Hadir: ${bilHadir} | Tidak Hadir: ${bilTidak}`;
+          rsvpWrap.innerHTML = rsvpList.map(x => {
+            const tag = x.status === 'HADIR'
+              ? '<span class="badge bg-success me-1">HADIR</span>'
+              : '<span class="badge bg-danger me-1">TIDAK HADIR</span>';
+            const wakilTxt = (x.wakil && x.wakil !== '-') ? ` (Wakil: ${escapeHtmlInduk(x.wakil)})` : '';
+            return `<div class="py-1 border-bottom">${tag} <b>${escapeHtmlInduk(x.nama)}</b> <span class="text-muted">(${escapeHtmlInduk(x.emel)})</span>${wakilTxt}</div>`;
+          }).join('');
+        })
+        .dapatkanSenaraiRsvpBatch(bKey);
+    }
   }
 
   async function bukaFormDaftarManualKehadiranW6() {
@@ -6231,6 +6309,8 @@ function escapeHtmlInduk(value) {
       tempat: document.getElementById('wizardTempatMesyuarat')?.value || 'Bilik Mesyuarat',
       stage: activeBatchStage || 'negeri',
       negeri: currentUser ? (currentUser.negeri || '') : '',
+      pencadangMinit: document.getElementById('wizardPencadangMinit')?.value || '',
+      penyokongMinit: document.getElementById('wizardPenyokongMinit')?.value || '',
       topikPerbincangan: kumpulTopikPerbincanganWizard()
     };
 
@@ -11638,6 +11718,85 @@ function hantarRumusanNegeriManualUI() {
           meetingKey: meetingKey
         });
     });
+  }
+
+  function paparMinitNegeriModal(negeri, bilMesyuarat, pautanMinitNegeri) {
+    Swal.fire({ title: 'Memuatkan Maklumat Minit Negeri...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    google.script.run
+      .withSuccessHandler(res => {
+        Swal.close();
+        if (!res || !res.success || !res.adaMinit) {
+          return Swal.fire('Minit Negeri Belum Dimuat Naik', 'Fail PDF Minit Mesyuarat JK SPeKS Negeri bagi permohonan ini belum dimuat naik oleh KCAN PPN.', 'info');
+        }
+
+        Swal.fire({
+          title: 'Minit Mesyuarat JK SPeKS Negeri',
+          html: `
+            <div class="text-start small">
+              <div class="p-3 bg-light rounded border mb-3">
+                <div class="mb-1"><b>Persidangan:</b> ${escapeHtmlInduk(res.tajukMinit)}</div>
+                <div class="mb-1"><b>Tarikh Muat Naik:</b> ${escapeHtmlInduk(res.tarikhMuatNaik)}</div>
+                <div class="mb-1"><b>Pencadang Minit:</b> <span class="text-primary fw-bold">${escapeHtmlInduk(res.pencadang)}</span></div>
+                <div><b>Penyokong Minit:</b> <span class="text-success fw-bold">${escapeHtmlInduk(res.penyokong)}</span></div>
+              </div>
+              <div class="text-center">
+                <a href="${escapeAttrInduk(res.urlMinit)}" target="_blank" class="btn btn-danger fw-bold px-4">
+                  <i class="bi bi-file-earmark-pdf-fill me-1"></i> Buka Fail PDF Minit Negeri
+                </a>
+              </div>
+            </div>
+          `,
+          confirmButtonColor: '#153f6a',
+          confirmButtonText: 'Tutup'
+        });
+      })
+      .withFailureHandler(err => {
+        Swal.close();
+        Swal.fire('Ralat Pelayan', err.message, 'error');
+      })
+      .dapatkanInfoMinitNegeriPermohonan({
+        negeri: negeri,
+        bilMesyuarat: bilMesyuarat,
+        pautanMinitNegeri: pautanMinitNegeri
+      });
+  }
+
+  // Pembungkus sekatan minit terdahulu sebelum menghantar e-mel jemputan mesyuarat (Perkara 12)
+  function semakMinitSebelumJemputan(stage, bilNumber, tahunMesyuarat, callbackTeruskan) {
+    const negeri = currentUser ? (currentUser.negeri || '') : '';
+    Swal.fire({ title: 'Menyemak Rekod Minit Terdahulu...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    google.script.run
+      .withSuccessHandler(res => {
+        Swal.close();
+        if (res && res.tertunggak) {
+          const targetSection = stage === 'negeri' ? 'minit-negeri' : stage === 'pra' ? 'minit-pra' : 'minit-master';
+          Swal.fire({
+            icon: 'warning',
+            title: 'Peringatan Muat Naik Minit',
+            html: `${res.message}<br><br><span class="text-danger small">Sila muat naik minit mesyuarat terdahulu sebelum menghantar e-mel jemputan baharu.</span>`,
+            showCancelButton: true,
+            confirmButtonColor: '#153f6a',
+            confirmButtonText: '<i class="bi bi-cloud-upload me-1"></i> Pergi ke Muat Naik Minit',
+            cancelButtonText: 'Tutup'
+          }).then(r => {
+            if (r.isConfirmed) showSection(targetSection);
+          });
+          return;
+        }
+        if (typeof callbackTeruskan === 'function') callbackTeruskan();
+      })
+      .withFailureHandler(() => {
+        Swal.close();
+        if (typeof callbackTeruskan === 'function') callbackTeruskan();
+      })
+      .semakMinitLepasTertunggak({
+        stage: stage,
+        bilNumber: bilNumber,
+        tahunMesyuarat: tahunMesyuarat,
+        negeri: negeri
+      });
   }
 </script>
 </body>
