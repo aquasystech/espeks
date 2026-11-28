@@ -432,6 +432,25 @@
       </div>
     </div>
 
+    <!-- PETI TINDAKAN PINTAR (SMART ACTION CENTER: TINDAKAN ANDA HARI INI) -->
+    <div id="smart-action-center" class="mb-4" style="display:none;">
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white" style="border-left: 5px solid #153f6a !important;">
+        <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary rounded-pill px-2 py-1"><i class="bi bi-bell-fill"></i></span>
+            <h6 class="fw-bold text-primary mb-0">Tindakan Anda Hari Ini (<span id="smartActionRoleLabel">-</span>)</h6>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-light btn-sm border py-0 px-2" onclick="muatPetiTindakanPintar()" title="Semak Semula">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-sm" aria-label="Tutup" onclick="document.getElementById('smart-action-center').style.display='none'"></button>
+          </div>
+        </div>
+        <div class="card-body p-3 bg-light" id="smartActionBody"></div>
+      </div>
+    </div>
+
     <!-- HQ / Executive Dashboard Section -->
     <div id="hq-stats-section" class="mb-4" style="display:none;">
 
@@ -2828,6 +2847,10 @@
         if (elSideProses) elSideProses.innerText = dlmProses;
         if (elSideLulus) elSideLulus.innerText = dlmLulus;
 
+        if (typeof muatPetiTindakanPintar === 'function') {
+          muatPetiTindakanPintar();
+        }
+
         const canSeeStats = currentUser.role === 'Jawatan Kuasa SPeKS Induk' || currentUser.role === 'Jawatan Kuasa Pra SPeKS' || currentUser.role === 'Urusetia HQ' || currentUser.role === 'FA HQ' || currentUser.role === 'Jawatan Kuasa SPeKS Negeri' || currentUser.role === 'PIC HQ';
         if (canSeeStats) {
           generateStatsAndRenderCharts();
@@ -3598,11 +3621,11 @@
         const info = document.getElementById('batch-induk-info');
         if (info) {
           if (res.meetingKey) {
-            info.innerHTML = 'Maklumat semasa batch: <b>' + res.meetingKey + '</b>' +
+            info.innerHTML = 'Maklumat semasa senarai: <b>' + res.meetingKey + '</b>' +
               (res.tarikhMesyuarat ? ' &nbsp;|&nbsp; Tarikh: <b>' + res.tarikhMesyuarat + '</b>' : '') +
-              '. Anda boleh mengemas kini maklumat ini sebelum penilaian batch diteruskan.';
+              '. Anda boleh mengemas kini maklumat ini sebelum penilaian senarai diteruskan.';
           } else {
-            info.innerHTML = 'Sila tetapkan Bil, Tahun dan Tarikh Mesyuarat sekali sahaja sebelum membuat penilaian permohonan dalam batch ini.';
+            info.innerHTML = 'Sila tetapkan Bil, Tahun dan Tarikh Mesyuarat sekali sahaja sebelum membuat penilaian permohonan dalam senarai ini.';
           }
         }
       })
@@ -3614,8 +3637,8 @@
   }
 
   function simpanBatchMesyuaratInduk() {
-    if (!currentUser || currentUser.role !== 'Urusetia HQ') {
-      return Swal.fire('Akses Ditolak', 'Hanya Urus Setia HQ boleh menetapkan maklumat batch JK SPeKS Induk.', 'error');
+   if (!currentUser || currentUser.role !== 'Urusetia HQ') {
+      return Swal.fire('Akses Ditolak', 'Hanya Urus Setia HQ boleh menetapkan maklumat senarai JK SPeKS Induk.', 'error');
     }
 
     const bilNumber = document.getElementById('batchIndukBil') ? document.getElementById('batchIndukBil').value : '';
@@ -3627,8 +3650,8 @@
     }
 
     Swal.fire({
-      title: 'Tetapkan untuk semua batch?',
-      html: 'Maklumat <b>' + bilNumber + '/' + tahunMesyuarat + '</b> akan digunakan untuk semua permohonan yang kini berstatus <b>KELULUSAN JK PRA SPEKS</b>.',
+      title: 'Tetapkan untuk semua senarai?',
+      html: 'Maklumat <b>' + bilNumber + '/' + tahunMesyuarat + '</b> akan digunakan untuk semua permohonan yang kini berstatus <b>SOKONGAN JK PRA SPEKS</b>.',
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: 'Ya, Tetapkan',
@@ -3912,10 +3935,13 @@
         var allFilesList = app.senaraiFail || app.existingFiles || [];
         var docContainer = document.getElementById('evalSenaraiDokumenPemohon');
         if (docContainer) {
-          // Asingkan foto profil pemohon jika sudah dipaparkan di Bahagian 1
+          // Asingkan foto profil pemohon & fail lampiran pegawai (fail pegawai dipaparkan di Bahagian 6)
           var filteredFiles = allFilesList.filter(function(f) {
-            var fn = (f.name || '').toLowerCase();
-            return !fn.includes('[foto]') && !fn.includes('gambar pemohon') && !fn.includes('foto pemohon');
+            var rawFn = String(f.name || '').trim();
+            var fn = rawFn.toLowerCase();
+            var isFoto = fn.includes('[foto]') || fn.includes('gambar pemohon') || fn.includes('foto pemohon');
+            var isOfficerFile = /^\[(FA PPD|KDP PPD|FA PPN|KCAN PPN|Jawatan Kuasa|Urusetia|Urus Setia|PIC HQ)/i.test(rawFn);
+            return !isFoto && !isOfficerFile;
           });
 
           // Tentukan label dokumen No. 3 berdasarkan Jenis Pemohon
@@ -3979,6 +4005,31 @@
         // ── 6. FIELD PENILAIAN, MESYUARAT & PERUNTUKAN ──
         document.getElementById('eval-comment').value = app['Catatan (' + r + ')'] || '';
         document.getElementById('eval-comment').disabled = isLocked;
+
+        // Papar fail laporan lawatan tapak / dokumen sokongan yang pernah dimuat naik oleh pegawai
+        var officerPreviewEl = document.getElementById('officerFilesPreviewList');
+        if (officerPreviewEl) {
+          var officerUploadedFiles = (app.senaraiFail || []).filter(function(f) {
+            var fn = String(f.name || '').trim();
+            return /^\[(FA PPD|KDP PPD|FA PPN|KCAN PPN|Jawatan Kuasa|Urusetia|Urus Setia|PIC HQ)/i.test(fn);
+          });
+
+          if (officerUploadedFiles.length > 0) {
+            officerPreviewEl.innerHTML =
+              '<div class="small fw-bold text-primary mb-1"><i class="bi bi-paperclip me-1"></i>Fail Pegawai Telah Dimuat Naik (' + officerUploadedFiles.length + '):</div>' +
+              '<div class="d-flex flex-column gap-1">' +
+              officerUploadedFiles.map(function(f) {
+                var cleanName = escapeHtmlInduk(f.name || 'Lampiran Pegawai');
+                var safeUrl = escapeAttrInduk(f.url || '#');
+                return '<a href="' + safeUrl + '" target="_blank" class="btn btn-sm btn-outline-primary text-start py-1 px-2 text-truncate" style="font-size:0.75rem;" title="' + cleanName + '">' +
+                  '<i class="bi bi-file-earmark-check-fill me-1"></i>' + cleanName +
+                '</a>';
+              }).join('') +
+              '</div>';
+          } else {
+            officerPreviewEl.innerHTML = '<small class="text-muted fst-italic" style="font-size:0.73rem;">Tiada lampiran pegawai terdahulu direkodkan.</small>';
+          }
+        }
 
         var valKategori = app['Kategori Projek'] || '';
         var selKategori = document.getElementById('kategoriProjek');
@@ -5717,6 +5768,85 @@ function escapeHtmlInduk(value) {
     });
   }
 
+  let smartActionAlertsCache = [];
+
+  function muatPetiTindakanPintar() {
+    if (!currentUser) return;
+    const container = document.getElementById('smart-action-center');
+    const bodyEl = document.getElementById('smartActionBody');
+    const roleEl = document.getElementById('smartActionRoleLabel');
+    if (!container || !bodyEl) return;
+
+    if (roleEl) roleEl.innerText = String(currentUser.role || '').replace(/Urusetia/gi, 'Urus Setia');
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success || !Array.isArray(res.alerts) || res.alerts.length === 0) {
+          container.style.display = 'none';
+          smartActionAlertsCache = [];
+          return;
+        }
+
+        smartActionAlertsCache = res.alerts;
+        container.style.display = 'block';
+
+        bodyEl.innerHTML = `<div class="row g-2">` + res.alerts.map((a, idx) => {
+          const borderClass = a.level === 'danger' ? 'border-danger' : a.level === 'warning' ? 'border-warning' : a.level === 'info' ? 'border-info' : 'border-primary';
+          const btnClass = a.level === 'danger' ? 'btn-danger' : a.level === 'warning' ? 'btn-warning text-dark' : a.level === 'info' ? 'btn-info text-dark' : 'btn-primary';
+          const iconColor = a.level === 'danger' ? 'text-danger' : a.level === 'warning' ? 'text-warning-emphasis' : a.level === 'info' ? 'text-info-emphasis' : 'text-primary';
+
+          return `
+            <div class="col-md-6">
+              <div class="p-3 bg-white rounded-3 border ${borderClass} h-100 d-flex flex-column justify-content-between shadow-sm">
+                <div class="mb-2">
+                  <div class="fw-bold small ${iconColor} mb-1">
+                    <i class="bi ${escapeAttrInduk(a.icon || 'bi-exclamation-circle-fill')} me-1"></i> ${escapeHtmlInduk(a.title)}
+                  </div>
+                  <div class="text-muted" style="font-size: 0.78rem; line-height: 1.4;">${a.desc}</div>
+                </div>
+                <div class="text-end mt-1">
+                  <button type="button" class="btn btn-sm ${btnClass} fw-bold px-3 rounded-pill" onclick="laksanaTindakanPintar(${idx})">
+                    ${escapeHtmlInduk(a.btnLabel || 'Ambil Tindakan')} <i class="bi bi-arrow-right ms-1"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      })
+      .dapatkanPetiTindakanPintar({
+        role: currentUser.role,
+        emel: currentUser.emel,
+        negeri: currentUser.negeri || '',
+        daerah: currentUser.daerah || ''
+      });
+  }
+
+  function laksanaTindakanPintar(idx) {
+    const item = smartActionAlertsCache[idx];
+    if (!item) return;
+
+    if (item.actionType === 'OPEN_EDARAN_INDUK') {
+      bukaModalEdaranRasmiInduk();
+    } else if (item.actionType === 'OPEN_BATCH' && item.stage) {
+      bukaHalamanBatch(item.stage);
+    } else if (item.actionType === 'FILTER_STATUS' && item.filterValue) {
+      showSection('table');
+      const selStatus = document.getElementById('filterStatus');
+      if (selStatus) {
+        selStatus.value = item.filterValue;
+        filterTable();
+      }
+      document.getElementById('main-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (item.actionType === 'SCROLL_INDUK_PANEL') {
+      showSection('table');
+      document.getElementById('jk-induk-bulk-action-bar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      showSection('table');
+      document.getElementById('main-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   // ── WIZARD CONTROLLER: PENGURUSAN LANGKAH 1 HINGGA 6 ──
   let wizardCurrentStep = 1;
   let wizardIframeZoom = 1.0;
@@ -5725,7 +5855,7 @@ function escapeHtmlInduk(value) {
     const cfg = batchStageConfig[stage];
     const allowedRoles = Array.isArray(cfg?.role) ? cfg.role : [cfg?.role];
     if (!cfg || !currentUser || !allowedRoles.includes(currentUser.role)) {
-      return Swal.fire('Akses Ditolak', 'Akaun ini tidak dibenarkan membuka halaman batch tersebut.', 'error');
+      return Swal.fire('Akses Ditolak', 'Akaun ini tidak dibenarkan membuka halaman senarai penilaian tersebut.', 'error');
     }
 
     activeBatchStage = stage;
