@@ -2570,7 +2570,8 @@
     'KEMASKINI_PEMOHON': 'KEMASKINI PEMOHON',
     'DISOKONG_PPD': 'DISOKONG FA PPD',
     'DISOKONG_PPN': 'DISOKONG FA PPN',
-    'KELULUSAN JK PRA SPEKS HQ': 'KELULUSAN JK PRA SPEKS'
+    'KELULUSAN JK PRA SPEKS': 'SOKONGAN JK PRA SPEKS',
+    'KELULUSAN JK PRA SPEKS HQ': 'SOKONGAN JK PRA SPEKS'
   };
 
   const statusLabels = {
@@ -2581,9 +2582,14 @@
     'DISOKONG FA PPN': 'Disokong FA PPN',
     'DISOKONG KCAN PPN': 'Disokong KCAN PPN',
     'DISAHKAN JAWATAN KUASA SPEKS NEGERI': 'Disahkan Jawatan Kuasa SPeKS Negeri',
-    'DISOKONG URUS SETIA HQ': 'Disokong Urus Setia HQ',
+    'DISOKONG URUSETIA HQ': 'Disokong Urus Setia HQ',
     'DISOKONG PIC HQ': 'Disokong PIC HQ',
-    'KELULUSAN JK PRA SPEKS': 'Kelulusan JK Pra SPeKS',
+    'SOKONGAN JK PRA SPEKS': 'Sokongan JK Pra SPeKS',
+    'KELULUSAN JK PRA SPEKS': 'Sokongan JK Pra SPeKS',
+    'KIV (TANGGUH)': 'KIV (Tangguh)',
+    'KIV (JK SPEKS NEGERI)': 'KIV (JK SPeKS Negeri)',
+    'KIV (JK PRA SPEKS)': 'KIV (JK Pra SPeKS)',
+    'KIV (JK SPEKS INDUK)': 'KIV (JK SPeKS Induk)',
     'PELARASAN HARGA PEROLEHAN': 'Pelarasan Harga Perolehan',
     'MENUNGGU PENGESAHAN JK SPEKS INDUK': 'Menunggu Pengesahan JK SPeKS Induk',
     'DILULUSKAN': 'Diluluskan',
@@ -2944,7 +2950,7 @@
         return (st === 'DISOKONG FA PPN' || st === 'TIDAK DISOKONG FA PPN');
       } 
       else if (role === 'Jawatan Kuasa SPeKS Negeri') {
-        return (st === 'DISOKONG KCAN PPN' || st === 'TIDAK DISOKONG KCAN PPN');
+        return (st === 'DISOKONG KCAN PPN' || st === 'TIDAK DISOKONG KCAN PPN' || st === 'KIV (JK SPEKS NEGERI)' || st === 'KIV (TANGGUH)');
       } 
       else if (role === 'PIC HQ') {
         const assignedPicEmail = String(app.picHQAssigned || '').trim().toLowerCase();
@@ -2953,16 +2959,16 @@
         const isDisokongNegeri = (
           st === 'DISAHKAN JAWATAN KUASA SPEKS NEGERI' || 
           st === 'DISOKONG JAWATAN KUASA SPEKS NEGERI' ||
-          st === 'TIDAK DISOKONG JAWATAN KUASA SPEKS NEGERI' // <-- TAMBAH STATUS INI
+          st === 'TIDAK DISOKONG JAWATAN KUASA SPEKS NEGERI'
         );
         
         return (isAssignedToThisPic && isDisokongNegeri);
       }
       else if (role === 'Jawatan Kuasa Pra SPeKS') {
-        return (st === 'DISOKONG PIC HQ' || st === 'TIDAK DISOKONG PIC HQ'); // <-- TAMBAH STATUS INI
+        return (st === 'DISOKONG PIC HQ' || st === 'TIDAK DISOKONG PIC HQ' || st === 'KIV (JK PRA SPEKS)' || st === 'KIV (TANGGUH)');
       } 
       else if (role === 'Urusetia HQ') {
-        return (st === 'KELULUSAN JK PRA SPEKS' || st === 'PELARASAN HARGA PEROLEHAN');
+        return (st === 'SOKONGAN JK PRA SPEKS' || st === 'KELULUSAN JK PRA SPEKS' || st === 'PELARASAN HARGA PEROLEHAN' || st === 'KIV (JK SPEKS INDUK)' || st === 'KIV (TANGGUH)');
       }
       else if (role === 'Jawatan Kuasa SPeKS Induk') {
         return (st === 'MENUNGGU PENGESAHAN JK SPEKS INDUK');
@@ -3217,11 +3223,11 @@
           dropdownPicHQHtml +
 
           '<td><div class="d-flex align-items-center flex-wrap gap-1">' +
-          ((role === 'Urusetia HQ' && (st === 'KELULUSAN JK PRA SPEKS' || st === 'PELARASAN HARGA PEROLEHAN'))
+         ((role === 'Urusetia HQ' && (st === 'SOKONGAN JK PRA SPEKS' || st === 'KELULUSAN JK PRA SPEKS' || st === 'PELARASAN HARGA PEROLEHAN' || st === 'KIV (JK SPEKS INDUK)'))
             ? '<button type="button" class="btn btn-sm ' + (st === 'PELARASAN HARGA PEROLEHAN' ? 'btn-warning text-dark fw-bold' : 'btn-success') + ' py-1 px-2" onclick="bukaHalamanBatch(\'induk\')">' + (st === 'PELARASAN HARGA PEROLEHAN' ? 'Penilaian Pelarasan Induk' : 'Pengurusan Senarai Induk') + '</button>'
-            : (role === 'Jawatan Kuasa SPeKS Negeri' && (st === 'DISOKONG KCAN PPN' || st === 'TIDAK DISOKONG KCAN PPN'))
+            : (role === 'Jawatan Kuasa SPeKS Negeri' && (st === 'DISOKONG KCAN PPN' || st === 'TIDAK DISOKONG KCAN PPN' || st === 'KIV (JK SPEKS NEGERI)'))
               ? '<button type="button" class="btn btn-sm btn-success py-1 px-2" onclick="bukaHalamanBatch(\'negeri\')">Penilaian JK SPeKS Negeri</button>'
-              : (role === 'Jawatan Kuasa Pra SPeKS' && (st === 'DISOKONG PIC HQ' || st === 'TIDAK DISOKONG PIC HQ'))
+              : (role === 'Jawatan Kuasa Pra SPeKS' && (st === 'DISOKONG PIC HQ' || st === 'TIDAK DISOKONG PIC HQ' || st === 'KIV (JK PRA SPEKS)'))
                 ? '<button type="button" class="btn btn-sm btn-success py-1 px-2" onclick="bukaHalamanBatch(\'pra\')">Penilaian JK Pra SPeKS</button>'
                 : (actionType === 'confirm-induk'
                   ? '<button type="button" class="btn btn-sm ' + btnClass + ' py-1 px-3" onclick="openEval(\'' + app.id + '\', \'confirm-induk\')">' + btnLabel + '</button>'
@@ -3725,12 +3731,12 @@
 
         var isPelarasanHargaInduk = (statusSemasaNorm === 'PELARASAN HARGA PEROLEHAN');
         // Urusetia HQ dibenarkan menilai bagi pihak JK Induk atau JK Pra SPeKS
-        var isUrusetiaHQPenilai = (r === 'Urusetia HQ' && (statusSemasaNorm === 'KELULUSAN JK PRA SPEKS' || isPelarasanHargaInduk));
-        var isUrusetiaPraPenilai = (r === 'Urusetia HQ' && (activeBatchStage === 'pra' || statusSemasaNorm === 'DISOKONG PIC HQ' || statusSemasaNorm === 'TIDAK DISOKONG PIC HQ'));
+        var isUrusetiaHQPenilai = (r === 'Urusetia HQ' && (statusSemasaNorm === 'SOKONGAN JK PRA SPEKS' || statusSemasaNorm === 'KELULUSAN JK PRA SPEKS' || statusSemasaNorm === 'KIV (JK SPEKS INDUK)' || isPelarasanHargaInduk));
+        var isUrusetiaPraPenilai = (r === 'Urusetia HQ' && (activeBatchStage === 'pra' || statusSemasaNorm === 'DISOKONG PIC HQ' || statusSemasaNorm === 'TIDAK DISOKONG PIC HQ' || statusSemasaNorm === 'KIV (JK PRA SPEKS)'));
         window.isUrusetiaPraPenilaiGlobal = isUrusetiaPraPenilai;
 
         // KCAN PPN bertindak sebagai Urusetia bagi JK SPeKS Negeri apabila menilai dalam fasa mesyuarat negeri
-        var isUrusetiaNegeriPenilai = (r === 'KCAN PPN' && (activeBatchStage === 'negeri' || statusSemasaNorm === 'DISOKONG KCAN PPN' || statusSemasaNorm === 'TIDAK DISOKONG KCAN PPN'));
+        var isUrusetiaNegeriPenilai = (r === 'KCAN PPN' && (activeBatchStage === 'negeri' || statusSemasaNorm === 'DISOKONG KCAN PPN' || statusSemasaNorm === 'TIDAK DISOKONG KCAN PPN' || statusSemasaNorm === 'KIV (JK SPEKS NEGERI)'));
         window.isUrusetiaNegeriPenilaiGlobal = isUrusetiaNegeriPenilai;
 
         var assignedPicEmail = String(app['PIC HQ Assigned'] || app.picHQAssigned || '').trim().toLowerCase();
@@ -4099,19 +4105,25 @@
           } 
           else if (isUrusetiaPraPenilai) {
             footerBtns.innerHTML = `
+              <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" onclick="handleKIV('KIV (JK PRA SPEKS)')">
+                <i class="bi bi-pause-circle-fill me-1"></i> KIV (Tangguh)
+              </button>
               <button type="button" class="btn btn-warning btn-sm fw-bold px-3 text-dark" onclick="saveData('KEMASKINI_PEMOHON')">
                 <i class="bi bi-arrow-counterclockwise me-1"></i> Minta Pindaan Pemohon
               </button>
               <button type="button" class="btn btn-danger btn-sm fw-bold px-3" onclick="handleTolak()">
                 <i class="bi bi-x-circle me-1"></i> Tidak Sokong
               </button>
-              <button type="button" class="btn btn-success btn-sm fw-bold px-4 shadow-sm" onclick="saveData('KELULUSAN JK PRA SPEKS')">
-                <i class="bi bi-check-circle-fill me-1"></i> Kelulusan JK Pra SPeKS
+              <button type="button" class="btn btn-success btn-sm fw-bold px-4 shadow-sm" onclick="saveData('SOKONGAN JK PRA SPEKS')">
+                <i class="bi bi-check-circle-fill me-1"></i> Sokongan JK Pra SPeKS
               </button>
             `;
           }
           else if (isUrusetiaHQPenilai && isPelarasanHargaInduk) {
             footerBtns.innerHTML = `
+              <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" onclick="handleKIV('KIV (JK SPEKS INDUK)')">
+                <i class="bi bi-pause-circle-fill me-1"></i> KIV (Tangguh)
+              </button>
               <button type="button" class="btn btn-outline-danger btn-sm fw-bold px-3" onclick="handleTolak()" title="Membatalkan keseluruhan permohonan secara muktamad">
                 <i class="bi bi-slash-circle me-1"></i> Batal Permohonan Sepenuhnya
               </button>
@@ -4125,6 +4137,9 @@
           }
           else if (isUrusetiaHQPenilai) {
             footerBtns.innerHTML = `
+              <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" onclick="handleKIV('KIV (JK SPEKS INDUK)')">
+                <i class="bi bi-pause-circle-fill me-1"></i> KIV (Tangguh)
+              </button>
               <button type="button" class="btn btn-warning btn-sm fw-bold px-3 text-dark" onclick="saveData('KEMASKINI_PEMOHON')">
                 <i class="bi bi-arrow-counterclockwise me-1"></i> Minta Pindaan Pemohon
               </button>
@@ -4137,7 +4152,7 @@
             `;
           }
           else if (isUrusetiaNegeriPenilai) {
-            // KCAN PPN BERTINDAK SEBAGAI URUSETIA MESYUARAT NEGERI
+            // KCAN PPN BERTINDAK SEBAGAI URUS SETIA MESYUARAT NEGERI
             const isTidakDisokongNegeri = statusSemasaNorm.includes('TIDAK DISOKONG');
             if (isTidakDisokongNegeri) {
               footerBtns.innerHTML = `
@@ -4145,6 +4160,9 @@
                   <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1 fw-bold" style="font-size:0.75rem;">
                     <i class="bi bi-shield-lock-fill me-1"></i> Permohonan Tidak Disokong (Kunci Penuh)
                   </span>
+                  <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" onclick="handleKIV('KIV (JK SPEKS NEGERI)')">
+                    <i class="bi bi-pause-circle-fill me-1"></i> KIV (Tangguh)
+                  </button>
                   <button type="button" class="btn btn-primary btn-sm fw-bold px-4 shadow-sm" onclick="saveData('TIDAK DISOKONG JAWATAN KUASA SPEKS NEGERI')">
                     <i class="bi bi-arrow-right-circle-fill me-1"></i> Bawa Ke HQ (Tidak Disokong JK SPeKS Negeri)
                   </button>
@@ -4152,6 +4170,9 @@
               `;
             } else {
               footerBtns.innerHTML = `
+                <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" onclick="handleKIV('KIV (JK SPEKS NEGERI)')">
+                  <i class="bi bi-pause-circle-fill me-1"></i> KIV (Tangguh)
+                </button>
                 <button type="button" class="btn btn-warning btn-sm fw-bold px-3 text-dark" onclick="saveData('KEMASKINI_PEMOHON')">
                   <i class="bi bi-arrow-counterclockwise me-1"></i> Minta Pindaan Pemohon
                 </button>
@@ -4243,8 +4264,8 @@
               let statusSahkan = '';
 
               if (r === 'Jawatan Kuasa Pra SPeKS') {
-                labelSahkan = 'Kelulusan JK Pra SPeKS';
-                statusSahkan = 'KELULUSAN JK PRA SPEKS';
+                labelSahkan = 'Sokongan JK Pra SPeKS';
+                statusSahkan = 'SOKONGAN JK PRA SPEKS';
               } else if (r === 'PIC HQ') {
                 labelSahkan = 'Sahkan dan Sokong (PIC HQ)';
                 statusSahkan = 'DISOKONG PIC HQ';
@@ -4271,6 +4292,9 @@
               }
 
               footerBtns.innerHTML = `
+                <button type="button" class="btn btn-secondary btn-sm fw-bold px-3" onclick="handleKIV('KIV (TANGGUH)')">
+                  <i class="bi bi-pause-circle-fill me-1"></i> KIV (Tangguh)
+                </button>
                 <button type="button" class="btn btn-warning btn-sm fw-bold px-3 text-dark" onclick="saveData('KEMASKINI_PEMOHON')">
                   <i class="bi bi-arrow-counterclockwise me-1"></i> Minta Pindaan Pemohon
                 </button>
@@ -5498,22 +5522,147 @@ function escapeHtmlInduk(value) {
    induk: { 
       title: 'SENARAI PENILAIAN JK SPEKS INDUK', 
       role: ['Urusetia HQ'], 
-      status: ['Kelulusan JK Pra SPeKS', 'Pelarasan Harga Perolehan'], 
-      description: 'Permohonan berstatus Kelulusan JK Pra SPeKS dan Pelarasan Harga Perolehan sahaja.' 
+      status: ['Sokongan JK Pra SPeKS', 'Kelulusan JK Pra SPeKS', 'Pelarasan Harga Perolehan', 'KIV (JK SPeKS Induk)'], 
+      description: 'Permohonan berstatus Sokongan JK Pra SPeKS, Pelarasan Harga Perolehan, dan KIV sidang Induk.' 
     },
     negeri: { 
       title: 'SENARAI PENILAIAN JK SPEKS NEGERI', 
       role: ['KCAN PPN', 'Jawatan Kuasa SPeKS Negeri'], 
-      status: ['Disokong KCAN PPN', 'Tidak Disokong KCAN PPN'], 
-      description: 'Permohonan berstatus Disokong/Tidak Disokong KCAN PPN bagi negeri akaun ini sahaja.' 
+      status: ['Disokong KCAN PPN', 'Tidak Disokong KCAN PPN', 'KIV (JK SPeKS Negeri)'], 
+      description: 'Permohonan berstatus Disokong/Tidak Disokong KCAN PPN dan KIV bagi negeri akaun ini sahaja.' 
     },
     pra: { 
       title: 'SENARAI PENILAIAN JK PRA SPEKS', 
       role: ['Jawatan Kuasa Pra SPeKS', 'Urusetia HQ'], 
-      status: ['Disokong PIC HQ', 'Tidak Disokong PIC HQ'], 
-      description: 'Permohonan berstatus Disokong/Tidak Disokong PIC HQ sahaja.' 
+      status: ['Disokong PIC HQ', 'Tidak Disokong PIC HQ', 'KIV (JK Pra SPeKS)'], 
+      description: 'Permohonan berstatus Disokong/Tidak Disokong PIC HQ dan KIV sidang Pra SPeKS.' 
     }
   };
+
+  function handleKIV(statusKivTarget) {
+    if (!activeApp || !currentUser) return;
+    const statusKiv = statusKivTarget || 'KIV (TANGGUH)';
+
+    Swal.fire({
+      title: 'Tangguhkan Permohonan (KIV)?',
+      html: 'Permohonan ini akan direkodkan sebagai <b>' + escapeHtmlInduk(statusKiv) + '</b> dan dikekalkan dalam senarai aktif untuk dibentangkan semula.',
+      input: 'textarea',
+      inputPlaceholder: 'Masukkan catatan / maklumat tambahan yang diperlukan sebelum keputusan dibuat...',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#475569',
+      confirmButtonText: 'Simpan sebagai KIV',
+      cancelButtonText: 'Batal',
+      inputValidator: (v) => !v && 'Sila masukkan sebab atau catatan KIV.'
+    }).then(res => {
+      if (!res.isConfirmed || !res.value) return;
+      const commentBox = document.getElementById('eval-comment');
+      if (commentBox) commentBox.value = '[KIV] ' + res.value.trim();
+      saveData(statusKiv);
+    });
+  }
+
+  function bukaModalEdaranRasmiInduk() {
+    if (!currentUser || currentUser.role !== 'Urusetia HQ') {
+      return Swal.fire('Akses Ditolak', 'Hanya Urus Setia HQ dibenarkan mengakses fungsi ini.', 'error');
+    }
+
+    const modalEl = document.getElementById('modalEdaranRasmiInduk');
+    if (modalEl) {
+      const m = bootstrap.Modal.getOrCreateInstance(modalEl);
+      m.show();
+    }
+
+    const tbody = document.getElementById('tbodyEdaranRasmiInduk');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm text-success me-2"></div>Memuatkan senarai sesi disahkan Pengerusi...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success || !res.sessions || res.sessions.length === 0) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Tiada sesi mesyuarat JK SPeKS Induk yang telah disahkan Pengerusi ditemui.</td></tr>';
+          return;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = res.sessions.map(s => {
+            const statusBadge = s.sudahDiedar
+              ? `<span class="badge bg-success">Telah Diedar (${escapeHtmlInduk(s.tarikhEdar)})</span>`
+              : `<span class="badge bg-warning text-dark">Menunggu Pelepasan Urus Setia</span>`;
+
+            const btnEdar = s.sudahDiedar
+              ? `<button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="laksanaEdaranRasmiInduk('${escapeAttrInduk(s.meetingKey)}', true)">Hantar Semula</button>`
+              : `<button type="button" class="btn btn-sm btn-success fw-bold shadow-sm" onclick="laksanaEdaranRasmiInduk('${escapeAttrInduk(s.meetingKey)}', false)"><i class="bi bi-send-fill me-1"></i> Edar Sekarang</button>`;
+
+            return `
+              <tr>
+                <td>
+                  <strong class="text-primary d-block">${escapeHtmlInduk(s.meetingKey)}</strong>
+                  <small class="text-muted">Tarikh Sidang: ${escapeHtmlInduk(s.tarikhMesyuarat)}</small>
+                </td>
+                <td class="text-center">
+                  <span class="d-block fw-semibold">${escapeHtmlInduk(s.pengesah)}</span>
+                  <small class="text-muted">${escapeHtmlInduk(s.tarikhPengesahan)}</small>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Lulus: ${Number(s.jumlahLulus || 0)}</span>
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Tolak: ${Number(s.jumlahTidakLulus || 0)}</span>
+                </td>
+                <td class="text-center">${statusBadge}</td>
+                <td class="text-center">${btnEdar}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      })
+      .withFailureHandler(err => {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-3">Ralat: ${escapeHtmlInduk(err.message)}</td></tr>`;
+      })
+      .dapatkanSenaraiEdaranRasmiInduk({ role: currentUser.role });
+  }
+
+  function laksanaEdaranRasmiInduk(meetingKey, hantarSemula) {
+    Swal.fire({
+      title: hantarSemula ? 'Hantar Semula Keputusan Rasmi?' : 'Edarkan Keputusan Rasmi Sekarang?',
+      html: `Sistem akan menghantar e-mel keputusan rasmi bagi <b>${escapeHtmlInduk(meetingKey)}</b> kepada:<br><br>` +
+            `<ul class="text-start small mb-0">` +
+            `<li><b>Pemohon</b> (Keputusan akhir permohonan)</li>` +
+            `<li><b>FA PPD &amp; KDP PPD</b> (Senarai operasi daerah)</li>` +
+            `<li><b>FA PPN &amp; KCAN PPN</b> (Senarai operasi negeri)</li>` +
+            `<li><b>Pengarah Perikanan Negeri / JK SPeKS Negeri</b> (Perincian penuh item &amp; nilai RM)</li>` +
+            `</ul>`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#198754',
+      confirmButtonText: 'Ya, Edar E-mel Rasmi',
+      cancelButtonText: 'Batal'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+
+      Swal.fire({ title: 'Mengedarkan E-mel Rasmi...', text: 'Sila tunggu sehingga semua e-mel selesai dihantar.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.close();
+          if (res && res.success) {
+            Swal.fire('Edaran Rasmi Selesai', res.message, 'success');
+            bukaModalEdaranRasmiInduk();
+          } else {
+            Swal.fire('Perhatian', res ? res.message : 'Gagal mengedarkan keputusan.', 'warning');
+          }
+        })
+        .withFailureHandler(err => {
+          Swal.close();
+          Swal.fire('Ralat Pelayan', err.message, 'error');
+        })
+        .edarKeputusanRasmiIndukOlehUrusetia({
+          role: currentUser.role,
+          emel: currentUser.emel,
+          namaPegawai: currentUser.nama || currentUser.emel,
+          meetingKey: meetingKey,
+          hantarSemula: !!hantarSemula
+        });
+    });
+  }
 
   // ── WIZARD CONTROLLER: PENGURUSAN LANGKAH 1 HINGGA 6 ──
   let wizardCurrentStep = 1;
