@@ -729,7 +729,7 @@
           </button>
         </div>
 
-        <!-- STEPPER INDICATOR (1 - 6) -->
+        <!-- STEPPER INDICATOR (1 - 7) -->
         <div class="d-flex justify-content-between align-items-center mb-4 p-2 bg-light rounded-3 overflow-x-auto text-nowrap gap-2" id="wizardStepper">
           <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3 step-pill active" onclick="bukaStepWizard(1)">1. Tetapan Mesyuarat</button>
           <i class="bi bi-chevron-right text-muted"></i>
@@ -741,7 +741,9 @@
           <i class="bi bi-chevron-right text-muted"></i>
           <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(5)">5. Hal-Hal Lain</button>
           <i class="bi bi-chevron-right text-muted"></i>
-          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(6)">6. Selesai & Draf Minit</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(6)">6. Imbasan QR Lewat</button>
+          <i class="bi bi-chevron-right text-muted"></i>
+          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(7)">7. Selesai &amp; Draf Minit</button>
         </div>
 
         <!-- ======================================================== -->
@@ -874,12 +876,7 @@
           <div class="card border mb-3 shadow-sm rounded-3">
             <div class="card-header bg-light fw-bold small d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
               <span><i class="bi bi-list-check text-primary me-1"></i> Langkah 4: Penilaian Permohonan Layak</span>
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" id="btnHantarRumusanNegeriManual" class="btn btn-sm btn-primary fw-bold shadow-sm" style="display:none;" onclick="hantarRumusanNegeriManualUI()">
-                  <i class="bi bi-envelope-check-fill me-1"></i> Selesai Penilaian &amp; Maklumkan Urus Setia HQ
-                </button>
-                <span class="badge bg-primary rounded-pill px-3 py-1" id="assessment-batch-active-count">0 Permohonan</span>
-              </div>
+              <span class="badge bg-primary rounded-pill px-3 py-1" id="assessment-batch-active-count">0 Permohonan</span>
             </div>
             <div class="table-responsive">
               <table class="table table-sm table-hover align-middle mb-0">
@@ -912,7 +909,7 @@
           <div class="card border p-3 rounded-3 shadow-sm bg-white mb-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <div>
-                <h6 class="fw-bold text-primary m-0"><i class="bi bi-chat-square-text me-2"></i>Langkah 5: Perkara Berbangkit & Hal-Hal Lain</h6>
+                <h6 class="fw-bold text-primary m-0"><i class="bi bi-chat-square-text me-2"></i>Langkah 5: Perkara Berbangkit &amp; Hal-Hal Lain</h6>
                 <small class="text-muted">Masukkan topik isu atau perbincangan dasar yang dibangkitkan semasa mesyuarat.</small>
               </div>
               <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="tambahBarisTopikPerbincangan()">
@@ -925,14 +922,79 @@
           </div>
           <div class="d-flex justify-content-between">
             <button type="button" class="btn btn-outline-secondary" onclick="bukaStepWizard(4)"><i class="bi bi-arrow-left me-1"></i> Kembali</button>
-            <button type="button" class="btn btn-primary fw-bold px-4" onclick="bukaStepWizard(6)">Seterusnya (Selesai & Jana Minit) <i class="bi bi-arrow-right ms-1"></i></button>
+            <button type="button" class="btn btn-primary fw-bold px-4" onclick="bukaStepWizard(6)">Seterusnya (Semakan &amp; QR Lewat) <i class="bi bi-arrow-right ms-1"></i></button>
           </div>
         </div>
 
         <!-- ======================================================== -->
-        <!-- PAGE 6: SELESAI & JANA DRAF MINIT GOOGLE DOCS            -->
+        <!-- PAGE 6: SEMAKAN & IMBASAN QR KEHADIRAN LEWAT             -->
         <!-- ======================================================== -->
         <div class="wizard-page" id="wizardPage6" style="display:none;">
+          <div class="card border p-3 rounded-3 shadow-sm bg-white mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 border-bottom pb-2">
+              <div>
+                <h6 class="fw-bold text-primary m-0"><i class="bi bi-qr-code-scan me-2"></i>Langkah 6: Semakan Kehadiran &amp; Imbasan QR Lewat</h6>
+                <small class="text-muted">Paparkan semula Kod QR kepada ahli mesyuarat yang hadir lewat sebelum menutup mesyuarat supaya nama mereka direkodkan dalam minit dan menerima edaran minit rasmi.</small>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="bukaFormDaftarManualKehadiranW6()">
+                <i class="bi bi-person-plus-fill me-1"></i> + Daftar Manual
+              </button>
+            </div>
+
+            <!-- Amaran Ahli Dijemput Belum Imbas QR -->
+            <div id="alertBelumImbasQrW6" class="alert alert-warning py-2 px-3 small mb-3" style="display:none;"></div>
+
+            <div class="row g-4 align-items-center">
+              <div class="col-md-4 text-center border-end">
+                <div class="bg-white p-2 rounded border d-inline-block shadow-sm mb-2">
+                  <img id="qrWizardLateImage" src="" alt="Kod QR Kehadiran Lewat" style="width:190px; height:190px; object-fit:contain;">
+                </div>
+                <div class="small fw-bold text-dark mt-1" id="qrWizardLateBatchTitle">-</div>
+                <small class="text-muted d-block">Imbas Kod QR untuk daftar kehadiran lewat</small>
+                <a id="btnBukaLinkQrLateWizard" href="#" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill mt-2">
+                  <i class="bi bi-box-arrow-up-right me-1"></i> Buka Pautan Manual
+                </a>
+              </div>
+
+              <div class="col-md-8">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-bold small text-dark"><i class="bi bi-people-fill text-success me-1"></i> Senarai Keseluruhan Ahli Hadir</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success rounded-pill px-3 py-1" id="qrWizardLateCount">0 Orang Hadir</span>
+                    <button type="button" class="btn btn-sm btn-light border" onclick="muatKehadiranWizardRealtime()" title="Muat Semula">
+                      <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive border rounded bg-light" style="max-height:260px; overflow-y:auto;">
+                  <table class="table table-sm table-hover align-middle mb-0 small">
+                    <thead class="table-light sticky-top">
+                      <tr>
+                        <th class="text-center" style="width:35px;">Bil</th>
+                        <th>Nama Ahli</th>
+                        <th>Jawatan / Penempatan</th>
+                        <th class="text-end" style="width:85px;">Masa</th>
+                      </tr>
+                    </thead>
+                    <tbody id="qrWizardLateTableBody">
+                      <tr><td colspan="4" class="text-center text-muted py-3">Menyemak rekod kehadiran...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" onclick="bukaStepWizard(5)"><i class="bi bi-arrow-left me-1"></i> Kembali</button>
+            <button type="button" class="btn btn-primary fw-bold px-4" onclick="bukaStepWizard(7)">Seterusnya (Selesai &amp; Jana Minit) <i class="bi bi-arrow-right ms-1"></i></button>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- PAGE 7: SELESAI & JANA DRAF MINIT GOOGLE DOCS            -->
+        <!-- ======================================================== -->
+        <div class="wizard-page" id="wizardPage7" style="display:none;">
           <div class="card border-0 p-4 rounded-4 shadow-sm bg-white mb-3 text-center">
             <div class="mb-3">
               <div class="p-3 bg-success bg-opacity-10 text-success rounded-circle d-inline-block">
@@ -940,7 +1002,7 @@
               </div>
             </div>
             <h4 class="fw-bold text-dark mb-1">Persidangan Mesyuarat Selesai</h4>
-            <p class="text-muted small mb-4">Semua permohonan telah dinilai dan direkodkan. Anda kini boleh menjana draf minit mesyuarat lengkap untuk semakan dan suntingan akhir.</p>
+            <p class="text-muted small mb-4">Sahkan tamat mesyuarat untuk memaklumkan Urus Setia HQ dan jana draf minit mesyuarat lengkap untuk semakan akhir.</p>
             
             <div class="row g-3 justify-content-center mb-4 text-start">
               <div class="col-md-8">
@@ -953,6 +1015,24 @@
               </div>
             </div>
 
+            <!-- KOTAK PENGESAHAN TAMAT MESYUARAT NEGERI & MAKLUMAN URUS SETIA HQ -->
+            <div id="boxPengesahanTamatNegeriW6" class="row justify-content-center mb-4 text-start" style="display:none;">
+              <div class="col-md-8">
+                <div class="p-3 rounded-3 border border-primary bg-primary bg-opacity-10">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <span class="fw-bold text-primary"><i class="bi bi-envelope-check-fill me-1"></i> Makluman Selesai Sidang ke Urus Setia HQ</span>
+                    <span id="w6StatusRumusanBadge" class="badge bg-warning text-dark">Menunggu Pengesahan</span>
+                  </div>
+                  <p class="small text-dark mb-2" id="w6RingkasanPenilaianNegeri">Memuatkan ringkasan keputusan sidang negeri...</p>
+                  <div class="text-center mt-3">
+                    <button type="button" class="btn btn-primary fw-bold shadow-sm px-4 py-2" id="btnSahkanTamatMesyuaratNegeri" onclick="hantarRumusanNegeriManualUI()">
+                      <i class="bi bi-check2-circle me-1"></i> Sahkan Tamat Mesyuarat &amp; Maklumkan Urus Setia HQ
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="d-flex justify-content-center gap-3 flex-wrap">
               <button type="button" class="btn btn-success btn-lg fw-bold shadow px-4" id="btnJanaGoogleDoc" onclick="laksanaJanaDrafMinitGoogleDoc()">
                 <i class="bi bi-file-earmark-word-fill me-2"></i> Jana Draf Minit Mesyuarat (Google Docs)
@@ -961,7 +1041,7 @@
             <div id="hasilJanaDocWrap" class="mt-4" style="display:none;"></div>
           </div>
           <div class="d-flex justify-content-start">
-            <button type="button" class="btn btn-outline-secondary" onclick="bukaStepWizard(5)"><i class="bi bi-arrow-left me-1"></i> Kembali</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="bukaStepWizard(6)"><i class="bi bi-arrow-left me-1"></i> Kembali</button>
           </div>
         </div>
 
@@ -5458,8 +5538,8 @@ function escapeHtmlInduk(value) {
   function bukaStepWizard(stepNum) {
     wizardCurrentStep = stepNum;
 
-    // Sembunyikan semua page wizard
-    for (let i = 1; i <= 6; i++) {
+    // Sembunyikan semua page wizard (1 - 7)
+    for (let i = 1; i <= 7; i++) {
       const pageEl = document.getElementById(`wizardPage${i}`);
       if (pageEl) pageEl.style.display = (i === stepNum) ? 'block' : 'none';
     }
@@ -5478,13 +5558,13 @@ function escapeHtmlInduk(value) {
     });
 
     // Panggilan khas mengikut langkah
-    if (stepNum === 2) {
+    if (stepNum === 2 || stepNum === 6) {
       janaDanPaparQrWizard();
     } else if (stepNum === 3) {
       muatMinitLepasViewerWizard();
     } else if (stepNum === 4) {
       muatSenaraiBatchPenilaian();
-    } else if (stepNum === 6) {
+    } else if (stepNum === 7) {
       kemaskiniRingkasanPage6();
     }
   }
@@ -5528,7 +5608,7 @@ function escapeHtmlInduk(value) {
     bukaStepWizard(2);
   }
 
-  // ── STEP 2: KEHADIRAN QR & PAUTAN KEHADIRAN.HTML ──
+  // ── STEP 2 & STEP 6: KEHADIRAN QR & PAUTAN KEHADIRAN.HTML ──
   function janaDanPaparQrWizard() {
     const bKey = binaBatchKeySemasa();
     const bil = document.getElementById('assessment-batch-bil')?.value || '';
@@ -5537,7 +5617,6 @@ function escapeHtmlInduk(value) {
     const stage = activeBatchStage || 'negeri';
     const negeri = currentUser ? (currentUser.negeri || '') : '';
 
-    // Bina URL penuh ke kehadiran.html mengikut lokasi domain (GitHub Pages)
     let baseKehadiranUrl = 'kehadiran.html';
     try {
       if (window.location.protocol.startsWith('http')) {
@@ -5548,23 +5627,31 @@ function escapeHtmlInduk(value) {
       baseKehadiranUrl = 'kehadiran.html';
     }
 
-    // Cantumkan parameter mesyuarat ke fail kehadiran.html
     const linkKehadiran = `${baseKehadiranUrl}?batchKey=${encodeURIComponent(bKey)}&peringkat=${encodeURIComponent(stage)}&bil=${encodeURIComponent(bil)}&tahun=${encodeURIComponent(tahun)}&negeri=${encodeURIComponent(negeri)}&tarikh=${encodeURIComponent(tarikh)}`;
-    
-    // Jana Kod QR untuk imbasan telefon ahli mesyuarat
     const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(linkKehadiran)}`;
 
     const qrImg = document.getElementById('qrWizardImage');
     if (qrImg) qrImg.src = qrApiUrl;
 
+    const qrLateImg = document.getElementById('qrWizardLateImage');
+    if (qrLateImg) qrLateImg.src = qrApiUrl;
+
     const titleEl = document.getElementById('qrWizardBatchTitle');
     if (titleEl) titleEl.innerText = bKey;
 
-    // Sambungkan butang "Buka Pautan Manual" terus ke kehadiran.html
+    const titleLateEl = document.getElementById('qrWizardLateBatchTitle');
+    if (titleLateEl) titleLateEl.innerText = bKey;
+
     const btnLink = document.getElementById('btnBukaLinkQrWizard');
     if (btnLink) {
       btnLink.href = linkKehadiran;
       btnLink.target = "_blank";
+    }
+
+    const btnLateLink = document.getElementById('btnBukaLinkQrLateWizard');
+    if (btnLateLink) {
+      btnLateLink.href = linkKehadiran;
+      btnLateLink.target = "_blank";
     }
 
     muatKehadiranWizardRealtime();
@@ -5574,28 +5661,134 @@ function escapeHtmlInduk(value) {
     const bKey = binaBatchKeySemasa();
     const tbody = document.getElementById('qrWizardTableBody');
     const countBadge = document.getElementById('qrWizardCount');
+    const tbodyLate = document.getElementById('qrWizardLateTableBody');
+    const countLateBadge = document.getElementById('qrWizardLateCount');
+    const alertBelum = document.getElementById('alertBelumImbasQrW6');
 
     google.script.run
-      .withSuccessHandler(senarai => {
-        if (!senarai || senarai.length === 0) {
-          if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Belum ada ahli mengimbas kehadiran.</td></tr>';
-          if (countBadge) countBadge.innerText = '0 Orang Hadir';
-          return;
-        }
+      .withSuccessHandler(res => {
+        const senarai = Array.isArray(res) ? res : (res && Array.isArray(res.hadir) ? res.hadir : []);
+        const belumHadir = (res && Array.isArray(res.belumHadir)) ? res.belumHadir : [];
+        const jumlahDijemput = (res && typeof res.jumlahDijemput === 'number') ? res.jumlahDijemput : 0;
 
-        if (countBadge) countBadge.innerText = `${senarai.length} Orang Hadir`;
-        if (tbody) {
-          tbody.innerHTML = senarai.map((item, idx) => `
+        if (!senarai || senarai.length === 0) {
+          const emptyRow = '<tr><td colspan="4" class="text-center text-muted py-3">Belum ada ahli mengimbas kehadiran.</td></tr>';
+          if (tbody) tbody.innerHTML = emptyRow;
+          if (tbodyLate) tbodyLate.innerHTML = emptyRow;
+          if (countBadge) countBadge.innerText = '0 Orang Hadir';
+          if (countLateBadge) countLateBadge.innerText = '0 Orang Hadir';
+        } else {
+          const rowsHtml = senarai.map((item, idx) => `
             <tr>
               <td class="text-center fw-bold">${idx + 1}</td>
-              <td class="fw-bold text-primary">${escapeHtmlInduk(item.nama)}</td>
+              <td class="fw-bold text-primary">${escapeHtmlInduk(item.nama)}<small class="text-muted d-block">${escapeHtmlInduk(item.emel || '')}</small></td>
               <td>${escapeHtmlInduk(item.jawatan)} <small class="text-muted d-block">${escapeHtmlInduk(item.jabatan)}</small></td>
               <td class="text-end text-muted">${escapeHtmlInduk(item.masa)}</td>
             </tr>
           `).join('');
+
+          if (countBadge) countBadge.innerText = `${senarai.length} Orang Hadir`;
+          if (countLateBadge) countLateBadge.innerText = `${senarai.length} Orang Hadir`;
+          if (tbody) tbody.innerHTML = rowsHtml;
+          if (tbodyLate) tbodyLate.innerHTML = rowsHtml;
+        }
+
+        if (alertBelum) {
+          if (jumlahDijemput > 0 && belumHadir.length > 0) {
+            alertBelum.style.display = 'block';
+            alertBelum.className = 'alert alert-warning py-2 px-3 small mb-3';
+            alertBelum.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i> <b>Semakan Jemputan:</b> Terdapat <b>${belumHadir.length}</b> daripada <b>${jumlahDijemput}</b> e-mel jemputan yang belum mengimbas kehadiran QR:<br><span class="text-dark fw-semibold">${belumHadir.map(e => escapeHtmlInduk(e)).join(', ')}</span>`;
+          } else if (jumlahDijemput > 0 && belumHadir.length === 0) {
+            alertBelum.style.display = 'block';
+            alertBelum.className = 'alert alert-success py-2 px-3 small mb-3';
+            alertBelum.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> <b>Lengkap:</b> Kesemua <b>${jumlahDijemput}</b> ahli jemputan telah mengimbas kehadiran QR.`;
+          } else {
+            alertBelum.style.display = 'none';
+          }
         }
       })
-      .dapatkanSenaraiKehadiranBatch(bKey);
+      .dapatkanStatusKehadiranLengkapBatch(bKey);
+  }
+
+  async function bukaFormDaftarManualKehadiranW6() {
+    const bKey = binaBatchKeySemasa();
+    const bil = document.getElementById('assessment-batch-bil')?.value || '';
+    const tahun = document.getElementById('assessment-batch-year')?.value || '';
+    const stage = activeBatchStage || 'negeri';
+    const negeri = currentUser ? (currentUser.negeri || '') : '';
+
+    const { value: formValues } = await Swal.fire({
+      title: 'Daftar Manual Kehadiran Lewat',
+      html: `
+        <div class="text-start small">
+          <div class="mb-2">
+            <label class="form-label fw-bold mb-1">Nama Penuh Ahli <span class="text-danger">*</span></label>
+            <input id="swal-man-nama" class="form-control form-control-sm" placeholder="Contoh: Ahmad Bin Ali">
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-bold mb-1">Alamat E-mel (Untuk Edaran Minit) <span class="text-danger">*</span></label>
+            <input id="swal-man-emel" type="email" class="form-control form-control-sm" placeholder="nama@dof.gov.my">
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-bold mb-1">Jawatan <span class="text-danger">*</span></label>
+            <input id="swal-man-jawatan" class="form-control form-control-sm" placeholder="Contoh: Pegawai Perikanan Daerah">
+          </div>
+          <div>
+            <label class="form-label fw-bold mb-1">Penempatan / Pejabat</label>
+            <input id="swal-man-jabatan" class="form-control form-control-sm" placeholder="Contoh: PPD Manjung, Perak">
+          </div>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonColor: '#153f6a',
+      confirmButtonText: 'Simpan Kehadiran',
+      cancelButtonText: 'Batal',
+      preConfirm: () => {
+        const nama = document.getElementById('swal-man-nama').value.trim();
+        const emel = document.getElementById('swal-man-emel').value.trim();
+        const jawatan = document.getElementById('swal-man-jawatan').value.trim();
+        const jabatan = document.getElementById('swal-man-jabatan').value.trim();
+        if (!nama || !emel || !emel.includes('@') || !jawatan) {
+          Swal.showValidationMessage('Sila isi Nama Penuh, E-mel yang sah, dan Jawatan.');
+          return false;
+        }
+        return { nama, emel, jawatan, jabatan };
+      }
+    });
+
+    if (!formValues) return;
+
+    Swal.fire({ title: 'Merekod Kehadiran...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    google.script.run
+      .withSuccessHandler(res => {
+        Swal.close();
+        if (res && res.success) {
+          Swal.fire('Berjaya', 'Kehadiran ahli telah direkodkan secara manual.', 'success');
+          muatKehadiranWizardRealtime();
+        } else {
+          Swal.fire('Gagal', res ? res.message : 'Gagal merekod kehadiran.', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        Swal.close();
+        Swal.fire('Ralat Pelayan', err.message, 'error');
+      })
+      .simpanKehadiranMesyuarat({
+        batchKey: bKey,
+        peringkat: stage,
+        bilNumber: bil,
+        tahunMesyuarat: tahun,
+        negeri: negeri,
+        nama: formValues.nama,
+        noKp: '-',
+        emel: formValues.emel,
+        negeriBertugas: formValues.jabatan || negeri || 'Ibu Pejabat',
+        daerahBertugas: '-',
+        jawatan: formValues.jawatan,
+        noTel: '-',
+        integritySetuju: 'DIPERAKUI (DAFTAR MANUAL URUSETIA)'
+      });
   }
 
   // ── STEP 3: MINIT LEPAS PREVIEW & ZOOM ──
@@ -5701,17 +5894,128 @@ function escapeHtmlInduk(value) {
     return list;
   }
 
-  // ── STEP 6: SELESAI & JANA DRAF GOOGLE DOCS ──
+  // ── STEP 7: SELESAI, PENGESAHAN TAMAT MESYUARAT & JANA DRAF GOOGLE DOCS ──
+  let w6RingkasanNegeriState = null;
+
   function kemaskiniRingkasanPage6() {
     const bKey = binaBatchKeySemasa();
     const tarikh = document.getElementById('assessment-batch-date')?.value || '-';
-    const countHadir = document.getElementById('qrWizardCount')?.innerText || '0 Orang';
+    const countHadir = document.getElementById('qrWizardLateCount')?.innerText || document.getElementById('qrWizardCount')?.innerText || '0 Orang';
     const topikList = kumpulTopikPerbincanganWizard();
 
     document.getElementById('w6Sidang').innerText = bKey;
     document.getElementById('w6Tarikh').innerText = tarikh;
     document.getElementById('w6Kehadiran').innerText = countHadir;
     document.getElementById('w6TopikCount').innerText = `${topikList.length} Perkara`;
+
+    const boxNegeri = document.getElementById('boxPengesahanTamatNegeriW6');
+    if (!boxNegeri) return;
+
+    if (activeBatchStage === 'negeri' && currentUser && (currentUser.role === 'KCAN PPN' || currentUser.role === 'Jawatan Kuasa SPeKS Negeri')) {
+      boxNegeri.style.display = 'flex';
+      muatStatusRumusanNegeriStep6();
+    } else {
+      boxNegeri.style.display = 'none';
+    }
+  }
+
+  function muatStatusRumusanNegeriStep6() {
+    const badgeEl = document.getElementById('w6StatusRumusanBadge');
+    const infoEl = document.getElementById('w6RingkasanPenilaianNegeri');
+    const btnEl = document.getElementById('btnSahkanTamatMesyuaratNegeri');
+    const negeri = currentUser?.negeri || '';
+    const meetingKey = binaBatchKeySemasa();
+
+    if (infoEl) infoEl.innerHTML = '<span class="text-muted">Menyemak status penilaian dan rekod makluman...</span>';
+
+    google.script.run
+      .withSuccessHandler(res => {
+        w6RingkasanNegeriState = res || null;
+        if (!res || !res.success) {
+          if (infoEl) infoEl.innerText = 'Sedia untuk mengesahkan tamat mesyuarat dan menghantar rumusan kepada Urus Setia HQ.';
+          return;
+        }
+
+        const notaBaki = res.bakiPending > 0
+          ? `<br><span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Perhatian: Masih terdapat ${res.bakiPending} permohonan negeri yang belum dinilai (akan dianggap ditangguhkan jika disahkan sekarang).</span>`
+          : `<br><span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Semua permohonan negeri telah selesai dinilai (Baki = 0).</span>`;
+
+        if (infoEl) {
+          infoEl.innerHTML = `Jumlah dinilai dalam sidang ini: <b>${res.jumlahDinilai} Permohonan</b> (Disahkan: <b class="text-success">${res.bilDisahkan}</b>, Tidak Disokong: <b class="text-danger">${res.bilTidakDisokong}</b>).${notaBaki}`;
+        }
+
+        if (res.sudahHantar) {
+          if (badgeEl) {
+            badgeEl.className = 'badge bg-success';
+            badgeEl.innerText = `Telah Dihantar (${res.tarikhHantar})`;
+          }
+          if (btnEl) {
+            btnEl.className = 'btn btn-outline-primary fw-bold px-4 py-2';
+            btnEl.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i> Hantar Semula Makluman ke Urus Setia HQ';
+          }
+        } else {
+          if (badgeEl) {
+            badgeEl.className = 'badge bg-warning text-dark';
+            badgeEl.innerText = 'Belum Dihantar';
+          }
+          if (btnEl) {
+            btnEl.className = 'btn btn-primary fw-bold shadow-sm px-4 py-2';
+            btnEl.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Sahkan Tamat Mesyuarat &amp; Maklumkan Urus Setia HQ';
+          }
+        }
+      })
+      .semakStatusRumusanNegeri({ negeri: negeri, meetingKey: meetingKey });
+  }
+
+  function hantarRumusanNegeriManualUI() {
+    if (!currentUser || activeBatchStage !== 'negeri') return;
+
+    const bil = document.getElementById('assessment-batch-bil')?.value || '';
+    const tahun = document.getElementById('assessment-batch-year')?.value || '';
+    const negeri = currentUser.negeri || '';
+
+    if (!bil || !tahun) {
+      return Swal.fire('Maklumat Tidak Lengkap', 'Sila pastikan Bil. dan Tahun Mesyuarat telah dipilih di Langkah 1.', 'warning');
+    }
+
+    const meetingKey = `Mesyuarat Jawatan Kuasa SPeKS Negeri (${negeri}) ${bil}/ ${tahun}`;
+    const bakiAmaran = (w6RingkasanNegeriState && w6RingkasanNegeriState.bakiPending > 0)
+      ? `<div class="alert alert-warning py-2 small text-start mt-2 mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i> Masih terdapat <b>${w6RingkasanNegeriState.bakiPending}</b> permohonan negeri belum dinilai. Jika anda teruskan, hanya permohonan yang telah dinilai dalam sidang ini akan dihantar kepada Urus Setia HQ.</div>`
+      : '';
+
+    Swal.fire({
+      title: 'Sahkan Tamat Mesyuarat Negeri?',
+      html: `Sistem akan mengumpul semua permohonan yang telah dinilai dalam <b>Mesyuarat JK SPeKS Negeri (${escapeHtmlInduk(negeri)}) ${escapeHtmlInduk(bil)}/${escapeHtmlInduk(tahun)}</b> dan menghantar <b>1 e-mel rumusan</b> kepada semua <b>Urus Setia HQ</b> serta <b>aquasys@dof.gov.my</b>.${bakiAmaran}`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#153f6a',
+      confirmButtonText: 'Ya, Sahkan & Hantar Makluman',
+      cancelButtonText: 'Batal'
+    }).then(result => {
+      if (!result.isConfirmed) return;
+
+      Swal.fire({ title: 'Menghantar Makluman ke Urus Setia HQ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      google.script.run
+        .withSuccessHandler(res => {
+          Swal.close();
+          if (res && res.success) {
+            Swal.fire('Mesyuarat Disahkan Tamat', res.message, 'success');
+            muatStatusRumusanNegeriStep6();
+          } else {
+            Swal.fire('Perhatian', res ? res.message : 'Gagal menghantar rumusan.', 'warning');
+          }
+        })
+        .withFailureHandler(err => {
+          Swal.close();
+          Swal.fire('Ralat Pelayan', err.message, 'error');
+        })
+        .hantarRumusanPenilaianNegeriManual({
+          role: currentUser.role,
+          negeri: negeri,
+          meetingKey: meetingKey
+        });
+    });
   }
 
   function laksanaJanaDrafMinitGoogleDoc() {
@@ -6022,11 +6326,6 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
       emel: currentUser.emel,
       role: currentUser.role
     });
-
-  const btnRumusanNegeri = document.getElementById('btnHantarRumusanNegeriManual');
-  if (btnRumusanNegeri) {
-    btnRumusanNegeri.style.display = (activeBatchStage === 'negeri') ? 'inline-block' : 'none';
-  }
 
   const bodyA = document.getElementById('assessment-batch-active-list');
   if (bodyA) {
