@@ -370,6 +370,24 @@
       padding: 14px 18px 32px;
     }
 
+    /* PASTIKAN #btn-permohonan SENTIASA MEMPUNYAI IKON WALAUPUN JS TUKAR INNERTEXT */
+    #btn-permohonan:not(:has(i))::before {
+      content: "\f38b";
+      font-family: "bootstrap-icons" !important;
+      font-size: 1rem;
+      width: 20px;
+      min-width: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+    #btn-permohonan.active:not(:has(i))::before,
+    #btn-permohonan:hover:not(:has(i))::before {
+      color: #ffffff;
+    }
+
     /* MOD SIDEBAR DILIPAT (COLLAPSED DESKTOP) */
     body.sidebar-collapsed .exec-sidebar { width: var(--sidebar-collapsed-width); }
     body.sidebar-collapsed .exec-main-content { margin-left: var(--sidebar-collapsed-width); }
@@ -380,6 +398,14 @@
     body.sidebar-collapsed .exec-jk-submenu,
     body.sidebar-collapsed .bi-chevron-down {
       display: none !important;
+    }
+    /* Sembunyikan teks mentah pada #btn-permohonan semasa dikecilkan, kekalkan ikon sahaja */
+    body.sidebar-collapsed #btn-permohonan:not(:has(i)) {
+      font-size: 0 !important;
+      gap: 0 !important;
+    }
+    body.sidebar-collapsed #btn-permohonan:not(:has(i))::before {
+      font-size: 1.05rem !important;
     }
     body.sidebar-collapsed .nav-pill-btn { justify-content: center; padding: 11px 0; }
     body.sidebar-collapsed .exec-footer-btn { justify-content: center; padding: 8px 0; }
