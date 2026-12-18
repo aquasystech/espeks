@@ -822,23 +822,9 @@
               <input type="file" id="file_gambar_projek" name="dokumenUpload" class="file-input">
           </div>
 
-          <!-- 5. BORANG PERMOHONAN MANUAL BERSERTA TANDATANGAN (JIKA BERKAITAN) -->
+          <!-- 5. DOKUMEN LAIN (OPSIONAL) -->
           <div class="dokumen-item" style="margin-bottom: 15px;">
-              <div style="flex: 1; width: 100%; min-width: 0;">
-                  <label style="font-weight: bold; font-size: 13px; color: #856404; margin-bottom: 2px; display: block;">
-                    5. Borang Permohonan Manual (Jika Berkaitan)
-                  </label>
-                  <small style="color: #666; font-size: 11.5px; display: block; line-height: 1.3;">
-                    Muat naik gambar/PDF borang fizikal yang ditandatangan oleh pemohon sebagai bukti kebenaran wakil (Khusus untuk permohonan berbantu oleh FA PPD). Boleh muat naik banyak fail.
-                  </small>
-              </div>
-              <!-- Atribut "multiple" ditambah untuk membolehkan muat naik lebih dari 1 muka surat jika pegawai ambil gambar berasingan -->
-              <input type="file" id="file_borang_manual" name="dokumenUpload" class="file-input" multiple accept="image/*,.pdf">
-          </div>
-
-          <!-- 6. DOKUMEN LAIN (OPSIONAL) -->
-          <div class="dokumen-item" style="margin-bottom: 15px;">
-              <label style="font-weight: bold; font-size: 13px; color: #2c3e50; margin-bottom: 4px; display: block;">6. Dokumen lain yang berkaitan (Pilihan)</label>
+              <label style="font-weight: bold; font-size: 13px; color: #2c3e50; margin-bottom: 4px; display: block;">5. Dokumen lain yang berkaitan (Pilihan)</label>
               <input type="file" name="dokumenUpload" class="file-input">
           </div>
       </div>
@@ -1745,8 +1731,6 @@
                 tagNama = isSyarikatVal ? 'Rancangan Perniagaan' : 'Perakuan Potensi Penternak';
             } else if (input.id === 'file_gambar_projek') {
                 tagNama = 'Gambar Projek Ternakan';
-            } else if (input.id === 'file_borang_manual') {
-                tagNama = 'Borang Permohonan Manual'; // <-- TAMBAHAN TAG KHAS
             } else if (labelEl) {
                 // Bersihkan nombor urutan (cth: "2.2 ", "6. ") dan tanda *(Wajib)/(Pilihan)
                 tagNama = labelEl.innerText
