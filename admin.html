@@ -429,18 +429,33 @@
     .fixed-bottom { box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08) !important; }
 
     /* ===================================================================== */
-    /* MOBILE BOTTOM NAVIGATION BAR (< 992px)                                */
+    /* MOBILE SLIDE-OUT SIDEBAR (TIADA FIXED BOTTOM NAV BAR)                 */
     /* ===================================================================== */
-    .mobile-bottom-nav {
+    .exec-mobile-backdrop {
       display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 51, 0.55);
+      z-index: 1025;
     }
+    .exec-mobile-backdrop.show { display: block; }
 
     @media (max-width: 991.98px) {
-      .left-sidebar { display: none !important; }
-      .main-workspace, .main-workspace.sidebar-collapsed { margin-left: 0 !important; padding-bottom: 68px; }
-      #main-dashboard[style*="block"] .mobile-bottom-nav { display: block; }
-      .workspace-content { padding: 12px; }
-      #btnToggleSidebarDesktop { display: none !important; }
+      .exec-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        width: 270px !important;
+      }
+      .exec-sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .exec-main-content,
+      body.sidebar-collapsed .exec-main-content {
+        margin-left: 0 !important;
+        padding-bottom: 16px;
+      }
+      .exec-workspace { padding: 14px 12px 30px; }
+      .btn-collapse-sidebar { display: none !important; }
     }
 
     @media (max-width: 768px) {
@@ -520,155 +535,191 @@
   
 <!-- Main Dashboard Container -->
 <div id="main-dashboard">
-  <div class="container-fluid p-3 p-md-4">
-    
-    <!-- HERO HEADER CARD -->
-    <div class="hero-header-card mb-3">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-        
-        <!-- BRAND & OFFICER INFORMATION -->
-        <div class="d-flex align-items-center gap-3">
+  <div class="exec-layout-wrapper">
+
+    <!-- LEFT VERTICAL SIDEBAR -->
+    <aside class="exec-sidebar" id="execSidebarNav">
+      <div class="exec-sidebar-brand">
+        <div class="d-flex align-items-center gap-2 overflow-hidden">
           <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="Logo DOF" class="hero-logo">
+          <div class="exec-brand-text">
+            <div class="exec-brand-title">PORTAL SPeKS</div>
+            <div class="exec-brand-sub">Jabatan Perikanan</div>
+          </div>
+        </div>
+        <button type="button" class="btn-collapse-sidebar" onclick="toggleExecSidebar()" title="Kecilkan / Besarkan Menu">
+          <i class="bi bi-layout-sidebar-inset"></i>
+        </button>
+      </div>
+
+      <nav class="exec-nav-scroll">
+        <div class="exec-nav-label">Navigasi Utama</div>
+
+        <button class="nav-pill-btn active" id="btn-permohonan" onclick="showSection('table')">
+          <i class="bi bi-file-earmark-text"></i>
+          <span class="nav-text-label">Senarai Permohonan &amp; Tugasan</span>
+        </button>
+
+        <button class="nav-pill-btn" id="btn-dashboard" onclick="showSection('dashboard')" style="display:none;">
+          <i class="bi bi-speedometer2"></i>
+          <span class="nav-text-label">Dashboard Analitik</span>
+        </button>
+
+        <button class="nav-pill-btn" id="btn-nav-analisis-induk" onclick="showSection('analisis-peruntukan')" style="display:none;">
+          <i class="bi bi-cash-coin text-success"></i>
+          <span class="nav-text-label">Analisis Peruntukan Kewangan</span>
+        </button>
+
+        <!-- KUMPULAN 1: JK SPEKS INDUK (URUSETIA HQ) -->
+        <div class="exec-jk-group" id="menu-jk-induk" style="display:none;">
+          <button class="nav-pill-btn exec-jk-toggle" id="btn-menu-jk-induk" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJkInduk" aria-expanded="true">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-clipboard2-check text-warning"></i>
+              <span class="nav-text-label">JK SPeKS Induk</span>
+            </span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div class="collapse show exec-jk-submenu" id="collapseJkInduk">
+            <div class="exec-jk-sublabel">Fasa 1: Pra-Mesyuarat</div>
+            <button class="nav-pill-btn" id="btn-menu-emel-jemputan-induk" onclick="bukaJemputanMesyuaratMenu('induk')">
+              <i class="bi bi-envelope-paper-fill text-warning"></i>
+              <span class="nav-text-label">1. Emel Jemputan</span>
+            </button>
+            <button class="nav-pill-btn" id="btn-menu-dokumen-induk" onclick="bukaModalDokumenMesyuarat('induk')">
+              <i class="bi bi-folder-plus text-info"></i>
+              <span class="nav-text-label">2. Dokumen Mesyuarat</span>
+            </button>
+
+            <div class="exec-jk-sublabel">Fasa 2: Persidangan</div>
+            <button class="nav-pill-btn" id="btn-penilaian-induk-batch" onclick="bukaHalamanBatch('induk')">
+              <i class="bi bi-clipboard2-check text-success"></i>
+              <span class="nav-text-label">3. Penilaian JK Induk</span>
+            </button>
+
+            <div class="exec-jk-sublabel">Fasa 3: Pasca-Mesyuarat</div>
+            <button class="nav-pill-btn" id="btn-upload-minit-master" onclick="showSection('minit-master')">
+              <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+              <span class="nav-text-label">4. Muat Naik Minit</span>
+            </button>
+            <button class="nav-pill-btn" id="btn-edaran-rasmi-induk" onclick="bukaModalEdaranRasmiInduk()">
+              <i class="bi bi-send-check-fill text-success"></i>
+              <span class="nav-text-label">5. Edaran Keputusan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KUMPULAN 2: JK SPEKS NEGERI -->
+        <div class="exec-jk-group" id="menu-jk-negeri" style="display:none;">
+          <button class="nav-pill-btn exec-jk-toggle" id="btn-menu-jk-negeri" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJkNegeri" aria-expanded="true">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-clipboard2-check text-info"></i>
+              <span class="nav-text-label">JK SPeKS Negeri</span>
+            </span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div class="collapse show exec-jk-submenu" id="collapseJkNegeri">
+            <div class="exec-jk-sublabel">Fasa 1: Pra-Mesyuarat</div>
+            <button class="nav-pill-btn" id="btn-menu-emel-jemputan-negeri" onclick="bukaJemputanMesyuaratNegeriMenu()">
+              <i class="bi bi-envelope-paper-fill text-warning"></i>
+              <span class="nav-text-label">1. Emel Jemputan</span>
+            </button>
+            <button class="nav-pill-btn" id="btn-menu-dokumen-negeri" onclick="bukaModalDokumenMesyuarat('negeri')">
+              <i class="bi bi-folder-plus text-info"></i>
+              <span class="nav-text-label">2. Dokumen Mesyuarat</span>
+            </button>
+
+            <div class="exec-jk-sublabel">Fasa 2: Persidangan</div>
+            <button class="nav-pill-btn" id="btn-penilaian-negeri-batch" onclick="bukaHalamanBatch('negeri')">
+              <i class="bi bi-clipboard2-check text-success"></i>
+              <span class="nav-text-label">3. Penilaian JK Negeri</span>
+            </button>
+
+            <div class="exec-jk-sublabel">Fasa 3: Pasca-Mesyuarat</div>
+            <button class="nav-pill-btn" id="btn-upload-minit-negeri-page" onclick="showSection('minit-negeri')">
+              <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+              <span class="nav-text-label">4. Muat Naik Minit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KUMPULAN 3: JK PRA SPEKS -->
+        <div class="exec-jk-group" id="menu-jk-pra" style="display:none;">
+          <button class="nav-pill-btn exec-jk-toggle" id="btn-menu-jk-pra" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJkPra" aria-expanded="true">
+            <span class="d-flex align-items-center gap-2">
+              <i class="bi bi-clipboard2-check text-warning"></i>
+              <span class="nav-text-label">JK Pra SPeKS</span>
+            </span>
+            <i class="bi bi-chevron-down small"></i>
+          </button>
+          <div class="collapse show exec-jk-submenu" id="collapseJkPra">
+            <div class="exec-jk-sublabel">Fasa 1: Pra-Mesyuarat</div>
+            <button class="nav-pill-btn" id="btn-menu-emel-jemputan-pra" onclick="bukaJemputanMesyuaratMenu('pra')">
+              <i class="bi bi-envelope-paper-fill text-warning"></i>
+              <span class="nav-text-label">1. Emel Jemputan</span>
+            </button>
+            <button class="nav-pill-btn" id="btn-menu-dokumen-pra" onclick="bukaModalDokumenMesyuarat('pra')">
+              <i class="bi bi-folder-plus text-info"></i>
+              <span class="nav-text-label">2. Dokumen Mesyuarat</span>
+            </button>
+
+            <div class="exec-jk-sublabel">Fasa 2: Persidangan</div>
+            <button class="nav-pill-btn" id="btn-penilaian-pra-batch" onclick="bukaHalamanBatch('pra')">
+              <i class="bi bi-clipboard2-check text-success"></i>
+              <span class="nav-text-label">3. Penilaian JK Pra</span>
+            </button>
+
+            <div class="exec-jk-sublabel">Fasa 3: Pasca-Mesyuarat</div>
+            <button class="nav-pill-btn" id="btn-upload-minit-pra-page" onclick="showSection('minit-pra')">
+              <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+              <span class="nav-text-label">4. Muat Naik Minit</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="exec-sidebar-footer">
+        <button type="button" class="exec-footer-btn" onclick="paparPanduanPengisian()">
+          <i class="bi bi-book-half"></i>
+          <span class="nav-text-label">Panduan Pengisian</span>
+        </button>
+        <button type="button" class="exec-footer-btn btn-logout-exec" onclick="handleLogout()">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="nav-text-label">Log Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KAWASAN KANDUNGAN KANAN -->
+    <div class="exec-main-content">
+
+      <!-- TOP UTILITY BAR (IDENTITI PEGAWAI & PENUKAR PERANAN) -->
+      <header class="exec-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none px-2 py-1" onclick="toggleMobileSidebar()" title="Menu Navigasi">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="Logo DOF" class="d-lg-none" style="height:30px;">
           <div>
-            <h4 class="mb-0 fw-bold">Portal Penilaian Permohonan SPeKS</h4>
-            <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
-              <span id="display-nama">Nama Pegawai</span>
-              <div id="headerRoleSwitcherContainer" class="dropdown d-inline-block">
-                <span id="display-role" class="badge">Role</span>
-              </div>
-              <small class="text-white-50 ms-1" id="location-info">Wilayah: Loading...</small>
+            <div class="fw-bold text-dark" style="font-size:0.95rem;">Portal Penilaian Permohonan SPeKS</div>
+            <small id="location-info">Wilayah: Loading...</small>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button id="btn-laporan-induk" class="btn btn-success btn-sm px-3 fw-bold" style="display:none;" onclick="paparDialogLaporanInduk()">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Jana Laporan JK SPeKS Induk
+          </button>
+          <div class="text-end">
+            <span id="display-nama" class="d-block">Nama Pegawai</span>
+            <div id="headerRoleSwitcherContainer" class="dropdown d-inline-block">
+              <span id="display-role" class="badge">Role</span>
             </div>
           </div>
         </div>
+      </header>
 
-        <!-- QUICK LOGOUT BUTTON -->
-        <div class="d-flex gap-2 flex-wrap">
-          <button type="button" class="btn btn-light btn-sm rounded-pill px-3 fw-bold" onclick="paparPanduanPengisian()">
-            <i class="bi bi-book-half me-1"></i> Panduan Pengisian
-          </button>
-          <button class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold" onclick="handleLogout()">
-            <i class="bi bi-box-arrow-right me-1"></i> Log Keluar
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- TABBED SUB-NAVIGATION PILLS -->
-    <div class="sub-nav-container mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        
-        <button class="nav-pill-btn" id="btn-dashboard" onclick="showSection('dashboard')" style="display:none;">
-          <i class="bi bi-speedometer2 me-2 fs-5"></i> Dashboard Analitik
-        </button>
-        
-        <button class="nav-pill-btn active" id="btn-permohonan" onclick="showSection('table')">
-          <i class="bi bi-file-earmark-text me-2 fs-5"></i> Senarai Permohonan dan Tugasan
-        </button>
-
-        <!-- BUTANG TERUS ANALISIS PERUNTUKAN (KHAS UNTUK JK SPEKS INDUK) -->
-        <button class="nav-pill-btn text-success fw-bold" id="btn-nav-analisis-induk" onclick="showSection('analisis-peruntukan')" style="display:none;">
-          <i class="bi bi-cash-coin me-2 fs-5"></i> Analisis Peruntukan Kewangan
-        </button>
-
-        <!-- DROPDOWN MENU 1: JK SPEKS INDUK (URUSETIA HQ) -->
-        <div class="dropdown" id="menu-jk-induk" style="display:none;">
-          <button class="nav-pill-btn dropdown-toggle" id="btn-menu-jk-induk" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-clipboard2-check me-2 fs-5"></i> JK SPeKS Induk
-          </button>
-          <div class="dropdown-menu shadow" aria-labelledby="btn-menu-jk-induk">
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 1: Pra-Mesyuarat</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-menu-emel-jemputan-induk" onclick="bukaJemputanMesyuaratMenu('induk')">
-              <i class="bi bi-envelope-paper-fill me-2 text-warning"></i> 1. Emel Jemputan Mesyuarat
-            </button>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-menu-dokumen-induk" onclick="bukaModalDokumenMesyuarat('induk')">
-              <i class="bi bi-folder-plus me-2 text-primary"></i> 2. Pengurusan Dokumen Mesyuarat
-            </button>
-
-            <div class="dropdown-divider"></div>
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 2: Persidangan</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-penilaian-induk-batch" onclick="bukaHalamanBatch('induk')">
-              <i class="bi bi-clipboard2-check me-2 text-success"></i> 3. Penilaian JK SPeKS Induk
-            </button>
-
-            <div class="dropdown-divider"></div>
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 3: Pasca-Mesyuarat</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-upload-minit-master" onclick="showSection('minit-master')">
-              <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> 4. Muat Naik Minit JK SPeKS Induk
-            </button>
-            <button class="dropdown-item nav-pill-btn text-success fw-bold" id="btn-edaran-rasmi-induk" onclick="bukaModalEdaranRasmiInduk()">
-              <i class="bi bi-send-check-fill text-success me-2"></i> 5. Edaran Keputusan Rasmi ke Negeri
-            </button>
-          </div>
-        </div>
-
-        <!-- DROPDOWN MENU 2: JK SPEKS NEGERI -->
-        <div class="dropdown" id="menu-jk-negeri" style="display:none;">
-          <button class="nav-pill-btn dropdown-toggle" id="btn-menu-jk-negeri" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-clipboard2-check me-2 fs-5"></i> JK SPeKS Negeri
-          </button>
-          <div class="dropdown-menu shadow" aria-labelledby="btn-menu-jk-negeri">
-            
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 1: Pra-Mesyuarat</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-menu-emel-jemputan-negeri" onclick="bukaJemputanMesyuaratNegeriMenu()">
-              <i class="bi bi-envelope-paper-fill me-2 text-warning"></i> 1. Emel Jemputan Mesyuarat
-            </button>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-menu-dokumen-negeri" onclick="bukaModalDokumenMesyuarat('negeri')">
-              <i class="bi bi-folder-plus me-2 text-primary"></i> 2. Pengurusan Dokumen Mesyuarat
-            </button>
-            
-            <div class="dropdown-divider"></div>
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 2: Persidangan</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-penilaian-negeri-batch" onclick="bukaHalamanBatch('negeri')">
-              <i class="bi bi-clipboard2-check me-2 text-success"></i> 3. Penilaian JK SPeKS Negeri
-            </button>
-            
-            <div class="dropdown-divider"></div>
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 3: Pasca-Mesyuarat</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-upload-minit-negeri-page" onclick="showSection('minit-negeri')">
-              <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> 4. Muat Naik Minit JK SPeKS Negeri
-            </button>
-            
-          </div>
-        </div>
-
-        <!-- DROPDOWN MENU 3: JK PRA SPEKS -->
-        <div class="dropdown" id="menu-jk-pra" style="display:none;">
-          <button class="nav-pill-btn dropdown-toggle" id="btn-menu-jk-pra" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-clipboard2-check me-2 fs-5"></i> JK Pra SPeKS
-          </button>
-          <div class="dropdown-menu shadow" aria-labelledby="btn-menu-jk-pra">
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 1: Pra-Mesyuarat</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-menu-emel-jemputan-pra" onclick="bukaJemputanMesyuaratMenu('pra')">
-              <i class="bi bi-envelope-paper-fill me-2 text-warning"></i> 1. Emel Jemputan Mesyuarat
-            </button>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-menu-dokumen-pra" onclick="bukaModalDokumenMesyuarat('pra')">
-              <i class="bi bi-folder-plus me-2 text-primary"></i> 2. Pengurusan Dokumen Mesyuarat
-            </button>
-
-            <div class="dropdown-divider"></div>
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 2: Persidangan</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-penilaian-pra-batch" onclick="bukaHalamanBatch('pra')">
-              <i class="bi bi-clipboard2-check me-2 text-success"></i> 3. Penilaian JK Pra SPeKS
-            </button>
-
-            <div class="dropdown-divider"></div>
-            <div class="px-2 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">Fasa 3: Pasca-Mesyuarat</div>
-            <button class="dropdown-item nav-pill-btn text-dark fw-bold" id="btn-upload-minit-pra-page" onclick="showSection('minit-pra')">
-              <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i> 4. Muat Naik Minit JK Pra SPeKS
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- ROLE-BASED QUICK ACTION BUTTONS -->
-      <div class="d-flex align-items-center gap-2">
-        <button id="btn-laporan-induk" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" style="display:none;" onclick="paparDialogLaporanInduk()">
-          <i class="bi bi-file-earmark-pdf-fill me-1"></i> Jana Laporan JK SPeKS Induk
-        </button>
-      </div>
-    </div>
+      <!-- WORKSPACE CONTENT -->
+      <div class="exec-workspace">
 
     <!-- PETI TINDAKAN PINTAR (SMART ACTION CENTER: TINDAKAN ANDA HARI INI) -->
     <div id="smart-action-center" class="mb-4" style="display:none;">
@@ -2615,31 +2666,12 @@
         </div>
       </div>
     </div>
-      </div> <!-- Penutup .workspace-content -->
-    </div> <!-- Penutup .main-workspace -->
-  </div> <!-- Penutup .app-shell -->
+      </div> <!-- Penutup .exec-workspace -->
+    </div> <!-- Penutup .exec-main-content -->
+  </div> <!-- Penutup .exec-layout-wrapper -->
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (< 992px) -->
-  <nav class="mobile-bottom-nav" id="mobileBottomNav">
-    <div class="mb-nav-grid">
-      <button type="button" class="mb-nav-item active" id="mb-nav-table" onclick="showSection('table'); setMobileNavActive('mb-nav-table');">
-        <i class="bi bi-table"></i>
-        <span>Tugasan</span>
-      </button>
-      <button type="button" class="mb-nav-item" id="mb-nav-dashboard" onclick="bukaTabAnalitikMobile()">
-        <i class="bi bi-bar-chart-line"></i>
-        <span>Analitik</span>
-      </button>
-      <button type="button" class="mb-nav-item" id="mb-nav-jk" onclick="bukaBottomSheetMesyuarat()">
-        <i class="bi bi-clipboard2-check"></i>
-        <span>Mesyuarat</span>
-      </button>
-      <button type="button" class="mb-nav-item" id="mb-nav-akaun" onclick="bukaBottomSheetAkaun()">
-        <i class="bi bi-person-badge"></i>
-        <span>Akaun</span>
-      </button>
-    </div>
-  </nav>
+  <!-- BACKDROP UNTUK TUTUP SIDEBAR DI MOBILE -->
+  <div class="exec-mobile-backdrop" id="execMobileBackdrop" onclick="toggleMobileSidebar(false)"></div>
 </div> <!-- Penutup #main-dashboard -->
 
 <!-- MODAL MINIT MESYUARAT NEGERI (PER-APPLICATION UPLOAD FOR JK NEGERI) -->
@@ -12190,69 +12222,32 @@ function hantarRumusanNegeriManualUI() {
         negeri: negeri
       });
   }
-// ── KAWALAN SIDEBAR DESKTOP & MOBILE BOTTOM NAVIGATION ──
-  function toggleDesktopSidebar() {
-    const sb = document.getElementById('leftSidebarNav');
-    const ws = document.getElementById('mainWorkspaceWrap');
-    if (sb) sb.classList.toggle('collapsed');
-    if (ws) ws.classList.toggle('sidebar-collapsed');
+// ── KAWALAN SIDEBAR DESKTOP & MOBILE SLIDE-OUT ──
+  function toggleExecSidebar() {
+    document.body.classList.toggle('sidebar-collapsed');
   }
 
-  function setMobileNavActive(btnId) {
-    document.querySelectorAll('.mb-nav-item').forEach(el => el.classList.remove('active'));
-    const target = document.getElementById(btnId);
-    if (target) target.classList.add('active');
+  function toggleMobileSidebar(forceState) {
+    const sb = document.getElementById('execSidebarNav');
+    const bd = document.getElementById('execMobileBackdrop');
+    if (!sb) return;
+    const isOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('mobile-open');
+    sb.classList.toggle('mobile-open', isOpen);
+    if (bd) bd.classList.toggle('show', isOpen);
   }
 
-  function bukaTabAnalitikMobile() {
-    const btnDash = document.getElementById('btn-dashboard');
-    const btnKew = document.getElementById('btn-nav-analisis-induk');
-    if (btnDash && btnDash.style.display !== 'none') {
-      showSection('dashboard');
-      setMobileNavActive('mb-nav-dashboard');
-    } else if (btnKew && btnKew.style.display !== 'none') {
-      showSection('analisis-peruntukan');
-      setMobileNavActive('mb-nav-dashboard');
-    } else {
-      Swal.fire('Info', 'Paparan analitik hanya tersedia untuk peranan PPN, HQ, dan Jawatankuasa.', 'info');
+  document.addEventListener('DOMContentLoaded', function() {
+    const sb = document.getElementById('execSidebarNav');
+    if (sb) {
+      sb.querySelectorAll('.nav-pill-btn, .exec-footer-btn').forEach(btn => {
+        if (!btn.classList.contains('exec-jk-toggle')) {
+          btn.addEventListener('click', () => {
+            if (window.innerWidth < 992) toggleMobileSidebar(false);
+          });
+        }
+      });
     }
-  }
-
-  function bukaBottomSheetMesyuarat() {
-    const r = currentUser ? currentUser.role : '';
-    if (r === 'Urusetia HQ') {
-      bukaHalamanBatch('induk');
-      setMobileNavActive('mb-nav-jk');
-    } else if (r === 'KCAN PPN' || r === 'Jawatan Kuasa SPeKS Negeri') {
-      bukaHalamanBatch('negeri');
-      setMobileNavActive('mb-nav-jk');
-    } else if (r === 'Jawatan Kuasa Pra SPeKS') {
-      bukaHalamanBatch('pra');
-      setMobileNavActive('mb-nav-jk');
-    } else {
-      Swal.fire('Tiada Sidang Aktif', 'Peranan anda tidak mempunyai modul persidangan Jawatankuasa.', 'info');
-    }
-  }
-
-  function bukaBottomSheetAkaun() {
-    const nama = currentUser ? escapeHtmlInduk(currentUser.nama) : '-';
-    const role = currentUser ? escapeHtmlInduk(currentUser.role) : '-';
-    const wilayah = document.getElementById('location-info') ? escapeHtmlInduk(document.getElementById('location-info').innerText) : '';
-    Swal.fire({
-      title: nama,
-      html: `<div class="small text-muted mb-3">${role}<br>${wilayah}</div>
-             <div class="d-grid gap-2">
-               <button type="button" class="btn btn-outline-primary btn-sm fw-bold" onclick="Swal.close(); paparPanduanPengisian();">
-                 <i class="bi bi-book me-1"></i> Panduan Pengisian
-               </button>
-               <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="Swal.close(); handleLogout();">
-                 <i class="bi bi-box-arrow-right me-1"></i> Log Keluar
-               </button>
-             </div>`,
-      showConfirmButton: false,
-      showCloseButton: true
-    });
-  }
+  });
 </script>
 </body>
 </html>
