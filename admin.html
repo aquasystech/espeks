@@ -545,23 +545,47 @@
     }
     #headerRoleSwitcherContainer .dropdown-menu {
       width: 100%;
-      min-width: 220px;
+      min-width: 235px;
+      max-height: 360px;
+      overflow-y: auto;
       background-color: #0b1f33 !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
       border-radius: 4px !important;
-      padding: 4px !important;
+      padding: 6px !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+    }
+    #headerRoleSwitcherContainer .dropdown-header {
+      color: #fde047 !important;
+      font-weight: 700 !important;
+      font-size: 0.72rem !important;
     }
     #headerRoleSwitcherContainer .dropdown-item {
-      color: #e2e8f0 !important;
-      font-size: 0.76rem !important;
-      padding: 6px 10px !important;
-      border-radius: 3px !important;
+      color: #f8fafc !important;
+      font-size: 0.78rem !important;
+      padding: 8px 10px !important;
+      border-radius: 4px !important;
+      margin-bottom: 2px;
     }
+    /* Paksa semua teks anak (tajuk peranan & daerah) terang di atas latar biru gelap */
+    #headerRoleSwitcherContainer .dropdown-item * {
+      color: #f8fafc !important;
+    }
+    #headerRoleSwitcherContainer .dropdown-item small,
+    #headerRoleSwitcherContainer .dropdown-item .text-muted {
+      color: #cbd5e1 !important;
+    }
+    /* Keadaan Hover & Aktif: Latar Biru Cerah dengan Teks Putih Kontras Tinggi */
     #headerRoleSwitcherContainer .dropdown-item:hover,
-    #headerRoleSwitcherContainer .dropdown-item.active {
-      background-color: #173a5e !important;
+    #headerRoleSwitcherContainer .dropdown-item.active,
+    #headerRoleSwitcherContainer .dropdown-item[style*="background"] {
+      background-color: #1e4b7a !important;
       color: #ffffff !important;
-      font-weight: 700;
+      border-left: 3px solid #eab308 !important;
+    }
+    #headerRoleSwitcherContainer .dropdown-item:hover *,
+    #headerRoleSwitcherContainer .dropdown-item.active *,
+    #headerRoleSwitcherContainer .dropdown-item[style*="background"] * {
+      color: #ffffff !important;
     }
   </style>
 
