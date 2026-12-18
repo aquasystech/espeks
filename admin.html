@@ -12326,6 +12326,20 @@ function hantarRumusanNegeriManualUI() {
     document.body.classList.toggle('sidebar-collapsed');
   }
 
+  // Pastikan #btn-permohonan sentiasa mengekalkan ikon & span label walaupun JS menukar innerText
+  (function kekalkanIkonPermohonan() {
+    const btnPerm = document.getElementById('btn-permohonan');
+    if (!btnPerm) return;
+    const pulihStruktur = () => {
+      if (!btnPerm.querySelector('i')) {
+        const teks = btnPerm.textContent.trim() || 'Senarai Permohonan & Tugasan';
+        btnPerm.innerHTML = `<i class="bi bi-file-earmark-text"></i><span class="nav-text-label">${teks}</span>`;
+      }
+    };
+    pulihStruktur();
+    new MutationObserver(pulihStruktur).observe(btnPerm, { childList: true, characterData: true, subtree: true });
+  })();
+
   function toggleMobileSidebar(forceState) {
     const sb = document.getElementById('execSidebarNav');
     const bd = document.getElementById('execMobileBackdrop');
