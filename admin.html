@@ -370,24 +370,6 @@
       padding: 14px 18px 32px;
     }
 
-    /* PASTIKAN #btn-permohonan SENTIASA MEMPUNYAI IKON WALAUPUN JS TUKAR INNERTEXT */
-    #btn-permohonan:not(:has(i))::before {
-      content: "\f38b";
-      font-family: "bootstrap-icons" !important;
-      font-size: 1rem;
-      width: 20px;
-      min-width: 20px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #94a3b8;
-      flex-shrink: 0;
-    }
-    #btn-permohonan.active:not(:has(i))::before,
-    #btn-permohonan:hover:not(:has(i))::before {
-      color: #ffffff;
-    }
-
     /* MOD SIDEBAR DILIPAT (COLLAPSED DESKTOP) */
     body.sidebar-collapsed .exec-sidebar { width: var(--sidebar-collapsed-width); }
     body.sidebar-collapsed .exec-main-content { margin-left: var(--sidebar-collapsed-width); }
@@ -399,16 +381,27 @@
     body.sidebar-collapsed .bi-chevron-down {
       display: none !important;
     }
-    /* Sembunyikan teks mentah pada #btn-permohonan semasa dikecilkan, kekalkan ikon sahaja */
-    body.sidebar-collapsed #btn-permohonan:not(:has(i)) {
-      font-size: 0 !important;
-      gap: 0 !important;
-    }
-    body.sidebar-collapsed #btn-permohonan:not(:has(i))::before {
-      font-size: 1.05rem !important;
-    }
     body.sidebar-collapsed .nav-pill-btn { justify-content: center; padding: 11px 0; }
     body.sidebar-collapsed .exec-footer-btn { justify-content: center; padding: 8px 0; }
+
+    /* PAKSA IKON DOKUMEN MUNCUL PADA #btn-permohonan SEMASA SIDEBAR DILIPAT */
+    body.sidebar-collapsed #btn-permohonan {
+      font-size: 0 !important;
+      gap: 0 !important;
+      line-height: 0 !important;
+    }
+    body.sidebar-collapsed #btn-permohonan i {
+      display: none !important;
+    }
+    body.sidebar-collapsed #btn-permohonan::after {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      background-color: #ffffff;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 16 16'%3E%3Cpath d='M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z'/%3E%3Cpath d='M4.5 12.5A.5.5 0 0 1 5 12h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 10h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm1.639-3.708 1.33.886 1.854-1.855a.25.25 0 0 1 .289-.047l1.888.974V8.5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V8s1.54-1.274 1.639-1.208zM6.25 6a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5z'/%3E%3C/svg%3E") no-repeat center / contain;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='currentColor' viewBox='0 0 16 16'%3E%3Cpath d='M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z'/%3E%3Cpath d='M4.5 12.5A.5.5 0 0 1 5 12h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm0-2A.5.5 0 0 1 5 10h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm1.639-3.708 1.33.886 1.854-1.855a.25.25 0 0 1 .289-.047l1.888.974V8.5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V8s1.54-1.274 1.639-1.208zM6.25 6a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5z'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
 
     /* TEGAS & BERSIH UNTUK SEMUA KAD, BUTANG & BADGE (BUANG PILL SHAPE) */
     .card, .modal-content, .alert, #main-table-container, #eval-section, #minit-master-section, #minit-negeri-section, #minit-pra-section {
@@ -12325,20 +12318,6 @@ function hantarRumusanNegeriManualUI() {
   function toggleExecSidebar() {
     document.body.classList.toggle('sidebar-collapsed');
   }
-
-  // Pastikan #btn-permohonan sentiasa mengekalkan ikon & span label walaupun JS menukar innerText
-  (function kekalkanIkonPermohonan() {
-    const btnPerm = document.getElementById('btn-permohonan');
-    if (!btnPerm) return;
-    const pulihStruktur = () => {
-      if (!btnPerm.querySelector('i')) {
-        const teks = btnPerm.textContent.trim() || 'Senarai Permohonan & Tugasan';
-        btnPerm.innerHTML = `<i class="bi bi-file-earmark-text"></i><span class="nav-text-label">${teks}</span>`;
-      }
-    };
-    pulihStruktur();
-    new MutationObserver(pulihStruktur).observe(btnPerm, { childList: true, characterData: true, subtree: true });
-  })();
 
   function toggleMobileSidebar(forceState) {
     const sb = document.getElementById('execSidebarNav');
