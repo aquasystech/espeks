@@ -79,7 +79,7 @@
       min-height: 100vh;
     }
 
-    /* LEFT VERTICAL SIDEBAR (DESKTOP) */
+    /* LEFT VERTICAL SIDEBAR (DESKTOP - COMPACT, UNIFIED MONOCHROME ICONS) */
     .exec-sidebar {
       width: var(--sidebar-width);
       background-color: var(--navy-main);
@@ -97,183 +97,222 @@
 
     .exec-sidebar-brand {
       background-color: var(--navy-dark);
-      padding: 16px 18px;
+      padding: 12px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .hero-logo {
-      height: 42px;
+      height: 34px;
       width: auto;
       object-fit: contain;
+      flex-shrink: 0;
     }
 
     .exec-brand-title {
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #ffffff;
-      letter-spacing: 0.3px;
-      line-height: 1.2;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+      white-space: nowrap;
     }
 
     .exec-brand-sub {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       color: #94a3b8;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     .btn-collapse-sidebar {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
       border-radius: 4px;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.18s;
     }
     .btn-collapse-sidebar:hover {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
+    }
+
+    /* PROFIL PEGAWAI BERSEPADU DALAM SIDEBAR (JIMAT RUANG SKRIN) */
+    .exec-user-panel {
+      padding: 10px 14px;
+      background-color: rgba(11, 31, 51, 0.55);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #display-nama {
+      color: #ffffff !important;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #display-role {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-top: 4px;
+      display: inline-block;
+    }
+    #location-info {
+      color: #94a3b8 !important;
+      font-size: 0.7rem;
+      display: block;
+      margin-top: 3px;
     }
 
     .exec-nav-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 0;
+      padding: 6px 0;
     }
     .exec-nav-scroll::-webkit-scrollbar { width: 4px; }
-    .exec-nav-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 2px; }
+    .exec-nav-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 2px; }
 
     .exec-nav-label {
-      font-size: 0.66rem;
+      font-size: 0.62rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.9px;
+      letter-spacing: 0.8px;
       color: #64748b;
-      padding: 12px 18px 6px;
+      padding: 8px 14px 4px;
     }
 
-    /* ITEM NAVIGASI MENEGAK (TEGAS, BUKAN PILL) */
+    /* ITEM NAVIGASI MENEGAK (PADAT & SERAGAM 1 WARNA IKON) */
     .nav-pill-btn {
       width: 100%;
-      color: #cbd5e1;
-      border-radius: 0;
-      padding: 11px 18px;
-      transition: all 0.18s ease;
+      color: #cbd5e1 !important;
+      border-radius: 0 !important;
+      padding: 8px 14px;
+      transition: background-color 0.15s ease, color 0.15s ease;
       font-weight: 500;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       text-decoration: none;
       border: none;
-      border-left: 4px solid transparent;
+      border-left: 3px solid transparent;
       background: transparent;
       display: flex;
       align-items: center;
       gap: 10px;
       text-align: left;
+      line-height: 1.3;
     }
-    .nav-pill-btn i {
-      font-size: 1.05rem !important;
-      color: #94a3b8;
+    /* PAKSA SEMUA IKON DALAM SIDEBAR SERAGAM 1 WARNA */
+    .exec-sidebar i {
+      color: #94a3b8 !important;
+      font-size: 0.98rem !important;
+      width: 18px;
+      text-align: center;
       flex-shrink: 0;
+      transition: color 0.15s ease;
     }
     .nav-pill-btn:hover {
       background-color: var(--navy-hover);
-      color: #ffffff;
+      color: #ffffff !important;
     }
-    .nav-pill-btn:hover i {
-      color: #ffffff;
+    .nav-pill-btn:hover i,
+    .exec-footer-btn:hover i {
+      color: #ffffff !important;
     }
     .nav-pill-btn.active {
-      background-color: rgba(234, 179, 8, 0.14) !important;
+      background-color: rgba(255, 255, 255, 0.1) !important;
       color: #ffffff !important;
       font-weight: 700;
-      border-left: 4px solid var(--accent-gold) !important;
-      box-shadow: none;
+      border-left: 3px solid var(--accent-gold) !important;
+      box-shadow: none !important;
     }
     .nav-pill-btn.active i {
-      color: var(--accent-gold) !important;
+      color: #ffffff !important;
     }
 
-    /* KUMPULAN SUBMENU JAWATANKUASA (TREE LIST DALAM SIDEBAR) */
+    /* KUMPULAN SUBMENU JAWATANKUASA (KEMAS & RAPI) */
     .exec-jk-group {
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       margin-top: 6px;
       padding-top: 4px;
     }
     .exec-jk-toggle {
       justify-content: space-between;
       font-weight: 700;
-      color: #e2e8f0;
+      color: #f1f5f9 !important;
+      padding: 9px 14px;
     }
     .exec-jk-submenu {
-      background-color: rgba(7, 20, 34, 0.45);
-      border-left: 1px solid rgba(255, 255, 255, 0.12);
-      margin-left: 22px;
-      padding: 4px 0;
+      background-color: rgba(7, 20, 34, 0.35);
+      padding: 2px 0 6px 0;
     }
     .exec-jk-sublabel {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: #64748b;
-      padding: 6px 14px 2px;
+      padding: 7px 14px 2px 24px;
     }
     .exec-jk-submenu .nav-pill-btn {
-      padding: 8px 14px;
-      font-size: 0.8rem;
+      padding: 6px 14px 6px 24px;
+      font-size: 0.79rem;
       color: #cbd5e1 !important;
       border-left: 3px solid transparent;
     }
     .exec-jk-submenu .nav-pill-btn:hover {
-      background-color: rgba(255, 255, 255, 0.08);
+      background-color: rgba(255, 255, 255, 0.07);
       color: #ffffff !important;
     }
     .exec-jk-submenu .nav-pill-btn.active {
-      background-color: rgba(56, 189, 248, 0.15) !important;
-      border-left: 3px solid var(--accent-sky) !important;
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      border-left: 3px solid var(--accent-gold) !important;
       color: #ffffff !important;
     }
 
-    /* FOOTER SIDEBAR */
+    /* FOOTER SIDEBAR (PADAT 2 LAJUR ATAU BARIS NIPIS) */
     .exec-sidebar-footer {
       background-color: var(--navy-dark);
-      padding: 12px 14px;
+      padding: 8px 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .exec-footer-btn {
       width: 100%;
       border-radius: 4px;
-      padding: 8px 12px;
-      font-size: 0.8rem;
+      padding: 6px 10px;
+      font-size: 0.78rem;
       font-weight: 600;
       text-align: left;
       display: flex;
       align-items: center;
       gap: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.05);
-      color: #e2e8f0;
-      transition: 0.18s;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      transition: 0.15s;
     }
     .exec-footer-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-    }
-    .exec-footer-btn.btn-logout-exec {
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
     }
     .exec-footer-btn.btn-logout-exec:hover {
       background: #dc2626;
@@ -281,7 +320,7 @@
       color: #ffffff;
     }
 
-    /* KAWASAN KANDUNGAN KANAN & TOP UTILITY BAR */
+    /* KAWASAN KANDUNGAN KANAN (UTILIZE 100% RUANG ATAS) */
     .exec-main-content {
       flex: 1;
       margin-left: var(--sidebar-width);
@@ -291,66 +330,39 @@
       transition: margin-left 0.22s ease;
     }
 
-    .exec-topbar {
-      background-color: #ffffff;
-      border-bottom: 1px solid var(--border-crisp);
-      padding: 10px 24px;
-      display: flex;
+    /* TOP BAR HANYA MUNCUL DI MOBILE ATAU JIKA ADA BUTANG LAPORAN INDUK */
+    .exec-mobile-bar {
+      display: none;
+      background-color: var(--navy-dark);
+      color: #ffffff;
+      padding: 8px 14px;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 1020;
     }
-
-    #display-nama {
-      color: #0f172a !important;
-      font-size: 0.95rem;
-      font-weight: 800;
-    }
-    #display-role {
-      background-color: var(--navy-main) !important;
-      color: #ffffff !important;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 4px;
-      letter-spacing: 0.3px;
-    }
-    #location-info {
-      color: #475569 !important;
-      font-size: 0.78rem;
-      font-weight: 600;
+    @media (max-width: 991.98px) {
+      .exec-mobile-bar { display: flex; }
     }
 
     .exec-workspace {
-      padding: 20px 24px 40px;
+      padding: 14px 18px 32px;
     }
 
     /* MOD SIDEBAR DILIPAT (COLLAPSED DESKTOP) */
-    body.sidebar-collapsed .exec-sidebar {
-      width: var(--sidebar-collapsed-width);
-    }
-    body.sidebar-collapsed .exec-main-content {
-      margin-left: var(--sidebar-collapsed-width);
-    }
+    body.sidebar-collapsed .exec-sidebar { width: var(--sidebar-collapsed-width); }
+    body.sidebar-collapsed .exec-main-content { margin-left: var(--sidebar-collapsed-width); }
     body.sidebar-collapsed .exec-brand-text,
+    body.sidebar-collapsed .exec-user-panel,
     body.sidebar-collapsed .exec-nav-label,
     body.sidebar-collapsed .nav-text-label,
     body.sidebar-collapsed .exec-jk-submenu,
     body.sidebar-collapsed .bi-chevron-down {
       display: none !important;
     }
-    body.sidebar-collapsed .nav-pill-btn {
-      justify-content: center;
-      padding: 13px 0;
-    }
-    body.sidebar-collapsed .exec-footer-btn {
-      justify-content: center;
-      padding: 9px 0;
-    }
+    body.sidebar-collapsed .nav-pill-btn { justify-content: center; padding: 11px 0; }
+    body.sidebar-collapsed .exec-footer-btn { justify-content: center; padding: 8px 0; }
 
     /* TEGAS & BERSIH UNTUK SEMUA KAD, BUTANG & BADGE (BUANG PILL SHAPE) */
     .card, .modal-content, .alert, #main-table-container, #eval-section, #minit-master-section, #minit-negeri-section, #minit-pra-section {
@@ -465,6 +477,53 @@
       #modal-footer-btns { display: flex; flex-direction: column-reverse; gap: 8px; margin-top: 15px !important; }
       #modal-footer-btns button { width: 100% !important; margin: 0 !important; padding: 10px !important; font-size: 0.85rem; }
     }
+
+    /* PENYELARASAN PENUKAR PERANAN DALAM SIDEBAR BIRU GELAP */
+    #headerRoleSwitcherContainer {
+      margin-top: 5px;
+      width: 100%;
+    }
+    #headerRoleSwitcherContainer > .btn,
+    #headerRoleSwitcherContainer > button,
+    #headerRoleSwitcherContainer #display-role {
+      width: 100%;
+      background-color: rgba(255, 255, 255, 0.1) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border-radius: 4px !important;
+      font-size: 0.74rem !important;
+      font-weight: 600 !important;
+      padding: 4px 10px !important;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #headerRoleSwitcherContainer > .btn:hover,
+    #headerRoleSwitcherContainer > button:hover {
+      background-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+    #headerRoleSwitcherContainer .dropdown-menu {
+      width: 100%;
+      min-width: 220px;
+      background-color: #0b1f33 !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-radius: 4px !important;
+      padding: 4px !important;
+    }
+    #headerRoleSwitcherContainer .dropdown-item {
+      color: #e2e8f0 !important;
+      font-size: 0.76rem !important;
+      padding: 6px 10px !important;
+      border-radius: 3px !important;
+    }
+    #headerRoleSwitcherContainer .dropdown-item:hover,
+    #headerRoleSwitcherContainer .dropdown-item.active {
+      background-color: #173a5e !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
   </style>
 
 </head>
@@ -543,13 +602,22 @@
         <div class="d-flex align-items-center gap-2 overflow-hidden">
           <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="Logo DOF" class="hero-logo">
           <div class="exec-brand-text">
-            <div class="exec-brand-title">PORTAL SPeKS</div>
-            <div class="exec-brand-sub">Jabatan Perikanan</div>
+            <div class="exec-brand-title">PORTAL eSPeKS</div>
+            <div class="exec-brand-sub">Jabatan Perikanan Malaysia</div>
           </div>
         </div>
         <button type="button" class="btn-collapse-sidebar" onclick="toggleExecSidebar()" title="Kecilkan / Besarkan Menu">
           <i class="bi bi-layout-sidebar-inset"></i>
         </button>
+      </div>
+
+      <!-- PROFIL PEGAWAI & PENUKAR PERANAN (TERUS DALAM SIDEBAR) -->
+      <div class="exec-user-panel">
+        <span id="display-nama">Nama Pegawai</span>
+        <div id="headerRoleSwitcherContainer" class="dropdown d-block">
+          <span id="display-role" class="badge">Role</span>
+        </div>
+        <small id="location-info">Wilayah: Loading...</small>
       </div>
 
       <nav class="exec-nav-scroll">
@@ -566,15 +634,20 @@
         </button>
 
         <button class="nav-pill-btn" id="btn-nav-analisis-induk" onclick="showSection('analisis-peruntukan')" style="display:none;">
-          <i class="bi bi-cash-coin text-success"></i>
+          <i class="bi bi-cash-coin"></i>
           <span class="nav-text-label">Analisis Peruntukan Kewangan</span>
+        </button>
+
+        <button class="nav-pill-btn" id="btn-laporan-induk" onclick="paparDialogLaporanInduk()" style="display:none;">
+          <i class="bi bi-file-earmark-pdf"></i>
+          <span class="nav-text-label">Jana Laporan JK Induk</span>
         </button>
 
         <!-- KUMPULAN 1: JK SPEKS INDUK (URUSETIA HQ) -->
         <div class="exec-jk-group" id="menu-jk-induk" style="display:none;">
           <button class="nav-pill-btn exec-jk-toggle" id="btn-menu-jk-induk" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJkInduk" aria-expanded="true">
             <span class="d-flex align-items-center gap-2">
-              <i class="bi bi-clipboard2-check text-warning"></i>
+              <i class="bi bi-clipboard2-check"></i>
               <span class="nav-text-label">JK SPeKS Induk</span>
             </span>
             <i class="bi bi-chevron-down small"></i>
@@ -582,27 +655,27 @@
           <div class="collapse show exec-jk-submenu" id="collapseJkInduk">
             <div class="exec-jk-sublabel">Fasa 1: Pra-Mesyuarat</div>
             <button class="nav-pill-btn" id="btn-menu-emel-jemputan-induk" onclick="bukaJemputanMesyuaratMenu('induk')">
-              <i class="bi bi-envelope-paper-fill text-warning"></i>
+              <i class="bi bi-envelope-paper"></i>
               <span class="nav-text-label">1. Emel Jemputan</span>
             </button>
             <button class="nav-pill-btn" id="btn-menu-dokumen-induk" onclick="bukaModalDokumenMesyuarat('induk')">
-              <i class="bi bi-folder-plus text-info"></i>
+              <i class="bi bi-folder-plus"></i>
               <span class="nav-text-label">2. Dokumen Mesyuarat</span>
             </button>
 
             <div class="exec-jk-sublabel">Fasa 2: Persidangan</div>
             <button class="nav-pill-btn" id="btn-penilaian-induk-batch" onclick="bukaHalamanBatch('induk')">
-              <i class="bi bi-clipboard2-check text-success"></i>
+              <i class="bi bi-clipboard2-check"></i>
               <span class="nav-text-label">3. Penilaian JK Induk</span>
             </button>
 
             <div class="exec-jk-sublabel">Fasa 3: Pasca-Mesyuarat</div>
             <button class="nav-pill-btn" id="btn-upload-minit-master" onclick="showSection('minit-master')">
-              <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+              <i class="bi bi-file-earmark-pdf"></i>
               <span class="nav-text-label">4. Muat Naik Minit</span>
             </button>
             <button class="nav-pill-btn" id="btn-edaran-rasmi-induk" onclick="bukaModalEdaranRasmiInduk()">
-              <i class="bi bi-send-check-fill text-success"></i>
+              <i class="bi bi-send-check"></i>
               <span class="nav-text-label">5. Edaran Keputusan</span>
             </button>
           </div>
@@ -612,7 +685,7 @@
         <div class="exec-jk-group" id="menu-jk-negeri" style="display:none;">
           <button class="nav-pill-btn exec-jk-toggle" id="btn-menu-jk-negeri" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJkNegeri" aria-expanded="true">
             <span class="d-flex align-items-center gap-2">
-              <i class="bi bi-clipboard2-check text-info"></i>
+              <i class="bi bi-clipboard2-check"></i>
               <span class="nav-text-label">JK SPeKS Negeri</span>
             </span>
             <i class="bi bi-chevron-down small"></i>
@@ -620,23 +693,23 @@
           <div class="collapse show exec-jk-submenu" id="collapseJkNegeri">
             <div class="exec-jk-sublabel">Fasa 1: Pra-Mesyuarat</div>
             <button class="nav-pill-btn" id="btn-menu-emel-jemputan-negeri" onclick="bukaJemputanMesyuaratNegeriMenu()">
-              <i class="bi bi-envelope-paper-fill text-warning"></i>
+              <i class="bi bi-envelope-paper"></i>
               <span class="nav-text-label">1. Emel Jemputan</span>
             </button>
             <button class="nav-pill-btn" id="btn-menu-dokumen-negeri" onclick="bukaModalDokumenMesyuarat('negeri')">
-              <i class="bi bi-folder-plus text-info"></i>
+              <i class="bi bi-folder-plus"></i>
               <span class="nav-text-label">2. Dokumen Mesyuarat</span>
             </button>
 
             <div class="exec-jk-sublabel">Fasa 2: Persidangan</div>
             <button class="nav-pill-btn" id="btn-penilaian-negeri-batch" onclick="bukaHalamanBatch('negeri')">
-              <i class="bi bi-clipboard2-check text-success"></i>
+              <i class="bi bi-clipboard2-check"></i>
               <span class="nav-text-label">3. Penilaian JK Negeri</span>
             </button>
 
             <div class="exec-jk-sublabel">Fasa 3: Pasca-Mesyuarat</div>
             <button class="nav-pill-btn" id="btn-upload-minit-negeri-page" onclick="showSection('minit-negeri')">
-              <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+              <i class="bi bi-file-earmark-pdf"></i>
               <span class="nav-text-label">4. Muat Naik Minit</span>
             </button>
           </div>
@@ -646,7 +719,7 @@
         <div class="exec-jk-group" id="menu-jk-pra" style="display:none;">
           <button class="nav-pill-btn exec-jk-toggle" id="btn-menu-jk-pra" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJkPra" aria-expanded="true">
             <span class="d-flex align-items-center gap-2">
-              <i class="bi bi-clipboard2-check text-warning"></i>
+              <i class="bi bi-clipboard2-check"></i>
               <span class="nav-text-label">JK Pra SPeKS</span>
             </span>
             <i class="bi bi-chevron-down small"></i>
@@ -654,23 +727,23 @@
           <div class="collapse show exec-jk-submenu" id="collapseJkPra">
             <div class="exec-jk-sublabel">Fasa 1: Pra-Mesyuarat</div>
             <button class="nav-pill-btn" id="btn-menu-emel-jemputan-pra" onclick="bukaJemputanMesyuaratMenu('pra')">
-              <i class="bi bi-envelope-paper-fill text-warning"></i>
+              <i class="bi bi-envelope-paper"></i>
               <span class="nav-text-label">1. Emel Jemputan</span>
             </button>
             <button class="nav-pill-btn" id="btn-menu-dokumen-pra" onclick="bukaModalDokumenMesyuarat('pra')">
-              <i class="bi bi-folder-plus text-info"></i>
+              <i class="bi bi-folder-plus"></i>
               <span class="nav-text-label">2. Dokumen Mesyuarat</span>
             </button>
 
             <div class="exec-jk-sublabel">Fasa 2: Persidangan</div>
             <button class="nav-pill-btn" id="btn-penilaian-pra-batch" onclick="bukaHalamanBatch('pra')">
-              <i class="bi bi-clipboard2-check text-success"></i>
+              <i class="bi bi-clipboard2-check"></i>
               <span class="nav-text-label">3. Penilaian JK Pra</span>
             </button>
 
             <div class="exec-jk-sublabel">Fasa 3: Pasca-Mesyuarat</div>
             <button class="nav-pill-btn" id="btn-upload-minit-pra-page" onclick="showSection('minit-pra')">
-              <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+              <i class="bi bi-file-earmark-pdf"></i>
               <span class="nav-text-label">4. Muat Naik Minit</span>
             </button>
           </div>
@@ -679,7 +752,7 @@
 
       <div class="exec-sidebar-footer">
         <button type="button" class="exec-footer-btn" onclick="paparPanduanPengisian()">
-          <i class="bi bi-book-half"></i>
+          <i class="bi bi-book"></i>
           <span class="nav-text-label">Panduan Pengisian</span>
         </button>
         <button type="button" class="exec-footer-btn btn-logout-exec" onclick="handleLogout()">
@@ -692,33 +765,17 @@
     <!-- KAWASAN KANDUNGAN KANAN -->
     <div class="exec-main-content">
 
-      <!-- TOP UTILITY BAR (IDENTITI PEGAWAI & PENUKAR PERANAN) -->
-      <header class="exec-topbar">
+      <!-- BAR ATAS NIPIS UNTUK TELEFON BIMBIT SAHAJA (< 992px) -->
+      <header class="exec-mobile-bar">
         <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none px-2 py-1" onclick="toggleMobileSidebar()" title="Menu Navigasi">
-            <i class="bi bi-list fs-5"></i>
+          <button type="button" class="btn btn-sm text-white border-secondary px-2 py-0" onclick="toggleMobileSidebar()">
+            <i class="bi bi-list fs-4"></i>
           </button>
-          <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="Logo DOF" class="d-lg-none" style="height:30px;">
-          <div>
-            <div class="fw-bold text-dark" style="font-size:0.95rem;">Portal Penilaian Permohonan SPeKS</div>
-            <small id="location-info">Wilayah: Loading...</small>
-          </div>
-        </div>
-
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <button id="btn-laporan-induk" class="btn btn-success btn-sm px-3 fw-bold" style="display:none;" onclick="paparDialogLaporanInduk()">
-            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Jana Laporan JK SPeKS Induk
-          </button>
-          <div class="text-end">
-            <span id="display-nama" class="d-block">Nama Pegawai</span>
-            <div id="headerRoleSwitcherContainer" class="dropdown d-inline-block">
-              <span id="display-role" class="badge">Role</span>
-            </div>
-          </div>
+          <span class="fw-bold small">PORTAL eSPeKS</span>
         </div>
       </header>
 
-      <!-- WORKSPACE CONTENT -->
+      <!-- WORKSPACE CONTENT (TERUS MULA DARI ATAS TANPA WHITESPACE) -->
       <div class="exec-workspace">
 
     <!-- PETI TINDAKAN PINTAR (SMART ACTION CENTER: TINDAKAN ANDA HARI INI) -->
