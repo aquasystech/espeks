@@ -1932,6 +1932,9 @@
             </div>
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-light btn-sm fw-bold text-dark shadow-sm" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'AKUAN_TERIMA', document.getElementById('at-badge-fasa')?.innerText)">
+              <i class="bi bi-printer-fill text-primary me-1"></i> Cetak Borang Akuan Terima
+            </button>
             <span class="badge bg-info text-dark px-3 py-2 fw-bold" id="at-badge-fasa">SERAHAN FASA 1</span>
             <span class="badge bg-warning text-dark px-3 py-2 fw-bold" id="at-badge-status">STATUS: DILULUSKAN</span>
           </div>
@@ -2665,9 +2668,15 @@
 
         <!-- 8. STICKY BOTTOM ACTION BAR (MOD PENILAIAN BIASA) -->
         <div class="fixed-bottom bg-white border-top shadow-lg py-2 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2" style="z-index: 1040; backdrop-filter: blur(10px); background-color: rgba(255, 255, 255, 0.95) !important;">
-          <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="kembaliDariPenilaian()">
               <i class="bi bi-x me-1"></i> Tutup
+            </button>
+            <button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'SURAT_KEPUTUSAN')">
+              <i class="bi bi-envelope-paper-fill me-1"></i> Surat Keputusan
+            </button>
+            <button type="button" class="btn btn-outline-success btn-sm fw-bold" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'AKUAN_TERIMA')">
+              <i class="bi bi-file-earmark-check-fill me-1"></i> Borang Akuan Terima
             </button>
             <div class="border-start ps-3">
               <span class="text-muted small d-block" style="font-size: 0.72rem; line-height: 1;">JUMLAH DISOKONG (PERANAN SEMASA):</span>
@@ -2825,6 +2834,66 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
           </div>
           <div class="modal-body p-4 bg-light" id="modalPenternakBody"></div>
+          <div class="modal-footer bg-white py-2 px-4">
+            <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL PRATONTON & CETAKAN SURAT KEPUTUSAN / BORANG AKUAN TERIMA           -->
+    <!-- ========================================================================= -->
+    <div class="modal fade" id="modalDokumenRasmiSPeKS" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white py-3 px-4">
+            <div>
+              <h6 class="modal-title fw-bold mb-0" id="modalDokumenRasmiTitle">Pratonton Dokumen Rasmi</h6>
+              <small class="text-white-50" id="modalDokumenRasmiSub">Sedia untuk dicetak atau disimpan sebagai PDF</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="cetakDokumenRasmiSPeKS()">
+                <i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF
+              </button>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+          </div>
+          <div class="modal-body p-4 bg-secondary-subtle">
+            <div id="kandunganDokumenRasmiPrint" class="bg-white mx-auto shadow-sm" style="max-width:794px; padding:45px 50px; color:#000; font-family:'Times New Roman', Times, serif; font-size:12pt; line-height:1.55;">
+              <!-- Kandungan surat/borang diisi secara dinamik -->
+            </div>
+          </div>
+          <div class="modal-footer bg-white py-2 px-4">
+            <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL PRATONTON & CETAKAN SURAT KEPUTUSAN / BORANG AKUAN TERIMA           -->
+    <!-- ========================================================================= -->
+    <div class="modal fade" id="modalDokumenRasmiSPeKS" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white py-3 px-4">
+            <div>
+              <h6 class="modal-title fw-bold mb-0" id="modalDokumenRasmiTitle">Pratonton Dokumen Rasmi</h6>
+              <small class="text-white-50" id="modalDokumenRasmiSub">Sedia untuk dicetak atau disimpan sebagai PDF</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="cetakDokumenRasmiSPeKS()">
+                <i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF
+              </button>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+          </div>
+          <div class="modal-body p-4 bg-secondary-subtle">
+            <div id="kandunganDokumenRasmiPrint" class="bg-white mx-auto shadow-sm" style="max-width:794px; padding:45px 50px; color:#000; font-family:'Times New Roman', Times, serif; font-size:12pt; line-height:1.55;">
+              <!-- Kandungan surat/borang diisi secara dinamik -->
+            </div>
+          </div>
           <div class="modal-footer bg-white py-2 px-4">
             <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
           </div>
@@ -13383,6 +13452,292 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
 
     const modalEl = document.getElementById('modalButiranPenternak');
     if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+
+  /**
+   * ============================================================================
+   * FUNGSI JANA & CETAK SURAT KEPUTUSAN (TANPA ITEM/RM) & BORANG AKUAN TERIMA
+   * ============================================================================
+   */
+  function bukaDokumenRasmiPermohonan(idPermohonan, jenisDokumen, fasaSerahan) {
+    if (!idPermohonan) {
+      Swal.fire('Makluman', 'Sila pilih satu rekod permohonan terlebih dahulu.', 'info');
+      return;
+    }
+
+    Swal.fire({
+      title: 'Menyediakan Dokumen...',
+      text: 'Menjana templat rasmi Jabatan Perikanan Malaysia',
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+
+    google.script.run
+      .withSuccessHandler(res => {
+        Swal.close();
+        if (!res || !res.success) {
+          Swal.fire('Ralat', res ? res.message : 'Gagal menjana dokumen rasmi.', 'error');
+          return;
+        }
+
+        const d = res.data;
+        const container = document.getElementById('kandunganDokumenRasmiPrint');
+        const titleEl = document.getElementById('modalDokumenRasmiTitle');
+        const subEl = document.getElementById('modalDokumenRasmiSub');
+        if (!container) return;
+
+        if (jenisDokumen === 'SURAT_KEPUTUSAN') {
+          if (titleEl) titleEl.innerText = d.isLulus ? 'Surat Kelulusan Permohonan SPeKS' : 'Surat Pemakluman Keputusan Permohonan SPeKS';
+          if (subEl) subEl.innerText = `Rujukan: DOF.HQ/SPeKS/${d.tahun}/${d.idPermohonan}`;
+          container.innerHTML = binaHtmlSuratKeputusan(d);
+        } else {
+          if (titleEl) titleEl.innerText = 'Borang Akuan Terima Bantuan Program SPeKS';
+          if (subEl) subEl.innerText = `No. Rujukan: ${d.idPermohonan} | Tanpa Paparan Nilai Kewangan`;
+          container.innerHTML = binaHtmlBorangAkuanTerima(d);
+        }
+
+        const modalEl = document.getElementById('modalDokumenRasmiSPeKS');
+        if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      })
+      .withFailureHandler(err => {
+        Swal.close();
+        Swal.fire('Ralat Pelayan', err.message, 'error');
+      })
+      .janaDokumenRasmiSPeKS({
+        idPermohonan: idPermohonan,
+        jenisDokumen: jenisDokumen,
+        fasaSerahan: fasaSerahan || '',
+        namaPegawai: currentUser ? (currentUser.nama || currentUser.name || '') : '',
+        jawatanPegawai: currentUser ? (currentUser.role || '') : ''
+      });
+  }
+
+  function binaHtmlSuratKeputusan(d) {
+    const alamatBaris = escapeHtmlInduk(d.alamatSurat).replace(/\n/g, '<br>');
+
+    const blokTandatanganRasmi = `
+      <div style="margin-top:26px;">
+        <p style="margin-bottom:4px;">Sekian, terima kasih.</p>
+        <p style="font-weight:bold; margin:14px 0 2px 0;">&ldquo;MALAYSIA MADANI&rdquo;</p>
+        <p style="font-weight:bold; margin:0 0 18px 0;">&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;</p>
+        <p style="margin-bottom:34px;">Saya yang menjalankan amanah,</p>
+        <p style="font-weight:bold; margin:0; line-height:1.35;">
+          Pengarah Kanan<br>
+          Bahagian Akuakultur<br>
+          b.p Ketua Pengarah Perikanan<br>
+          Ibu Pejabat Perikanan Putrajaya
+        </p>
+      </div>
+      <div style="margin-top:22px; font-size:11pt;">
+        <strong>s.k.:</strong>
+        <ol style="margin:4px 0 0 0; padding-left:22px;">
+          <li>Pengarah Perikanan Negeri ${escapeHtmlInduk(d.negeri)}</li>
+          <li>Ketua Daerah Perikanan ${escapeHtmlInduk(d.daerah)}</li>
+        </ol>
+      </div>
+      <div style="margin-top:24px; padding-top:8px; border-top:1px dashed #999; font-size:9.5pt; font-style:italic; color:#444; text-align:center;">
+        Nota: Surat ini adalah cetakan komputer dan tidak memerlukan tandatangan.
+      </div>
+    `;
+
+    const kepalaSurat = `
+      <div style="border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:18px;">
+        <div style="font-weight:bold; font-size:13pt; letter-spacing:0.3px;">JABATAN PERIKANAN MALAYSIA</div>
+        <div style="font-size:10.5pt;">Kementerian Pertanian dan Keterjaminan Makanan</div>
+        <div style="font-size:10pt;">Aras 1-6, Blok Menara 4G2, Wisma Tani, Presint 4, 62628 PUTRAJAYA</div>
+      </div>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:18px; font-size:11pt;">
+        <tr>
+          <td style="width:58%;"></td>
+          <td style="width:16%; vertical-align:top;">Ruj. Kami</td>
+          <td style="width:26%; vertical-align:top;">: DOF.HQ/SPeKS/${escapeHtmlInduk(d.tahun)}/${escapeHtmlInduk(d.idPermohonan)}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td style="vertical-align:top;">Tarikh</td>
+          <td style="vertical-align:top;">: ${escapeHtmlInduk(d.tarikhSurat)}</td>
+        </tr>
+      </table>
+      <div style="margin-bottom:18px;">
+        <strong>${escapeHtmlInduk(d.namaPenternak)}</strong><br>
+        No. KP / SSM: ${escapeHtmlInduk(d.icNo)}<br>
+        ${alamatBaris}
+      </div>
+      <p style="margin-bottom:12px;">Tuan/Puan,</p>
+      <p style="font-weight:bold; text-align:justify; margin-bottom:14px;">
+        KEPUTUSAN PERMOHONAN BANTUAN SISTEM PENYAMPAIAN KHIDMAT SOKONGAN (SPeKS) AKUAKULTUR
+      </p>
+      <p style="margin-bottom:12px;">Dengan segala hormatnya perkara di atas adalah dirujuk.</p>
+    `;
+
+    if (d.isLulus) {
+      return `
+        ${kepalaSurat}
+        <p style="text-align:justify; margin-bottom:12px;">
+          2. &nbsp;&nbsp;&nbsp;Sukacita dimaklumkan bahawa permohonan tuan/puan bagi bantuan di bawah Program Sistem Penyampaian Khidmat Sokongan (SPeKS) Akuakultur telah dipertimbangkan dalam <strong>Mesyuarat Jawatankuasa SPeKS Induk Bil. ${escapeHtmlInduk(d.bilMesyuarat)}</strong> bertarikh <strong>${escapeHtmlInduk(d.tarikhMesyuarat)}</strong> dan telah <strong>DILULUSKAN</strong> berdasarkan butiran berikut:
+        </p>
+        <table style="width:92%; margin:12px auto 16px auto; border-collapse:collapse; font-size:11.5pt;">
+          <tr>
+            <td style="width:38%; padding:4px 6px; font-weight:bold;">No. Rujukan Permohonan</td>
+            <td style="width:62%; padding:4px 6px;">: ${escapeHtmlInduk(d.idPermohonan)}</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 6px; font-weight:bold;">Kategori / Skema Bantuan</td>
+            <td style="padding:4px 6px;">: ${escapeHtmlInduk(d.kategoriBantuan)}</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 6px; font-weight:bold;">Lokasi Tapak Perusahaan</td>
+            <td style="padding:4px 6px;">: ${escapeHtmlInduk(d.daerah)}, ${escapeHtmlInduk(d.negeri)}</td>
+          </tr>
+        </table>
+        <p style="text-align:justify; margin-bottom:12px;">
+          3. &nbsp;&nbsp;&nbsp;Sehubungan dengan itu, pihak <strong>Pejabat Perikanan Daerah ${escapeHtmlInduk(d.daerah)}</strong> akan menghubungi tuan/puan dalam masa terdekat bagi penyelarasan jadual dan urusan penyerahan bantuan di tapak perusahaan. Tuan/puan juga boleh berhubung terus dengan Pejabat Perikanan Daerah berkenaan untuk maklumat lanjut.
+        </p>
+        <p style="text-align:justify; margin-bottom:12px;">
+          4. &nbsp;&nbsp;&nbsp;Pihak Jabatan berharap bantuan ini dapat dimanfaatkan sepenuhnya bagi meningkatkan produktiviti serta daya saing projek akuakultur tuan/puan. Kelulusan ini adalah tertakluk kepada terma, syarat, serta peraturan perolehan dan penyaluran bantuan Jabatan Perikanan Malaysia yang sedang berkuat kuasa.
+        </p>
+        ${blokTandatanganRasmi}
+      `;
+    } else {
+      return `
+        ${kepalaSurat}
+        <p style="text-align:justify; margin-bottom:12px;">
+          2. &nbsp;&nbsp;&nbsp;Dukacita dimaklumkan bahawa permohonan tuan/puan bagi bantuan di bawah Program Sistem Penyampaian Khidmat Sokongan (SPeKS) Akuakultur (No. Rujukan: <strong>${escapeHtmlInduk(d.idPermohonan)}</strong>) telah dibentangkan dalam <strong>Mesyuarat Jawatankuasa SPeKS Induk Bil. ${escapeHtmlInduk(d.bilMesyuarat)}</strong> bertarikh <strong>${escapeHtmlInduk(d.tarikhMesyuarat)}</strong> dan <strong>TIDAK DILULUSKAN</strong> atas sebab berikut:
+        </p>
+        <div style="margin:12px 0 16px 24px; padding:10px 14px; border-left:3px solid #000; background:#f9f9f9;">
+          <strong>Sebab / Catatan Keputusan:</strong><br>
+          ${escapeHtmlInduk(d.ulasanKeputusan)}
+        </div>
+        <p style="text-align:justify; margin-bottom:12px;">
+          3. &nbsp;&nbsp;&nbsp;Pihak Jabatan merakamkan penghargaan atas minat serta usaha tuan/puan dalam memajukan sektor akuakultur negara. Tuan/puan adalah dialu-alukan untuk mendapatkan khidmat nasihat teknikal daripada <strong>Pejabat Perikanan Daerah ${escapeHtmlInduk(d.daerah)}</strong> dan mengemukakan permohonan semula pada sesi akan datang sekiranya memenuhi syarat kelayakan yang ditetapkan.
+        </p>
+        ${blokTandatanganRasmi}
+      `;
+    }
+  }
+
+  function binaHtmlBorangAkuanTerima(d) {
+    const items = (d.senaraiItem && d.senaraiItem.length > 0)
+      ? d.senaraiItem
+      : [{ perihal: d.kategoriBantuan, kuantiti: '-', unit: '-' }];
+
+    const rowsHtml = items.map((it, i) => `
+      <tr>
+        <td style="border:1px solid #000; padding:6px 8px; text-align:center;">${i + 1}.</td>
+        <td style="border:1px solid #000; padding:6px 8px;">${escapeHtmlInduk(it.perihal)}</td>
+        <td style="border:1px solid #000; padding:6px 8px; text-align:center;">${escapeHtmlInduk(it.kuantiti)}</td>
+        <td style="border:1px solid #000; padding:6px 8px; text-align:center;">${escapeHtmlInduk(it.unit)}</td>
+        <td style="border:1px solid #000; padding:6px 8px; text-align:center;">Baik &amp; Mencukupi</td>
+      </tr>
+    `).join('');
+
+    return `
+      <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:16px;">
+        <div style="font-weight:bold; font-size:13pt;">BORANG AKUAN TERIMA BANTUAN PROGRAM SPeKS AKUAKULTUR</div>
+        <div style="font-weight:bold; font-size:11pt;">JABATAN PERIKANAN MALAYSIA</div>
+      </div>
+
+      <div style="font-weight:bold; margin-bottom:6px; font-size:11pt;">A. MAKLUMAT PENERIMA &amp; PERMOHONAN</div>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:11pt;">
+        <tr>
+          <td style="width:32%; border:1px solid #000; padding:5px 8px; font-weight:bold; background:#f4f4f4;">No. Rujukan Permohonan</td>
+          <td style="width:68%; border:1px solid #000; padding:5px 8px;">${escapeHtmlInduk(d.idPermohonan)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #000; padding:5px 8px; font-weight:bold; background:#f4f4f4;">Nama Penternak / Syarikat</td>
+          <td style="border:1px solid #000; padding:5px 8px;">${escapeHtmlInduk(d.namaPenternak)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #000; padding:5px 8px; font-weight:bold; background:#f4f4f4;">No. Kad Pengenalan / SSM</td>
+          <td style="border:1px solid #000; padding:5px 8px;">${escapeHtmlInduk(d.icNo)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #000; padding:5px 8px; font-weight:bold; background:#f4f4f4;">Alamat Tapak Perusahaan</td>
+          <td style="border:1px solid #000; padding:5px 8px;">${escapeHtmlInduk(d.alamatLadang)}, ${escapeHtmlInduk(d.daerah)}, ${escapeHtmlInduk(d.negeri)}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #000; padding:5px 8px; font-weight:bold; background:#f4f4f4;">Tarikh &amp; Status Serahan</td>
+          <td style="border:1px solid #000; padding:5px 8px;">${escapeHtmlInduk(d.tarikhSurat)} &nbsp;|&nbsp; <strong>${escapeHtmlInduk(d.fasaSerahan)}</strong></td>
+        </tr>
+      </table>
+
+      <div style="font-weight:bold; margin-bottom:6px; font-size:11pt;">B. SENARAI BARANGAN / INPUT BANTUAN YANG DISERAHKAN</div>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:16px; font-size:10.5pt;">
+        <thead>
+          <tr style="background:#f4f4f4;">
+            <th style="border:1px solid #000; padding:6px; width:8%; text-align:center;">Bil.</th>
+            <th style="border:1px solid #000; padding:6px; width:46%; text-align:left;">Perihal Item / Peralatan / Input</th>
+            <th style="border:1px solid #000; padding:6px; width:13%; text-align:center;">Kuantiti</th>
+            <th style="border:1px solid #000; padding:6px; width:13%; text-align:center;">Unit</th>
+            <th style="border:1px solid #000; padding:6px; width:20%; text-align:center;">Catatan Keadaan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+
+      <div style="font-weight:bold; margin-bottom:6px; font-size:11pt;">C. PENGAKUAN PENERIMA (PENTERNAK)</div>
+      <p style="text-align:justify; font-size:10.5pt; margin-bottom:18px;">
+        Saya dengan ini mengesahkan bahawa saya telah menerima kesemua barangan/input seperti yang disenaraikan di atas dalam keadaan baik dan mencukupi. Saya berjanji akan menggunakan bantuan ini sepenuhnya untuk tujuan pembangunan projek akuakultur seperti yang diluluskan dan tidak akan menjual atau memindah milik bantuan tersebut tanpa kebenaran bertulis daripada Jabatan Perikanan Malaysia.
+      </p>
+
+      <table style="width:100%; border-collapse:collapse; margin-bottom:18px; font-size:10.5pt;">
+        <tr>
+          <td style="width:50%; vertical-align:top; padding-right:16px;">
+            <div style="margin-bottom:42px;"><strong>Tandatangan Penerima:</strong></div>
+            <div style="border-top:1px solid #000; padding-top:4px;">
+              <strong>Nama:</strong> ${escapeHtmlInduk(d.namaPenternak)}<br>
+              <strong>No. KP:</strong> ${escapeHtmlInduk(d.icNo)}<br>
+              <strong>Tarikh:</strong> ${escapeHtmlInduk(d.tarikhSurat)}
+            </div>
+          </td>
+          <td style="width:50%; vertical-align:top; padding-left:16px;">
+            <div style="margin-bottom:42px;"><strong>Pengesahan Pegawai Penyerah (PPD):</strong></div>
+            <div style="border-top:1px solid #000; padding-top:4px;">
+              <strong>Nama &amp; Jawatan:</strong> ${escapeHtmlInduk(d.namaPegawai)} (${escapeHtmlInduk(d.jawatanPegawai)})<br>
+              <strong>Pejabat:</strong> Pejabat Perikanan Daerah ${escapeHtmlInduk(d.daerah)}<br>
+              <strong>Tarikh:</strong> ${escapeHtmlInduk(d.tarikhSurat)}
+            </div>
+          </td>
+        </tr>
+      </table>
+    `;
+  }
+
+  function cetakDokumenRasmiSPeKS() {
+    const printContent = document.getElementById('kandunganDokumenRasmiPrint');
+    if (!printContent) return;
+
+    const win = window.open('', '_blank', 'width=900,height=750');
+    if (!win) {
+      Swal.fire('Pop-up Disekat', 'Sila benarkan pop-up pada pelayar anda untuk mencetak dokumen.', 'warning');
+      return;
+    }
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="ms">
+      <head>
+        <meta charset="UTF-8">
+        <title>Dokumen Rasmi SPeKS - Jabatan Perikanan Malaysia</title>
+        <style>
+          @page { size: A4 portrait; margin: 18mm 20mm; }
+          body { margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; color: #000; }
+        </style>
+      </head>
+      <body>
+        ${printContent.innerHTML}
+        <script>
+          window.onload = function() {
+            window.focus();
+            window.print();
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    win.document.close();
   }
 </script>
 </body>
