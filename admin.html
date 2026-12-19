@@ -726,6 +726,11 @@
           <span class="nav-text-label">Dashboard Analitik</span>
         </button>
 
+        <button class="nav-pill-btn" id="btn-senarai-penternak" onclick="showSection('senarai-penternak')">
+          <i class="bi bi-people-fill"></i>
+          <span class="nav-text-label">Direktori Penternak</span>
+        </button>
+
         <button class="nav-pill-btn" id="btn-nav-analisis-induk" onclick="showSection('analisis-peruntukan')" style="display:none;">
           <i class="bi bi-cash-coin"></i>
           <span class="nav-text-label">Analisis Peruntukan Kewangan</span>
@@ -2660,6 +2665,123 @@
       </div> <!-- Penutup eval-single-scroll-container -->
 
     </div> <!-- Penutup eval-section -->
+
+    <!-- ========================================================================= -->
+    <!-- HALAMAN KHAS: DIREKTORI PENTERNAK MENGIKUT WILAYAH (52 KOLUM)            -->
+    <!-- ========================================================================= -->
+    <div id="senarai-penternak-section" style="display:none;">
+      <div class="d-flex justify-content-between align-items-center mb-3 bg-dark text-white p-3 rounded shadow-sm flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-people-fill text-warning" style="font-size:1.8rem;"></i>
+          <div>
+            <h5 class="mb-0 fw-bold">Direktori Penternak Akuakultur</h5>
+            <small class="text-white-50" id="penternakWilayahSubtitle">Senarai penternak berdaftar mengikut seliaan wilayah anda</small>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-warning btn-sm fw-bold" onclick="muatDirektoriPenternak(true)">
+            <i class="bi bi-arrow-clockwise me-1"></i> Muat Semula
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3" onclick="showSection('table')">
+            <i class="bi bi-arrow-left me-1"></i> Kembali ke Senarai
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 KAD RINGKASAN KPI PENTERNAK -->
+      <div class="row g-3 mb-3 text-center">
+        <div class="col-4">
+          <div class="card border shadow-sm p-3 bg-white h-100" style="border-top: 4px solid #0f2942 !important;">
+            <small class="text-secondary fw-bold d-block">JUMLAH PENTERNAK BERDAFTAR</small>
+            <h3 class="fw-bold text-primary mb-0 mt-1" id="kpiPenternakTotal">0</h3>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card border shadow-sm p-3 bg-white h-100" style="border-top: 4px solid #198754 !important;">
+            <small class="text-secondary fw-bold d-block">PERNAH TERIMA BANTUAN</small>
+            <h3 class="fw-bold text-success mb-0 mt-1" id="kpiPenternakPernahBantuan">0</h3>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card border shadow-sm p-3 bg-white h-100" style="border-top: 4px solid #eab308 !important;">
+            <small class="text-secondary fw-bold d-block">BELUM PERNAH TERIMA BANTUAN</small>
+            <h3 class="fw-bold text-warning-emphasis mb-0 mt-1" id="kpiPenternakTiadaBantuan">0</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAR PENAPIS & CARIAN PENTERNAK -->
+      <div class="card border shadow-sm p-3 mb-3 bg-white">
+        <div class="row g-2">
+          <div class="col-12 col-md-4">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+              <input type="text" id="penternakSearchInput" class="form-control" placeholder="Cari Nama, No. KP/SSM, atau No. Lesen..." onkeyup="tapisJadualPenternak()">
+            </div>
+          </div>
+          <div class="col-6 col-md-2" id="wrapFilterPenternakNegeri" style="display:none;">
+            <select id="filterPenternakNegeri" class="form-select form-select-sm" onchange="onFilterPenternakNegeriChange()">
+              <option value="">Semua Negeri</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3" id="wrapFilterPenternakDaerah" style="display:none;">
+            <select id="filterPenternakDaerah" class="form-select form-select-sm" onchange="tapisJadualPenternak()">
+              <option value="">Semua Daerah</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3">
+            <select id="filterPenternakBantuan" class="form-select form-select-sm" onchange="tapisJadualPenternak()">
+              <option value="">Semua Status Bantuan</option>
+              <option value="PERNAH">Pernah Terima Bantuan SPeKS</option>
+              <option value="BELUM">Belum Pernah Terima Bantuan</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- JADUAL RINGKAS PENTERNAK (1 BARIS = 1 PENTERNAK UNIK) -->
+      <div class="bg-white p-3 rounded shadow-sm border">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width:45px;">BIL</th>
+                <th>NAMA PENTERNAK / SYARIKAT</th>
+                <th>NO. KP / SSM</th>
+                <th>DAERAH &amp; NEGERI</th>
+                <th>SISTEM &amp; SPESIES TERNAKAN</th>
+                <th>NO. LESEN / PENDAFTARAN</th>
+                <th>REKOD BANTUAN</th>
+                <th style="width:145px;">TINDAKAN</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySenaraiPenternak" class="small">
+              <tr><td colspan="8" class="text-center py-5 text-muted">Klik muat semula untuk memaparkan direktori penternak.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PERINCIAN PENUH 52 KOLUM & MULTI-TAPAK PENTERNAK -->
+    <div class="modal fade" id="modalButiranPenternak" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white py-3 px-4">
+            <div>
+              <h6 class="modal-title fw-bold mb-0" id="modalPenternakNamaTitle">Profil Penuh Penternak</h6>
+              <small class="text-white-50" id="modalPenternakSubTitle">Maklumat terperinci 52 kolum daripada pangkalan data penternak</small>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body p-4 bg-light" id="modalPenternakBody"></div>
+          <div class="modal-footer bg-white py-2 px-4">
+            <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ========================================================================= -->
     <!-- HALAMAN KHAS: ANALISIS PERUNTUKAN TAHUNAN JK SPEKS INDUK                  -->
     <!-- ========================================================================= -->
@@ -7521,6 +7643,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
       'minit-pra-section', 
       'assessment-batch-section', 
       'analisis-peruntukan-section',
+      'senarai-penternak-section',
       'jk-induk-bulk-action-bar',           // <── Pastikan panel mesyuarat disembunyikan
       'batch-mesyuarat-induk-section'
     ].forEach(s => { 
@@ -7583,6 +7706,14 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
       const subMenuId = activeBatchStage === 'induk' ? 'btn-penilaian-induk-batch' : activeBatchStage === 'negeri' ? 'btn-penilaian-negeri-batch' : 'btn-penilaian-pra-batch';
       const subMenu = document.getElementById(subMenuId);
       if (subMenu) subMenu.classList.add('active');
+
+    } else if (target === 'senarai-penternak') {
+      if (filterContainer) filterContainer.style.display = 'none';
+      const secPenternak = document.getElementById('senarai-penternak-section');
+      if (secPenternak) secPenternak.style.display = 'block';
+      const btnPenternak = document.getElementById('btn-senarai-penternak');
+      if (btnPenternak) btnPenternak.classList.add('active');
+      muatDirektoriPenternak(false);
 
     } else if (target === 'analisis-peruntukan') {
       // 1. Sembunyikan penapis carian jadual
@@ -12747,6 +12878,238 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
       selStatus.value = '';
     }
     filterTable();
+  }
+
+  let allPenternakData = [];
+  let filteredPenternakList = [];
+
+  function muatDirektoriPenternak(forceReload) {
+    if (!currentUser) return;
+
+    const roleUpper = String(currentUser.role || '').toUpperCase();
+    const isHQ = roleUpper.includes('HQ') || roleUpper.includes('PRA') || roleUpper.includes('INDUK');
+    const isNegeriRole = !isHQ && (roleUpper.includes('PPN') || roleUpper.includes('NEGERI'));
+
+    const subEl = document.getElementById('penternakWilayahSubtitle');
+    if (subEl) {
+      subEl.innerText = isHQ
+        ? 'Paparan Peringkat Kebangsaan (Semua Negeri & Daerah)'
+        : isNegeriRole
+          ? `Paparan Peringkat Negeri: ${currentUser.negeri || '-'}`
+          : `Paparan Peringkat Daerah: ${currentUser.daerah || '-'}, ${currentUser.negeri || '-'}`;
+    }
+
+    const wrapNegeri = document.getElementById('wrapFilterPenternakNegeri');
+    const wrapDaerah = document.getElementById('wrapFilterPenternakDaerah');
+    if (wrapNegeri) wrapNegeri.style.display = isHQ ? 'block' : 'none';
+    if (wrapDaerah) wrapDaerah.style.display = (isHQ || isNegeriRole) ? 'block' : 'none';
+
+    if (!forceReload && allPenternakData.length > 0) {
+      tapisJadualPenternak();
+      return;
+    }
+
+    const tbody = document.getElementById('tbodySenaraiPenternak');
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Memuatkan direktori penternak...</td></tr>';
+    }
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success) {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${escapeHtmlInduk(res ? res.message : 'Gagal memuatkan data penternak.')}</td></tr>`;
+          return;
+        }
+
+        allPenternakData = res.penternakList || [];
+        populateDropdownWilayahPenternak();
+        tapisJadualPenternak();
+      })
+      .withFailureHandler(err => {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Ralat pelayan: ${escapeHtmlInduk(err.message)}</td></tr>`;
+      })
+      .dapatkanSenaraiPenternakWilayah({
+        role: currentUser.role,
+        negeri: currentUser.negeri || '',
+        daerah: currentUser.daerah || ''
+      });
+  }
+
+  function populateDropdownWilayahPenternak() {
+    const selNeg = document.getElementById('filterPenternakNegeri');
+    const selDae = document.getElementById('filterPenternakDaerah');
+    if (!selNeg || !selDae) return;
+
+    const negSet = new Set();
+    allPenternakData.forEach(p => (p.negeriList || []).forEach(n => negSet.add(n)));
+    const sortedNeg = Array.from(negSet).sort();
+
+    selNeg.innerHTML = '<option value="">Semua Negeri</option>' +
+      sortedNeg.map(n => `<option value="${escapeAttrInduk(n)}">${escapeHtmlInduk(n)}</option>`).join('');
+
+    onFilterPenternakNegeriChange(true);
+  }
+
+  function onFilterPenternakNegeriChange(skipFilter) {
+    const selNeg = document.getElementById('filterPenternakNegeri');
+    const selDae = document.getElementById('filterPenternakDaerah');
+    if (!selDae) return;
+
+    const chosenNeg = selNeg ? selNeg.value : '';
+    const daeSet = new Set();
+
+    allPenternakData.forEach(p => {
+      (p.tapakList || []).forEach(t => {
+        if (!chosenNeg || t.negeri.toUpperCase() === chosenNeg.toUpperCase()) {
+          if (t.daerah && t.daerah !== '-') daeSet.add(t.daerah);
+        }
+      });
+    });
+
+    const sortedDae = Array.from(daeSet).sort();
+    selDae.innerHTML = '<option value="">Semua Daerah</option>' +
+      sortedDae.map(d => `<option value="${escapeAttrInduk(d)}">${escapeHtmlInduk(d)}</option>`).join('');
+
+    if (!skipFilter) tapisJadualPenternak();
+  }
+
+  function tapisJadualPenternak() {
+    const q = (document.getElementById('penternakSearchInput')?.value || '').trim().toUpperCase();
+    const fNeg = (document.getElementById('filterPenternakNegeri')?.value || '').trim().toUpperCase();
+    const fDae = (document.getElementById('filterPenternakDaerah')?.value || '').trim().toUpperCase();
+    const fBantuan = (document.getElementById('filterPenternakBantuan')?.value || '').trim();
+
+    filteredPenternakList = allPenternakData.filter(p => {
+      if (fNeg && !(p.negeriList || []).some(n => n.toUpperCase() === fNeg)) return false;
+      if (fDae && !(p.daerahList || []).some(d => d.toUpperCase() === fDae)) return false;
+      if (fBantuan === 'PERNAH' && !p.pernahTerimaBantuan) return false;
+      if (fBantuan === 'BELUM' && p.pernahTerimaBantuan) return false;
+
+      if (q) {
+        const hay = [
+          p.nama, p.ic,
+          ...(p.lesenList || []),
+          ...(p.sistemList || []),
+          ...(p.spesiesList || []),
+          ...(p.daerahList || [])
+        ].join(' ').toUpperCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const bilPernah = filteredPenternakList.filter(p => p.pernahTerimaBantuan).length;
+    const bilBelum = filteredPenternakList.length - bilPernah;
+
+    document.getElementById('kpiPenternakTotal').innerText = filteredPenternakList.length;
+    document.getElementById('kpiPenternakPernahBantuan').innerText = bilPernah;
+    document.getElementById('kpiPenternakTiadaBantuan').innerText = bilBelum;
+
+    renderJadualPenternak(filteredPenternakList);
+  }
+
+  function renderJadualPenternak(list) {
+    const tbody = document.getElementById('tbodySenaraiPenternak');
+    if (!tbody) return;
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5 text-muted">Tiada rekod penternak sepadan dengan tapisan anda.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map((p, idx) => {
+      const lokasiHtml = (p.daerahList || []).map(d => escapeHtmlInduk(d)).join(', ') +
+        (p.negeriList && p.negeriList.length ? `<small class="text-muted d-block">${escapeHtmlInduk(p.negeriList.join(', '))}</small>` : '');
+
+      const multiBadge = p.bilTapak > 1
+        ? `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">${p.bilTapak} Lokasi / Sistem</span>`
+        : '';
+
+      const sistemTxt = (p.sistemList && p.sistemList.length) ? escapeHtmlInduk(p.sistemList.join(', ')) : '-';
+      const spesiesTxt = (p.spesiesList && p.spesiesList.length) ? `<small class="text-muted d-block">${escapeHtmlInduk(p.spesiesList.join(', '))}</small>` : '';
+      const lesenTxt = (p.lesenList && p.lesenList.length) ? escapeHtmlInduk(p.lesenList.join(', ')) : '-';
+
+      const bantuanBadge = p.pernahTerimaBantuan
+        ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Pernah Terima (${p.bantuanList.length})</span>`
+        : `<span class="badge bg-light text-secondary border">Tiada Rekod</span>`;
+
+      return `
+        <tr>
+          <td class="fw-bold text-secondary">${idx + 1}</td>
+          <td>
+            <div class="fw-bold text-dark">${escapeHtmlInduk(p.nama)} ${multiBadge}</div>
+          </td>
+          <td class="fw-semibold text-primary">${escapeHtmlInduk(p.ic)}</td>
+          <td>${lokasiHtml || '-'}</td>
+          <td>${sistemTxt}${spesiesTxt}</td>
+          <td>${lesenTxt}</td>
+          <td>${bantuanBadge}</td>
+          <td>
+            <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-1 px-2" onclick="bukaModalButiranPenternak(${idx})">
+              <i class="bi bi-card-list me-1"></i> Papar 52 Kolum
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function bukaModalButiranPenternak(idx) {
+    const p = filteredPenternakList[idx];
+    if (!p) return;
+
+    document.getElementById('modalPenternakNamaTitle').innerText = p.nama;
+    document.getElementById('modalPenternakSubTitle').innerText = `No. KP / SSM: ${p.ic}  |  Jumlah Rekod Tapak / Sistem: ${p.bilTapak}`;
+
+    const bodyEl = document.getElementById('modalPenternakBody');
+    if (!bodyEl) return;
+
+    // Ringkasan sejarah bantuan di bahagian atas modal
+    const bantuanHtml = p.pernahTerimaBantuan
+      ? `<div class="alert alert-success py-2 px-3 small mb-3">
+           <strong><i class="bi bi-check-circle-fill me-1"></i> Rekod Bantuan SPeKS Terdahulu:</strong>
+           <ul class="mb-0 mt-1 ps-3">${p.bantuanList.map(b => `<li>${escapeHtmlInduk(b)}</li>`).join('')}</ul>
+         </div>`
+      : `<div class="alert alert-secondary py-2 px-3 small mb-3">
+           <i class="bi bi-info-circle me-1"></i> Tiada rekod bantuan SPeKS terdahulu dicatatkan bagi penternak ini.
+         </div>`;
+
+    // Bina tab jika penternak mempunyai berbilang lokasi / sistem ternakan
+    const tapakList = p.tapakList || [];
+    let tabsNavHtml = '';
+    if (tapakList.length > 1) {
+      tabsNavHtml = `<ul class="nav nav-tabs mb-3" role="tablist">` +
+        tapakList.map((t, tIdx) => `
+          <li class="nav-item" role="presentation">
+            <button class="nav-link ${tIdx === 0 ? 'active fw-bold' : ''}" data-bs-toggle="tab" data-bs-target="#tabTapakPenternak_${tIdx}" type="button" role="tab">
+              Tapak ${tIdx + 1}: ${escapeHtmlInduk(t.daerah)} (${escapeHtmlInduk(t.sistem)})
+            </button>
+          </li>
+        `).join('') + `</ul>`;
+    }
+
+    const tabsContentHtml = `<div class="tab-content">` +
+      tapakList.map((t, tIdx) => {
+        const fieldsGrid = (t.fields || []).map(f => `
+          <div class="col-md-4 col-sm-6">
+            <div class="p-2 bg-white border rounded h-100">
+              <small class="text-muted d-block fw-bold" style="font-size:0.68rem;">${escapeHtmlInduk(f.label)}</small>
+              <div class="text-dark fw-semibold small text-break mt-1">${escapeHtmlInduk(f.value)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="tab-pane fade ${tIdx === 0 ? 'show active' : ''}" id="tabTapakPenternak_${tIdx}" role="tabpanel">
+            <div class="row g-2">${fieldsGrid}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+
+    bodyEl.innerHTML = bantuanHtml + tabsNavHtml + tabsContentHtml;
+
+    const modalEl = document.getElementById('modalButiranPenternak');
+    if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
   }
 </script>
 </body>
