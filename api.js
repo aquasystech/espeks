@@ -2,13 +2,43 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwsa_ccL8AYUbg0GqIbsNqmFOYdJY-BFngNN0Fdma7aVk9y8RhjeS4zRWEqP-Z4r2N2/exec";
 
 function callAppsScript(actionName, params, successCallback, failureCallback) {
+  const sessionToken = (typeof window !== 'undefined')
+    ? (window.adminSessionToken || sessionStorage.getItem('espeks_session_token') || '')
+    : '';
+
   fetch(SCRIPT_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: actionName, params: params })
+    body: JSON.stringify({
+      action: actionName,
+      params: params,
+      sessionToken: sessionToken
+    })
   })
   .then(res => res.json())
   .then(res => {
+    // Kendalikan tamat tempoh sesi secara automatik bagi portal admin
+    if (res && res.authError) {
+      if (typeof window !== 'undefined') {
+        window.adminSessionToken = '';
+        sessionStorage.removeItem('espeks_session_token');
+      }
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Sesi Tamat Tempoh',
+          text: res.message || 'Sesi log masuk anda telah tamat. Sila log masuk semula.',
+          confirmButtonColor: '#153f6a'
+        }).then(() => {
+          window.location.reload();
+        });
+      } else {
+        alert(res.message || 'Sesi log masuk anda telah tamat. Sila log masuk semula.');
+        window.location.reload();
+      }
+      return;
+    }
+
     if (successCallback) successCallback(res);
   })
   .catch(err => {
