@@ -2790,6 +2790,21 @@
             </tbody>
           </table>
         </div>
+
+        <!-- BAR PENOMBORAN HALAMAN (PAGINATION) DIREKTORI PENTERNAK -->
+        <div id="penternakPaginationBar" class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top" style="display:none !important;">
+          <div class="d-flex align-items-center gap-2 small text-muted">
+            <span id="penternakPageInfoText">Memaparkan 0 - 0 daripada 0 penternak</span>
+            <select id="penternakPageSizeSelect" class="form-select form-select-sm" style="width:auto;" onchange="tukarSaizHalamanPenternak(this.value)">
+              <option value="25">25 / halaman</option>
+              <option value="50" selected>50 / halaman</option>
+              <option value="100">100 / halaman</option>
+            </select>
+          </div>
+          <nav aria-label="Navigasi Halaman Penternak">
+            <ul class="pagination pagination-sm mb-0" id="penternakPaginationControls"></ul>
+          </nav>
+        </div>
       </div>
     </div>
 
@@ -13040,21 +13055,53 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     document.getElementById('kpiPenternakPernahBantuan').innerText = bilPernah;
     document.getElementById('kpiPenternakTiadaBantuan').innerText = bilBelum;
 
+    penternakCurrentPage = 1;
     renderJadualPenternak(filteredPenternakList);
   }
 
   let activeUploadPenternakIdx = -1;
+  let penternakCurrentPage = 1;
+  let penternakPageSize = 50;
+
+  function tukarSaizHalamanPenternak(saizBaru) {
+    penternakPageSize = parseInt(saizBaru, 10) || 50;
+    penternakCurrentPage = 1;
+    renderJadualPenternak(filteredPenternakList);
+  }
+
+  function pergiHalamanPenternak(halaman) {
+    const totalPages = Math.max(1, Math.ceil((filteredPenternakList || []).length / penternakPageSize));
+    if (halaman < 1) halaman = 1;
+    if (halaman > totalPages) halaman = totalPages;
+    penternakCurrentPage = halaman;
+    renderJadualPenternak(filteredPenternakList);
+
+    const secEl = document.getElementById('senarai-penternak-section');
+    if (secEl) secEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   function renderJadualPenternak(list) {
     const tbody = document.getElementById('tbodySenaraiPenternak');
+    const pagBar = document.getElementById('penternakPaginationBar');
     if (!tbody) return;
 
-    if (!list || list.length === 0) {
+    const totalItems = (list || []).length;
+    if (totalItems === 0) {
       tbody.innerHTML = '<tr><td colspan="9" class="text-center py-5 text-muted">Tiada rekod penternak sepadan dengan tapisan anda.</td></tr>';
+      if (pagBar) pagBar.style.setProperty('display', 'none', 'important');
       return;
     }
 
-    tbody.innerHTML = list.map((p, idx) => {
+    const totalPages = Math.max(1, Math.ceil(totalItems / penternakPageSize));
+    if (penternakCurrentPage > totalPages) penternakCurrentPage = totalPages;
+
+    const startIdx = (penternakCurrentPage - 1) * penternakPageSize;
+    const endIdx = Math.min(startIdx + penternakPageSize, totalItems);
+    const pageSlice = list.slice(startIdx, endIdx);
+
+    tbody.innerHTML = pageSlice.map((p, sliceIdx) => {
+      const globalIdx = startIdx + sliceIdx;
+
       const lokasiHtml = (p.daerahList || []).map(d => escapeHtmlInduk(d)).join(', ') +
         (p.negeriList && p.negeriList.length ? `<small class="text-muted d-block">${escapeHtmlInduk(p.negeriList.join(', '))}</small>` : '');
 
@@ -13082,22 +13129,22 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
       const kotakGambarHtml = `
         <div class="position-relative d-inline-block" style="width:76px; height:76px;">
           ${adaGambar
-            ? `<div style="width:100%; height:100%; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; cursor:pointer;" onclick="bukaModalButiranPenternak(${idx})" title="Klik untuk besarkan profil">
-                 <img src="${escapeAttrInduk(p.gambarUrl)}" alt="Foto" style="width:100%; height:100%; object-fit:cover;">
+            ? `<div style="width:100%; height:100%; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; cursor:pointer;" onclick="bukaModalButiranPenternak(${globalIdx})" title="Klik untuk besarkan profil">
+                 <img src="${escapeAttrInduk(p.gambarUrl)}" alt="Foto" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
                </div>`
-            : `<div class="d-flex align-items-center justify-content-center bg-light text-secondary border" style="width:100%; height:100%; border-radius:10px; cursor:pointer;" onclick="pencetusUploadGambarPenternak(${idx})" title="Klik untuk muat naik gambar">
+            : `<div class="d-flex align-items-center justify-content-center bg-light text-secondary border" style="width:100%; height:100%; border-radius:10px; cursor:pointer;" onclick="pencetusUploadGambarPenternak(${globalIdx})" title="Klik untuk muat naik gambar">
                  <i class="bi bi-person-bounding-box" style="font-size:1.85rem;"></i>
                </div>`}
           <button type="button" class="btn btn-sm ${btnClass} position-absolute bottom-0 end-0 shadow-sm d-flex align-items-center justify-content-center p-0"
                   style="width:24px; height:24px; border-radius:50%; transform:translate(20%, 20%); font-size:0.75rem;"
-                  onclick="pencetusUploadGambarPenternak(${idx})" title="${btnTitle}" aria-label="${btnTitle}">
+                  onclick="pencetusUploadGambarPenternak(${globalIdx})" title="${btnTitle}" aria-label="${btnTitle}">
             ${btnIcon}
           </button>
         </div>`;
 
       return `
         <tr>
-          <td class="fw-bold text-secondary text-center">${idx + 1}</td>
+          <td class="fw-bold text-secondary text-center">${globalIdx + 1}</td>
           <td class="text-center py-2">
             ${kotakGambarHtml}
           </td>
@@ -13111,13 +13158,62 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
           <td class="text-center">${keluasanTxt}</td>
           <td class="text-center">${bantuanBadge}</td>
           <td class="text-center">
-            <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-1 px-2 w-100" style="font-size:0.72rem; white-space:normal;" onclick="bukaModalButiranPenternak(${idx})">
+            <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-1 px-2 w-100" style="font-size:0.72rem; white-space:normal;" onclick="bukaModalButiranPenternak(${globalIdx})">
               <i class="bi bi-card-list me-1"></i> Papar 52 Kolum
             </button>
           </td>
         </tr>
       `;
     }).join('');
+
+    // Kemas kini bar navigasi pagination
+    if (pagBar) {
+      pagBar.style.removeProperty('display');
+      const infoEl = document.getElementById('penternakPageInfoText');
+      if (infoEl) {
+        infoEl.innerText = `Memaparkan ${startIdx + 1} – ${endIdx} daripada ${totalItems} penternak`;
+      }
+
+      const ulEl = document.getElementById('penternakPaginationControls');
+      if (ulEl) {
+        let pagesHtml = `
+          <li class="page-item ${penternakCurrentPage === 1 ? 'disabled' : ''}">
+            <button type="button" class="page-link" onclick="pergiHalamanPenternak(${penternakCurrentPage - 1})" aria-label="Sebelum">&laquo;</button>
+          </li>`;
+
+        const windowSize = 2;
+        let startPage = Math.max(1, penternakCurrentPage - windowSize);
+        let endPage = Math.min(totalPages, penternakCurrentPage + windowSize);
+
+        if (startPage > 1) {
+          pagesHtml += `<li class="page-item"><button type="button" class="page-link" onclick="pergiHalamanPenternak(1)">1</button></li>`;
+          if (startPage > 2) {
+            pagesHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+          }
+        }
+
+        for (let pg = startPage; pg <= endPage; pg++) {
+          pagesHtml += `
+            <li class="page-item ${pg === penternakCurrentPage ? 'active' : ''}">
+              <button type="button" class="page-link" onclick="pergiHalamanPenternak(${pg})">${pg}</button>
+            </li>`;
+        }
+
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            pagesHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+          }
+          pagesHtml += `<li class="page-item"><button type="button" class="page-link" onclick="pergiHalamanPenternak(${totalPages})">${totalPages}</button></li>`;
+        }
+
+        pagesHtml += `
+          <li class="page-item ${penternakCurrentPage === totalPages ? 'disabled' : ''}">
+            <button type="button" class="page-link" onclick="pergiHalamanPenternak(${penternakCurrentPage + 1})" aria-label="Seterusnya">&raquo;</button>
+          </li>`;
+
+        ulEl.innerHTML = pagesHtml;
+      }
+    }
   }
 
   function pencetusUploadGambarPenternak(idx) {
