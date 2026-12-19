@@ -2716,7 +2716,7 @@
           <div class="col-12 col-md-4">
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-              <input type="text" id="penternakSearchInput" class="form-control" placeholder="Cari Nama, No. KP/SSM, atau No. Lesen..." onkeyup="tapisJadualPenternak()">
+              <input type="text" id="penternakSearchInput" class="form-control" placeholder="Cari Nama, No. KP/SSM, Sistem, atau Spesies..." onkeyup="tapisJadualPenternak()">
             </div>
           </div>
           <div class="col-6 col-md-2" id="wrapFilterPenternakNegeri" style="display:none;">
@@ -2750,7 +2750,7 @@
                 <th>NO. KP / SSM</th>
                 <th>DAERAH &amp; NEGERI</th>
                 <th>SISTEM &amp; SPESIES TERNAKAN</th>
-                <th>NO. LESEN / PENDAFTARAN</th>
+                <th class="text-center">KELUASAN LADANG (HA)</th>
                 <th>REKOD BANTUAN</th>
                 <th style="width:145px;">TINDAKAN</th>
               </tr>
@@ -12988,7 +12988,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
       if (q) {
         const hay = [
           p.nama, p.ic,
-          ...(p.lesenList || []),
+          p.keluasanHektar || '',
           ...(p.sistemList || []),
           ...(p.spesiesList || []),
           ...(p.daerahList || [])
@@ -13027,7 +13027,9 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
 
       const sistemTxt = (p.sistemList && p.sistemList.length) ? escapeHtmlInduk(p.sistemList.join(', ')) : '-';
       const spesiesTxt = (p.spesiesList && p.spesiesList.length) ? `<small class="text-muted d-block">${escapeHtmlInduk(p.spesiesList.join(', '))}</small>` : '';
-      const lesenTxt = (p.lesenList && p.lesenList.length) ? escapeHtmlInduk(p.lesenList.join(', ')) : '-';
+      const keluasanTxt = (p.keluasanHektar && p.keluasanHektar !== '-')
+        ? `<span class="fw-bold text-dark">${escapeHtmlInduk(p.keluasanHektar)}</span> <small class="text-muted">Ha</small>`
+        : '-';
 
       const bantuanBadge = p.pernahTerimaBantuan
         ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Pernah Terima (${p.bantuanList.length})</span>`
@@ -13042,7 +13044,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
           <td class="fw-semibold text-primary">${escapeHtmlInduk(p.ic)}</td>
           <td>${lokasiHtml || '-'}</td>
           <td>${sistemTxt}${spesiesTxt}</td>
-          <td>${lesenTxt}</td>
+          <td class="text-center">${keluasanTxt}</td>
           <td>${bantuanBadge}</td>
           <td>
             <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-1 px-2" onclick="bukaModalButiranPenternak(${idx})">
