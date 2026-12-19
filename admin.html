@@ -3118,8 +3118,12 @@
 
     google.script.run
       .withSuccessHandler(res => {
-        if (res && res.auth) {
+       if (res && res.auth) {
           currentUser = res.user;
+          window.adminSessionToken = res.sessionToken || '';
+          if (window.adminSessionToken) {
+            sessionStorage.setItem('espeks_session_token', window.adminSessionToken);
+          }
 
           if (currentUser.role && currentUser.role.toUpperCase().includes('PIC HQ')) {
             currentUser.role = 'PIC HQ';
@@ -4392,8 +4396,12 @@
               var isImg = /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(actualFileName);
               var fileIcon = isImg ? 'bi-file-earmark-image-fill text-primary' : 'bi-file-earmark-pdf-fill text-danger';
 
+              var safeFileId = escapeAttrInduk(f.id || '');
+              var safeFallbackUrl = escapeAttrInduk(f.url || '#');
+              var safeCleanName = escapeAttrInduk(actualFileName);
+
               return '<div class="col-md-6 mb-2">' +
-                '<a href="' + (f.url || '#') + '" target="_blank" class="btn btn-outline-secondary btn-sm w-100 text-start p-2 shadow-sm d-flex align-items-center justify-content-between" style="border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff;">' +
+                '<button type="button" onclick="bukaDokumenSelamat(\'' + safeFileId + '\', \'' + safeCleanName + '\', \'' + safeFallbackUrl + '\')" class="btn btn-outline-secondary btn-sm w-100 text-start p-2 shadow-sm d-flex align-items-center justify-content-between" style="border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff;">' +
                   '<div class="text-truncate me-2">' +
                     '<div class="fw-bold text-dark text-truncate" style="font-size: 0.8rem;">' +
                       '<i class="bi ' + fileIcon + ' me-2 fs-6"></i>' + (i + 1) + '. ' + docTag +
@@ -4403,7 +4411,7 @@
                     '</small>' +
                   '</div>' +
                   '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1 flex-shrink-0" style="font-size: 0.68rem;">Buka Fail</span>' +
-                '</a>' +
+                '</button>' +
               '</div>';
             }).join('');
           } else {
@@ -12364,6 +12372,39 @@ function hantarRumusanNegeriManualUI() {
       });
     }
   });
+function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
+    const appId = activeApp ? (activeApp.appId || activeApp['ID Permohonan'] || '') : '';
+    const token = window.adminSessionToken || sessionStorage.getItem('espeks_session_token') || '';
+    if (!fileId || !appId || !token) {
+      if (fallbackUrl && fallbackUrl !== '#') window.open(fallbackUrl, '_blank');
+      return;
+    }
+
+    Swal.fire({ title: 'Memuatkan Dokumen...', text: fileName || 'Sila tunggu sebentar', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+    google.script.run
+      .withSuccessHandler(res => {
+        Swal.close();
+        if (!res || !res.success || !res.base64) {
+          return Swal.fire('Akses Dokumen', (res && res.message) ? res.message : 'Gagal membuka dokumen.', 'error');
+        }
+        const byteChars = atob(res.base64);
+        const byteNumbers = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+        const blob = new Blob([new Uint8Array(byteNumbers)], { type: res.mimeType || 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+      })
+      .withFailureHandler(err => {
+        Swal.close();
+        Swal.fire('Ralat Pelayan', err.message, 'error');
+      })
+      .dapatkanFailSelamatPegawai({
+        sessionToken: token,
+        fileId: fileId,
+        appId: appId
+      });
+  }
 </script>
 </body>
 </html>
