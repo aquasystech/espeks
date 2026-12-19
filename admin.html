@@ -893,6 +893,108 @@
     <!-- HQ / Executive Dashboard Section -->
     <div id="hq-stats-section" class="mb-4" style="display:none;">
 
+      <!-- PANEL KHAS OPERASI DAERAH (FA PPD & KDP PPD) -->
+      <div id="ppd-dashboard-panel" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 bg-white p-3 border rounded shadow-sm">
+          <div>
+            <h6 class="fw-bold text-primary mb-0" id="ppdDashTajuk">
+              <i class="bi bi-geo-alt-fill text-danger me-1"></i> Dashboard Operasi Pejabat Perikanan Daerah
+            </h6>
+            <small class="text-muted" id="ppdDashSubtajuk">Pemantauan KPI lawatan tapak, koordinat ladang, dan serahan bantuan daerah</small>
+          </div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-bold" id="ppdDashRoleBadge">PPD</span>
+        </div>
+
+        <!-- 4 KAD KPI OPERASI DAERAH -->
+        <div class="row g-3 mb-4 text-center">
+          <div class="col-6 col-lg-3">
+            <div class="card border shadow-sm h-100 p-3 bg-white" style="border-top: 4px solid #0d6efd !important; cursor:pointer;" onclick="tapisDariDashboardPpd('TINDAKAN')">
+              <small class="text-secondary fw-bold d-block mb-1">MENUNGGU TINDAKAN ANDA</small>
+              <h2 class="fw-bold text-primary mb-1" id="ppdKpiTindakan">0</h2>
+              <small class="text-muted" style="font-size:0.72rem;" id="ppdKpiTindakanSub">Permohonan aktif di meja anda</small>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card border shadow-sm h-100 p-3 bg-white" style="border-top: 4px solid #dc3545 !important; cursor:pointer;" onclick="tapisDariDashboardPpd('LEWAT')">
+              <small class="text-secondary fw-bold d-block mb-1">AMARAN LEWAT (&gt; 14 HARI)</small>
+              <h2 class="fw-bold text-danger mb-1" id="ppdKpiLewat">0</h2>
+              <small class="text-muted" style="font-size:0.72rem;">Melebihi sasaran masa daerah</small>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card border shadow-sm h-100 p-3 bg-white" style="border-top: 4px solid #f59e0b !important; cursor:pointer;" onclick="tapisDariDashboardPpd('PROSES_ATAS')">
+              <small class="text-secondary fw-bold d-block mb-1">DALAM PROSES PPN / HQ</small>
+              <h2 class="fw-bold text-warning-emphasis mb-1" id="ppdKpiProsesAtas">0</h2>
+              <small class="text-muted" style="font-size:0.72rem;">Selesai tindakan peringkat daerah</small>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card border shadow-sm h-100 p-3 bg-white" style="border-top: 4px solid #198754 !important; cursor:pointer;" onclick="tapisDariDashboardPpd('SERAHAN')">
+              <small class="text-secondary fw-bold d-block mb-1">SEDIA SERAHAN (AKUAN TERIMA)</small>
+              <h2 class="fw-bold text-success mb-1" id="ppdKpiSerahan">0</h2>
+              <small class="text-muted" style="font-size:0.72rem;">Diluluskan / Baki serahan fizikal</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- PETA SEBARAN TAPAK LADANG DAERAH + SENARAI TINDAKAN SEGERA -->
+        <div class="row g-3 mb-4">
+          <div class="col-lg-6">
+            <div class="card border shadow-sm h-100 p-3 bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                <div>
+                  <h6 class="fw-bold text-dark mb-0"><i class="bi bi-map-fill text-primary me-1"></i> Peta Sebaran Tapak Permohonan Daerah</h6>
+                  <small class="text-muted" style="font-size:0.72rem;">Klik penanda untuk melihat status &amp; membuka penilaian tapak</small>
+                </div>
+                <div class="d-flex gap-1" style="font-size:0.68rem;">
+                  <span class="badge bg-danger">Tindakan PPD</span>
+                  <span class="badge bg-warning text-dark">PPN / HQ</span>
+                  <span class="badge bg-success">Lulus / Serah</span>
+                </div>
+              </div>
+              <div id="ppdOverviewMap" style="height: 310px; width: 100%; border-radius: 6px; border: 1px solid #cbd5e1; z-index: 1;"></div>
+              <small class="text-muted mt-1 d-block" id="ppdMapInfoText" style="font-size:0.72rem;">Memuatkan koordinat tapak daerah...</small>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card border shadow-sm h-100 p-3 bg-white d-flex flex-column justify-content-between">
+              <div>
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i> Senarai Tindakan Segera Daerah</h6>
+
+                <div class="mb-3">
+                  <div class="small fw-bold text-danger mb-1"><i class="bi bi-clock-history me-1"></i> Permohonan Hampir / Melebihi 14 Hari (&ge; 10 Hari)</div>
+                  <div class="table-responsive border rounded" style="max-height: 125px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.76rem;">
+                      <thead class="table-light sticky-top">
+                        <tr><th>ID / Pemohon</th><th>Status</th><th class="text-center">Tempoh</th><th class="text-end">Tindakan</th></tr>
+                      </thead>
+                      <tbody id="ppdTbodySegeraSla">
+                        <tr><td colspan="4" class="text-center text-muted py-2">Tiada kes tertunggak.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="small fw-bold text-success mb-1"><i class="bi bi-box-seam-fill me-1"></i> Bantuan Lulus Menunggu Akuan Terima di Tapak</div>
+                  <div class="table-responsive border rounded" style="max-height: 125px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.76rem;">
+                      <thead class="table-light sticky-top">
+                        <tr><th>ID / Pemohon</th><th>No. Telefon</th><th>Status</th><th class="text-end">Tindakan</th></tr>
+                      </thead>
+                      <tbody id="ppdTbodySegeraSerahan">
+                        <tr><td colspan="4" class="text-center text-muted py-2">Tiada serahan tertunggak.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- ROW MATRIKS ADAPTIF: NEGERI/DAERAH VS PERINGKAT TINDAKAN PENILAIAN -->
       <div class="row g-3 mb-4">
         <div class="col-12">
@@ -3294,7 +3396,7 @@
           muatPetiTindakanPintar();
         }
 
-        const canSeeStats = currentUser.role === 'Jawatan Kuasa SPeKS Induk' || currentUser.role === 'Jawatan Kuasa Pra SPeKS' || currentUser.role === 'Urusetia HQ' || currentUser.role === 'FA HQ' || currentUser.role === 'Jawatan Kuasa SPeKS Negeri' || currentUser.role === 'PIC HQ';
+        const canSeeStats = ['Jawatan Kuasa SPeKS Induk', 'Jawatan Kuasa Pra SPeKS', 'Urusetia HQ', 'FA HQ', 'Jawatan Kuasa SPeKS Negeri', 'PIC HQ', 'FA PPD', 'KDP PPD'].includes(currentUser.role);
         if (canSeeStats) {
           generateStatsAndRenderCharts();
           populateAgingDropdowns();
@@ -8328,18 +8430,39 @@ let monthlyTrendChartInstance = null;
                               role.includes('INDUK');
 
       const isJKNegeri = role.includes('NEGERI') || role.includes('PPN');
+      const isPPDRole = role.includes('PPD');
 
       let dataset = allAppData;
 
       if (role === 'PIC HQ') {
         const userEmail = String(currentUser.emel || '').toLowerCase().trim();
         dataset = allAppData.filter(app => app && String(app.picHQAssigned || '').toLowerCase().trim() === userEmail);
+      } else if (isPPDRole && currentUser.negeri) {
+        const uNeg = String(currentUser.negeri || '').toLowerCase().trim();
+        const uDae = String(currentUser.daerah || '').toLowerCase().trim();
+        dataset = allAppData.filter(app => {
+          if (!app) return false;
+          const neg = String(getNegeriPerusahaan(app) || app.negeri || '').toLowerCase().trim();
+          const dae = String(getDaerahPerusahaan(app) || app.daerah || '').toLowerCase().trim();
+          return neg === uNeg && (!uDae || dae === uDae);
+        });
       } else if (isJKNegeri && currentUser.negeri) {
         dataset = allAppData.filter(app => {
           if (!app) return false;
           const neg = String(getNegeriPerusahaan(app) || app.negeri || '').toLowerCase().trim();
           return neg === String(currentUser.negeri).toLowerCase().trim();
         });
+      }
+
+      // Kawal paparan Panel Khas Daerah (KPI, Peta GIS Daerah & Senarai Tindakan Segera)
+      const ppdPanelEl = document.getElementById('ppd-dashboard-panel');
+      if (ppdPanelEl) {
+        if (isPPDRole) {
+          ppdPanelEl.style.display = 'block';
+          renderDashboardOperasiDaerah(dataset);
+        } else {
+          ppdPanelEl.style.display = 'none';
+        }
       }
 
       // Tapis mengikut Tahun Pilihan
@@ -8379,7 +8502,9 @@ let monthlyTrendChartInstance = null;
         if (!app) return;
         let groupVal = isNationalScope 
           ? titleCase(getNegeriPerusahaan(app)) 
-          : titleCase(getDaerahPerusahaan(app));
+          : isPPDRole
+            ? titleCase(app.parlimen || app.dun || getDaerahPerusahaan(app))
+            : titleCase(getDaerahPerusahaan(app));
 
         if (!groupStats[groupVal]) {
           groupStats[groupVal] = { 
@@ -8864,10 +8989,16 @@ let monthlyTrendChartInstance = null;
 
     const userRole = String(currentUser && currentUser.role || '').toUpperCase();
     const userNegeri = String(currentUser && currentUser.negeri || '').trim();
+    const userDaerah = String(currentUser && currentUser.daerah || '').trim();
+    const isPPDRole = userRole.includes('PPD');
     const isJKNegeri = (userRole.includes('NEGERI') || userRole.includes('PPN')) && userNegeri !== '';
 
-    // Sesuaikan Tajuk dan Pengepala Mengikut Skop Pengguna (Daerah vs Negeri)
-    if (isJKNegeri) {
+    // Sesuaikan Tajuk dan Pengepala Mengikut Skop Pengguna (Daerah vs Negeri vs Nasional)
+    if (isPPDRole) {
+      if (tajukEl) tajukEl.innerHTML = `<i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Jadual Kedudukan Semasa Permohonan Daerah [${escapeHtmlInduk(userDaerah || userNegeri)}] Mengikut Kawasan Parlimen`;
+      if (peneranganEl) peneranganEl.textContent = `Memantau pergerakan permohonan di daerah ${userDaerah} mengikut kawasan Parlimen dan peringkat tindakan semasa.`;
+      if (colHeaderEl) colHeaderEl.textContent = 'Kawasan Parlimen';
+    } else if (isJKNegeri) {
       if (tajukEl) tajukEl.innerHTML = `<i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Jadual Kedudukan Semasa Permohonan Mengikut Daerah: Negeri [${escapeHtmlInduk(userNegeri)}]`;
       if (peneranganEl) peneranganEl.textContent = `Memantau pergerakan permohonan yang diproses di peringkat daerah bagi Negeri ${userNegeri}.`;
       if (colHeaderEl) colHeaderEl.textContent = 'Daerah Perusahaan';
@@ -8890,7 +9021,10 @@ let monthlyTrendChartInstance = null;
       if (!app) return;
       
       let groupName = '';
-      if (isJKNegeri) {
+      if (isPPDRole) {
+        const parlRaw = app.parlimen || app.dun || 'Lain-Lain / Belum Ditetapkan';
+        groupName = (parlRaw && parlRaw !== '-' && parlRaw !== 'null') ? titleCase(parlRaw) : 'Lain-Lain / Belum Ditetapkan';
+      } else if (isJKNegeri) {
         const daeRaw = getDaerahPerusahaan(app);
         groupName = (daeRaw && daeRaw !== '-' && daeRaw !== 'null') ? titleCase(daeRaw) : 'Lain-Lain / Belum Ditetapkan';
       } else {
@@ -10300,7 +10434,7 @@ let monthlyTrendChartInstance = null;
     var btnLaporanInduk = document.getElementById("btn-laporan-induk");
     if (btnLaporanInduk) btnLaporanInduk.style.display = (role === "Jawatan Kuasa SPeKS Induk") ? "inline-block" : "none";
 
-    var canSeeStats = ["Jawatan Kuasa SPeKS Induk", "Jawatan Kuasa Pra SPeKS", "Urusetia HQ", "FA HQ", "Jawatan Kuasa SPeKS Negeri", "PIC HQ"].indexOf(role) !== -1;
+    var canSeeStats = ["Jawatan Kuasa SPeKS Induk", "Jawatan Kuasa Pra SPeKS", "Urusetia HQ", "FA HQ", "Jawatan Kuasa SPeKS Negeri", "PIC HQ", "FA PPD", "KDP PPD"].indexOf(role) !== -1;
     var btnDash = document.getElementById("btn-dashboard");
     if (canSeeStats) {
       if (btnDash) btnDash.style.display = "inline-block";
@@ -12436,6 +12570,183 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         fileId: fileId,
         appId: appId
       });
+  }
+
+  let ppdOverviewMapInstance = null;
+
+  function renderDashboardOperasiDaerah(dataset) {
+    if (!currentUser) return;
+    const role = String(currentUser.role || '').trim();
+    const daerah = String(currentUser.daerah || '').trim();
+    const negeri = String(currentUser.negeri || '').trim();
+
+    const tajukEl = document.getElementById('ppdDashTajuk');
+    const subEl = document.getElementById('ppdDashSubtajuk');
+    const badgeEl = document.getElementById('ppdDashRoleBadge');
+    if (tajukEl) tajukEl.innerHTML = `<i class="bi bi-geo-alt-fill text-danger me-1"></i> Dashboard Operasi Pejabat Perikanan Daerah ${escapeHtmlInduk(daerah || negeri)}`;
+    if (subEl) subEl.innerText = `Pemantauan prestasi penilaian tapak, koordinat GPS ladang, dan serahan bantuan di ${daerah}, ${negeri}`;
+    if (badgeEl) badgeEl.innerText = `${role} — ${daerah}`;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let bilTindakan = 0;
+    let bilLewat = 0;
+    let bilProsesAtas = 0;
+    let bilSerahan = 0;
+    const senaraiSegeraSla = [];
+    const senaraiSegeraSerahan = [];
+    const titikPeta = [];
+
+    (dataset || []).forEach(app => {
+      if (!app) return;
+      const st = normaliseStatus(app.status);
+      const isFinalTolak = st.includes('DITOLAK') || st.includes('TIADA KELULUSAN') || st.includes('BATAL');
+      const isLulus = st === 'DILULUSKAN' || st === 'SERAHAN SEBAHAGIAN';
+      const isSelesaiSerah = st === 'SELESAI SERAH BANTUAN';
+
+      // Kira hari di peringkat semasa
+      let diffDays = 0;
+      const rawDt = String(app.tarikhTerimaStage || app.tarikh || '').trim();
+      const m = rawDt.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+      const dtObj = m ? new Date(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date(rawDt);
+      if (!isNaN(dtObj.getTime())) {
+        dtObj.setHours(0, 0, 0, 0);
+        diffDays = Math.floor(Math.abs(today - dtObj) / (1000 * 60 * 60 * 24)) + 1;
+      }
+
+      const isTindakanAnda = (role === 'FA PPD' && (st === 'BARU' || st === 'KEMASKINI PEMOHON')) ||
+                             (role === 'KDP PPD' && (st === 'DISOKONG FA PPD' || st === 'TIDAK DISOKONG FA PPD'));
+
+      const isDalamDaerah = st === 'BARU' || st === 'KEMASKINI PEMOHON' || st.includes('PPD');
+
+      if (isTindakanAnda) bilTindakan++;
+      if (!isLulus && !isSelesaiSerah && !isFinalTolak && diffDays > 14) bilLewat++;
+      if (!isDalamDaerah && !isLulus && !isSelesaiSerah && !isFinalTolak) bilProsesAtas++;
+      if (isLulus) {
+        bilSerahan++;
+        senaraiSegeraSerahan.push(app);
+      }
+
+      if (!isLulus && !isSelesaiSerah && !isFinalTolak && diffDays >= 10) {
+        senaraiSegeraSla.push({ app: app, days: diffDays });
+      }
+
+      // Kumpul koordinat peta
+      if (app.koordinat && app.koordinat.includes(',')) {
+        const parts = app.koordinat.split(',');
+        const lat = parseFloat(parts[0].trim());
+        const lng = parseFloat(parts[1].trim());
+        if (!isNaN(lat) && !isNaN(lng)) {
+          let pinColor = '#f59e0b'; // Kuning: PPN / HQ
+          if (isDalamDaerah) pinColor = '#dc3545'; // Merah: Tindakan Daerah
+          else if (isLulus || isSelesaiSerah) pinColor = '#198754'; // Hijau: Lulus / Serah
+          else if (isFinalTolak) pinColor = '#64748b'; // Kelabu: Ditolak
+          titikPeta.push({ app: app, lat: lat, lng: lng, color: pinColor });
+        }
+      }
+    });
+
+    document.getElementById('ppdKpiTindakan').innerText = bilTindakan;
+    document.getElementById('ppdKpiTindakanSub').innerText = role === 'FA PPD' ? 'Status Baru / Kemaskini Pemohon' : 'Status Disemak FA PPD';
+    document.getElementById('ppdKpiLewat').innerText = bilLewat;
+    document.getElementById('ppdKpiProsesAtas').innerText = bilProsesAtas;
+    document.getElementById('ppdKpiSerahan').innerText = bilSerahan;
+
+    // Isi Jadual Hampir / Melebihi 14 Hari
+    senaraiSegeraSla.sort((a, b) => b.days - a.days);
+    const tbodySla = document.getElementById('ppdTbodySegeraSla');
+    if (tbodySla) {
+      tbodySla.innerHTML = senaraiSegeraSla.length === 0
+        ? '<tr><td colspan="4" class="text-center text-muted py-2">Tiada permohonan tertunggak melebihi 10 hari.</td></tr>'
+        : senaraiSegeraSla.map(x => `
+            <tr>
+              <td><strong class="text-primary">${escapeHtmlInduk(x.app.id)}</strong><br><span class="text-muted">${escapeHtmlInduk(x.app.nama)}</span></td>
+              <td><span class="badge bg-light text-dark border">${escapeHtmlInduk(x.app.status)}</span></td>
+              <td class="text-center"><span class="badge ${x.days > 14 ? 'bg-danger' : 'bg-warning text-dark'}">${x.days} Hari</span></td>
+              <td class="text-end"><button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" onclick="openEval('${escapeAttrInduk(x.app.id)}', 'edit')">Buka</button></td>
+            </tr>
+          `).join('');
+    }
+
+    // Isi Jadual Bantuan Lulus Menunggu Akuan Terima
+    const tbodySerah = document.getElementById('ppdTbodySegeraSerahan');
+    if (tbodySerah) {
+      tbodySerah.innerHTML = senaraiSegeraSerahan.length === 0
+        ? '<tr><td colspan="4" class="text-center text-muted py-2">Tiada bantuan lulus yang menunggu serahan fizikal.</td></tr>'
+        : senaraiSegeraSerahan.map(a => `
+            <tr>
+              <td><strong class="text-primary">${escapeHtmlInduk(a.id)}</strong><br><span class="text-muted">${escapeHtmlInduk(a.nama)}</span></td>
+              <td>${escapeHtmlInduk(a.noTel || '-')}</td>
+              <td><span class="badge bg-success">${escapeHtmlInduk(a.status)}</span></td>
+              <td class="text-end"><button type="button" class="btn btn-xs btn-success py-0 px-2 fw-bold" onclick="bukaHalamanAkuanTerima('${escapeAttrInduk(a.id)}')">Akuan Terima</button></td>
+            </tr>
+          `).join('');
+    }
+
+    // Render Peta GIS Sebaran Tapak Daerah
+    setTimeout(() => {
+      const mapDiv = document.getElementById('ppdOverviewMap');
+      const mapInfo = document.getElementById('ppdMapInfoText');
+      if (!mapDiv || typeof L === 'undefined') return;
+
+      if (ppdOverviewMapInstance) {
+        ppdOverviewMapInstance.remove();
+        ppdOverviewMapInstance = null;
+      }
+
+      const defaultCenter = titikPeta.length > 0 ? [titikPeta[0].lat, titikPeta[0].lng] : [4.2105, 101.9758];
+      ppdOverviewMapInstance = L.map('ppdOverviewMap').setView(defaultCenter, titikPeta.length > 0 ? 11 : 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(ppdOverviewMapInstance);
+
+      const bounds = [];
+      titikPeta.forEach(pt => {
+        bounds.push([pt.lat, pt.lng]);
+        const marker = L.circleMarker([pt.lat, pt.lng], {
+          radius: 8,
+          fillColor: pt.color,
+          color: '#ffffff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.9
+        }).addTo(ppdOverviewMapInstance);
+
+        marker.bindPopup(`
+          <div style="font-size:12px; min-width:170px;">
+            <strong style="color:#153f6a;">${escapeHtmlInduk(pt.app.id)}</strong><br>
+            <b>${escapeHtmlInduk(pt.app.nama)}</b><br>
+            <span class="text-muted">${escapeHtmlInduk(pt.app.spesies || pt.app.kategori || '-')}</span><br>
+            <span class="badge bg-secondary mt-1 mb-2">${escapeHtmlInduk(pt.app.status)}</span><br>
+            <button type="button" class="btn btn-primary btn-sm w-100 py-0" onclick="openEval('${escapeAttrInduk(pt.app.id)}', 'edit')">Buka Permohonan</button>
+          </div>
+        `);
+      });
+
+      if (bounds.length > 1) {
+        ppdOverviewMapInstance.fitBounds(bounds, { padding: [25, 25] });
+      }
+      if (mapInfo) {
+        mapInfo.innerText = `Memaparkan ${titikPeta.length} daripada ${(dataset || []).length} permohonan daerah yang mempunyai titik koordinat GPS.`;
+      }
+    }, 250);
+  }
+
+  function tapisDariDashboardPpd(mod) {
+    showSection('table');
+    const selStatus = document.getElementById('filterStatus');
+    if (!selStatus || !currentUser) return;
+
+    if (mod === 'TINDAKAN') {
+      selStatus.value = currentUser.role === 'FA PPD' ? 'BARU' : 'DISOKONG FA PPD';
+    } else if (mod === 'SERAHAN') {
+      selStatus.value = 'DILULUSKAN';
+    } else {
+      selStatus.value = '';
+    }
+    filterTable();
   }
 </script>
 </body>
