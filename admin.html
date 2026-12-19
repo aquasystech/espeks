@@ -115,15 +115,38 @@
     .exec-brand-text {
       min-width: 0;
       flex: 1;
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    }
+
+    .exec-brand-marquee {
+      display: flex;
+      width: max-content;
+      animation: brandCrawlLoop 11s linear infinite;
+    }
+
+    .exec-brand-marquee.sub-marquee {
+      animation-duration: 13s;
+    }
+
+    .exec-brand-text:hover .exec-brand-marquee {
+      animation-play-state: paused;
+    }
+
+    @keyframes brandCrawlLoop {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
 
     .exec-brand-title {
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: 0.3px;
-      line-height: 1.2;
+      line-height: 1.25;
       white-space: nowrap;
+      padding-right: 36px;
     }
 
     .exec-brand-sub {
@@ -132,6 +155,7 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
       white-space: nowrap;
+      padding-right: 36px;
     }
 
     .btn-collapse-sidebar {
@@ -665,8 +689,14 @@
         <div class="d-flex align-items-center gap-2 overflow-hidden">
           <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="Logo DOF" class="hero-logo">
           <div class="exec-brand-text">
-            <div class="exec-brand-title">PORTAL eSPeKS</div>
-            <div class="exec-brand-sub">Jabatan Perikanan Malaysia</div>
+            <div class="exec-brand-marquee">
+              <div class="exec-brand-title">PORTAL PENILAIAN PERMOHONAN SPeKS</div>
+              <div class="exec-brand-title" aria-hidden="true">PORTAL PENILAIAN PERMOHONAN SPeKS</div>
+            </div>
+            <div class="exec-brand-marquee sub-marquee">
+              <div class="exec-brand-sub">JABATAN PERIKANAN MALAYSIA</div>
+              <div class="exec-brand-sub" aria-hidden="true">JABATAN PERIKANAN MALAYSIA</div>
+            </div>
           </div>
         </div>
         <button type="button" class="btn-collapse-sidebar" onclick="toggleExecSidebar()" title="Kecilkan / Besarkan Menu">
