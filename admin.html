@@ -13068,27 +13068,33 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         : `<span class="badge bg-light text-secondary border">Tiada</span>`;
 
       const adaGambar = !!(p.gambarUrl && p.gambarUrl !== '-');
-      const kotakGambarHtml = adaGambar
-        ? `<div class="mx-auto mb-1" style="width:54px; height:54px; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; cursor:pointer;" onclick="bukaModalButiranPenternak(${idx})" title="Klik untuk besarkan profil">
-             <img src="${escapeAttrInduk(p.gambarUrl)}" alt="Foto" style="width:100%; height:100%; object-fit:cover;">
-           </div>`
-        : `<div class="mx-auto mb-1 d-flex align-items-center justify-content-center bg-light text-secondary border" style="width:54px; height:54px; border-radius:8px;">
-             <i class="bi bi-person-bounding-box fs-4"></i>
-           </div>`;
+      const btnIcon = adaGambar
+        ? `<i class="bi bi-arrow-repeat"></i>`
+        : `<i class="bi bi-camera-fill"></i>`;
+      const btnTitle = adaGambar ? 'Tukar / Ganti Gambar' : 'Upload Gambar';
+      const btnClass = adaGambar ? 'btn-light border text-dark' : 'btn-primary';
 
-      const btnUploadLabel = adaGambar
-        ? `<i class="bi bi-arrow-repeat"></i> Tukar`
-        : `<i class="bi bi-camera-fill"></i> Upload`;
-      const btnUploadClass = adaGambar ? 'btn-outline-secondary' : 'btn-primary';
+      const kotakGambarHtml = `
+        <div class="position-relative d-inline-block" style="width:76px; height:76px;">
+          ${adaGambar
+            ? `<div style="width:100%; height:100%; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; cursor:pointer;" onclick="bukaModalButiranPenternak(${idx})" title="Klik untuk besarkan profil">
+                 <img src="${escapeAttrInduk(p.gambarUrl)}" alt="Foto" style="width:100%; height:100%; object-fit:cover;">
+               </div>`
+            : `<div class="d-flex align-items-center justify-content-center bg-light text-secondary border" style="width:100%; height:100%; border-radius:10px; cursor:pointer;" onclick="pencetusUploadGambarPenternak(${idx})" title="Klik untuk muat naik gambar">
+                 <i class="bi bi-person-bounding-box" style="font-size:1.85rem;"></i>
+               </div>`}
+          <button type="button" class="btn btn-sm ${btnClass} position-absolute bottom-0 end-0 shadow-sm d-flex align-items-center justify-content-center p-0"
+                  style="width:24px; height:24px; border-radius:50%; transform:translate(20%, 20%); font-size:0.75rem;"
+                  onclick="pencetusUploadGambarPenternak(${idx})" title="${btnTitle}" aria-label="${btnTitle}">
+            ${btnIcon}
+          </button>
+        </div>`;
 
       return `
         <tr>
           <td class="fw-bold text-secondary text-center">${idx + 1}</td>
-          <td class="text-center">
+          <td class="text-center py-2">
             ${kotakGambarHtml}
-            <button type="button" class="btn btn-xs ${btnUploadClass} py-0 px-2 fw-semibold" style="font-size:0.68rem;" onclick="pencetusUploadGambarPenternak(${idx})">
-              ${btnUploadLabel}
-            </button>
           </td>
           <td>
             <div class="fw-bold text-dark">${escapeHtmlInduk(p.nama)}</div>
@@ -13235,10 +13241,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
           </div>
           <div class="flex-grow-1">
             <h6 class="fw-bold text-dark mb-1">${escapeHtmlInduk(p.nama)}</h6>
-            <div class="small text-muted mb-2">No. KP / SSM: <strong class="text-primary">${escapeHtmlInduk(p.ic)}</strong> &bull; Jumlah Keluasan: <strong>${escapeHtmlInduk(p.keluasanHektar)} Ha</strong></div>
-            <button type="button" class="btn btn-sm ${adaGambar ? 'btn-outline-primary' : 'btn-primary'} fw-bold" onclick="pencetusUploadGambarPenternak(${idx})">
-              <i class="bi bi-camera-fill me-1"></i> ${adaGambar ? 'Tukar / Ganti Gambar Penternak' : 'Muat Naik Gambar Penternak'}
-            </button>
+            <div class="small text-muted mb-0">No. KP / SSM: <strong class="text-primary">${escapeHtmlInduk(p.ic)}</strong> &bull; Jumlah Keluasan: <strong>${escapeHtmlInduk(p.keluasanHektar)} Ha</strong></div>
           </div>
         </div>
       </div>
