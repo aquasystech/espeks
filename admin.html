@@ -2798,9 +2798,14 @@
       <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <div class="modal-content border-0 shadow-lg">
           <div class="modal-header bg-dark text-white py-3 px-4">
-            <div>
-              <h6 class="modal-title fw-bold mb-0" id="modalPenternakNamaTitle">Profil Penuh Penternak</h6>
-              <small class="text-white-50" id="modalPenternakSubTitle">Maklumat terperinci 52 kolum daripada pangkalan data penternak</small>
+            <div class="d-flex align-items-center gap-3">
+              <div id="modalPenternakAvatarBox" style="width:68px; height:68px; border-radius:10px; overflow:hidden; border:2px solid rgba(255,255,255,0.25); background:#1e293b;" class="d-flex align-items-center justify-content-center flex-shrink-0">
+                <i class="bi bi-person-bounding-box text-white-50 fs-2"></i>
+              </div>
+              <div>
+                <h6 class="modal-title fw-bold mb-1" id="modalPenternakNamaTitle">Profil Penuh Penternak</h6>
+                <small class="text-white-50 d-block" id="modalPenternakSubTitle">Maklumat terperinci 52 kolum daripada pangkalan data penternak</small>
+              </div>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
           </div>
@@ -13225,27 +13230,18 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     if (!p) return;
 
     document.getElementById('modalPenternakNamaTitle').innerText = p.nama;
-    document.getElementById('modalPenternakSubTitle').innerText = `No. KP / SSM: ${p.ic}  |  Jumlah Rekod Tapak / Sistem: ${p.bilTapak}`;
+    document.getElementById('modalPenternakSubTitle').innerText = `No. KP / SSM: ${p.ic}  |  Jumlah Keluasan: ${p.keluasanHektar} Ha  |  Rekod Tapak: ${p.bilTapak}`;
+
+    const avatarBox = document.getElementById('modalPenternakAvatarBox');
+    const adaGambar = !!(p.gambarUrl && p.gambarUrl !== '-');
+    if (avatarBox) {
+      avatarBox.innerHTML = adaGambar
+        ? `<img src="${escapeAttrInduk(p.gambarUrl)}" alt="Gambar Penternak" style="width:100%; height:100%; object-fit:cover;">`
+        : `<i class="bi bi-person-bounding-box text-white-50 fs-2"></i>`;
+    }
 
     const bodyEl = document.getElementById('modalPenternakBody');
     if (!bodyEl) return;
-
-    const adaGambar = !!(p.gambarUrl && p.gambarUrl !== '-');
-    const profilHeaderHtml = `
-      <div class="card border shadow-sm p-3 mb-3 bg-white">
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-          <div style="width:90px; height:90px; border-radius:10px; overflow:hidden; border:2px solid #cbd5e1; background:#f8fafc;" class="d-flex align-items-center justify-content-center flex-shrink-0">
-            ${adaGambar
-              ? `<img src="${escapeAttrInduk(p.gambarUrl)}" alt="Gambar Penternak" style="width:100%; height:100%; object-fit:cover;">`
-              : `<i class="bi bi-person-bounding-box text-secondary" style="font-size:2.4rem;"></i>`}
-          </div>
-          <div class="flex-grow-1">
-            <h6 class="fw-bold text-dark mb-1">${escapeHtmlInduk(p.nama)}</h6>
-            <div class="small text-muted mb-0">No. KP / SSM: <strong class="text-primary">${escapeHtmlInduk(p.ic)}</strong> &bull; Jumlah Keluasan: <strong>${escapeHtmlInduk(p.keluasanHektar)} Ha</strong></div>
-          </div>
-        </div>
-      </div>
-    `;
 
     const bantuanHtml = p.pernahTerimaBantuan
       ? `<div class="alert alert-success py-2 px-3 small mb-3">
@@ -13287,7 +13283,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         `;
       }).join('') + `</div>`;
 
-    bodyEl.innerHTML = profilHeaderHtml + bantuanHtml + tabsNavHtml + tabsContentHtml;
+    bodyEl.innerHTML = bantuanHtml + tabsNavHtml + tabsContentHtml;
 
     const modalEl = document.getElementById('modalButiranPenternak');
     if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
