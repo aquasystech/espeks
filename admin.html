@@ -2765,6 +2765,9 @@
         </div>
       </div>
 
+      <!-- Input fail tersembunyi untuk muat naik / ganti gambar penternak -->
+      <input type="file" id="inputUploadGambarPenternak" accept="image/*" style="display:none;" onchange="prosesUploadGambarPenternak(event)">
+
       <!-- JADUAL RINGKAS PENTERNAK (1 BARIS = 1 PENTERNAK UNIK) -->
       <div class="bg-white p-3 rounded shadow-sm border">
         <div class="table-responsive">
@@ -2772,17 +2775,18 @@
             <thead class="table-light">
               <tr>
                 <th style="width:4%;" class="text-center">BIL</th>
-                <th style="width:20%;">NAMA PENTERNAK / SYARIKAT</th>
-                <th style="width:12%;">NO. KP / SSM</th>
-                <th style="width:14%;">DAERAH &amp; NEGERI</th>
-                <th style="width:19%;">SISTEM &amp; SPESIES TERNAKAN</th>
-                <th style="width:9%;" class="text-center">KELUASAN LADANG (HA)</th>
-                <th style="width:11%;" class="text-center">REKOD BANTUAN</th>
-                <th style="width:11%;" class="text-center">TINDAKAN</th>
+                <th style="width:12%;" class="text-center">GAMBAR</th>
+                <th style="width:18%;">NAMA PENTERNAK / SYARIKAT</th>
+                <th style="width:11%;">NO. KP / SSM</th>
+                <th style="width:13%;">DAERAH &amp; NEGERI</th>
+                <th style="width:16%;">SISTEM &amp; SPESIES TERNAKAN</th>
+                <th style="width:8%;" class="text-center">KELUASAN (HA)</th>
+                <th style="width:9%;" class="text-center">REKOD BANTUAN</th>
+                <th style="width:9%;" class="text-center">TINDAKAN</th>
               </tr>
             </thead>
             <tbody id="tbodySenaraiPenternak" class="small">
-              <tr><td colspan="8" class="text-center py-5 text-muted">Klik muat semula untuk memaparkan direktori penternak.</td></tr>
+              <tr><td colspan="9" class="text-center py-5 text-muted">Klik muat semula untuk memaparkan direktori penternak.</td></tr>
             </tbody>
           </table>
         </div>
@@ -13034,12 +13038,14 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     renderJadualPenternak(filteredPenternakList);
   }
 
+  let activeUploadPenternakIdx = -1;
+
   function renderJadualPenternak(list) {
     const tbody = document.getElementById('tbodySenaraiPenternak');
     if (!tbody) return;
 
     if (!list || list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-5 text-muted">Tiada rekod penternak sepadan dengan tapisan anda.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center py-5 text-muted">Tiada rekod penternak sepadan dengan tapisan anda.</td></tr>';
       return;
     }
 
@@ -13048,7 +13054,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         (p.negeriList && p.negeriList.length ? `<small class="text-muted d-block">${escapeHtmlInduk(p.negeriList.join(', '))}</small>` : '');
 
       const multiBadge = p.bilTapak > 1
-        ? `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">${p.bilTapak} Lokasi / Sistem</span>`
+        ? `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">${p.bilTapak} Lokasi / Sistem</span>`
         : '';
 
       const sistemTxt = (p.sistemList && p.sistemList.length) ? escapeHtmlInduk(p.sistemList.join(', ')) : '-';
@@ -13058,12 +13064,32 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         : '-';
 
       const bantuanBadge = p.pernahTerimaBantuan
-        ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Pernah Terima (${p.bantuanList.length})</span>`
-        : `<span class="badge bg-light text-secondary border">Tiada Rekod</span>`;
+        ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Pernah (${p.bantuanList.length})</span>`
+        : `<span class="badge bg-light text-secondary border">Tiada</span>`;
+
+      const adaGambar = !!(p.gambarUrl && p.gambarUrl !== '-');
+      const kotakGambarHtml = adaGambar
+        ? `<div class="mx-auto mb-1" style="width:54px; height:54px; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1; cursor:pointer;" onclick="bukaModalButiranPenternak(${idx})" title="Klik untuk besarkan profil">
+             <img src="${escapeAttrInduk(p.gambarUrl)}" alt="Foto" style="width:100%; height:100%; object-fit:cover;">
+           </div>`
+        : `<div class="mx-auto mb-1 d-flex align-items-center justify-content-center bg-light text-secondary border" style="width:54px; height:54px; border-radius:8px;">
+             <i class="bi bi-person-bounding-box fs-4"></i>
+           </div>`;
+
+      const btnUploadLabel = adaGambar
+        ? `<i class="bi bi-arrow-repeat"></i> Tukar`
+        : `<i class="bi bi-camera-fill"></i> Upload`;
+      const btnUploadClass = adaGambar ? 'btn-outline-secondary' : 'btn-primary';
 
       return `
         <tr>
           <td class="fw-bold text-secondary text-center">${idx + 1}</td>
+          <td class="text-center">
+            ${kotakGambarHtml}
+            <button type="button" class="btn btn-xs ${btnUploadClass} py-0 px-2 fw-semibold" style="font-size:0.68rem;" onclick="pencetusUploadGambarPenternak(${idx})">
+              ${btnUploadLabel}
+            </button>
+          </td>
           <td>
             <div class="fw-bold text-dark">${escapeHtmlInduk(p.nama)}</div>
             ${multiBadge ? `<div class="mt-1">${multiBadge}</div>` : ''}
@@ -13074,13 +13100,118 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
           <td class="text-center">${keluasanTxt}</td>
           <td class="text-center">${bantuanBadge}</td>
           <td class="text-center">
-            <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-1 px-2 w-100" style="font-size:0.74rem; white-space:normal;" onclick="bukaModalButiranPenternak(${idx})">
-              <i class="bi bi-card-list me-1"></i> Info Tambahan
+            <button type="button" class="btn btn-sm btn-outline-primary fw-bold py-1 px-2 w-100" style="font-size:0.72rem; white-space:normal;" onclick="bukaModalButiranPenternak(${idx})">
+              <i class="bi bi-card-list me-1"></i> Papar 52 Kolum
             </button>
           </td>
         </tr>
       `;
     }).join('');
+  }
+
+  function pencetusUploadGambarPenternak(idx) {
+    activeUploadPenternakIdx = idx;
+    const fileInput = document.getElementById('inputUploadGambarPenternak');
+    if (fileInput) {
+      fileInput.value = '';
+      fileInput.click();
+    }
+  }
+
+  function prosesUploadGambarPenternak(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file || activeUploadPenternakIdx === -1) return;
+
+    const p = filteredPenternakList[activeUploadPenternakIdx];
+    if (!p) return;
+
+    const jalankanMuatNaik = () => {
+      Swal.fire({
+        title: 'Memuat Naik Gambar...',
+        text: `Menyimpan foto bagi ${p.nama}`,
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      // Mampatkan imej kepada maksima 600px (JPEG) supaya pantas dimuat naik dari lapangan
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          google.script.run
+            .withSuccessHandler(res => {
+              if (!res || !res.success) {
+                Swal.fire('Gagal', res ? res.message : 'Gagal memuat naik gambar.', 'error');
+                return;
+              }
+              // Kemas kini objek tempatan supaya terus dipaparkan tanpa perlu muat semula seluruh senarai
+              p.gambarUrl = res.thumbnailUrl;
+              p.gambarAsalUrl = res.fileUrl;
+              renderJadualPenternak(filteredPenternakList);
+
+              // Jika modal 52 kolum sedang terbuka untuk penternak ini, kemas kini juga
+              const modalEl = document.getElementById('modalButiranPenternak');
+              if (modalEl && modalEl.classList.contains('show')) {
+                bukaModalButiranPenternak(activeUploadPenternakIdx);
+              }
+
+              Swal.fire({
+                icon: 'success',
+                title: 'Berjaya!',
+                text: res.message,
+                timer: 2000,
+                showConfirmButton: false
+              });
+            })
+            .withFailureHandler(err => {
+              Swal.fire('Ralat Pelayan', err.message, 'error');
+            })
+            .simpanGambarPenternak({
+              ic: p.ic,
+              nama: p.nama,
+              imageData: compressedDataUrl
+            });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Jika sudah ada gambar, paparkan pengesahan ganti (overwrite)
+    if (p.gambarUrl && p.gambarUrl !== '-') {
+      Swal.fire({
+        title: 'Ganti Gambar Sedia Ada?',
+        text: `Penternak "${p.nama}" sudah mempunyai gambar. Adakah anda pasti mahu menggantikannya dengan gambar baharu ini?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#153f6a',
+        confirmButtonText: 'Ya, Ganti Gambar',
+        cancelButtonText: 'Batal'
+      }).then(result => {
+        if (result.isConfirmed) jalankanMuatNaik();
+      });
+    } else {
+      jalankanMuatNaik();
+    }
   }
 
   function bukaModalButiranPenternak(idx) {
@@ -13093,7 +13224,26 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     const bodyEl = document.getElementById('modalPenternakBody');
     if (!bodyEl) return;
 
-    // Ringkasan sejarah bantuan di bahagian atas modal
+    const adaGambar = !!(p.gambarUrl && p.gambarUrl !== '-');
+    const profilHeaderHtml = `
+      <div class="card border shadow-sm p-3 mb-3 bg-white">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <div style="width:90px; height:90px; border-radius:10px; overflow:hidden; border:2px solid #cbd5e1; background:#f8fafc;" class="d-flex align-items-center justify-content-center flex-shrink-0">
+            ${adaGambar
+              ? `<img src="${escapeAttrInduk(p.gambarUrl)}" alt="Gambar Penternak" style="width:100%; height:100%; object-fit:cover;">`
+              : `<i class="bi bi-person-bounding-box text-secondary" style="font-size:2.4rem;"></i>`}
+          </div>
+          <div class="flex-grow-1">
+            <h6 class="fw-bold text-dark mb-1">${escapeHtmlInduk(p.nama)}</h6>
+            <div class="small text-muted mb-2">No. KP / SSM: <strong class="text-primary">${escapeHtmlInduk(p.ic)}</strong> &bull; Jumlah Keluasan: <strong>${escapeHtmlInduk(p.keluasanHektar)} Ha</strong></div>
+            <button type="button" class="btn btn-sm ${adaGambar ? 'btn-outline-primary' : 'btn-primary'} fw-bold" onclick="pencetusUploadGambarPenternak(${idx})">
+              <i class="bi bi-camera-fill me-1"></i> ${adaGambar ? 'Tukar / Ganti Gambar Penternak' : 'Muat Naik Gambar Penternak'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
     const bantuanHtml = p.pernahTerimaBantuan
       ? `<div class="alert alert-success py-2 px-3 small mb-3">
            <strong><i class="bi bi-check-circle-fill me-1"></i> Rekod Bantuan SPeKS Terdahulu:</strong>
@@ -13103,7 +13253,6 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
            <i class="bi bi-info-circle me-1"></i> Tiada rekod bantuan SPeKS terdahulu dicatatkan bagi penternak ini.
          </div>`;
 
-    // Bina tab jika penternak mempunyai berbilang lokasi / sistem ternakan
     const tapakList = p.tapakList || [];
     let tabsNavHtml = '';
     if (tapakList.length > 1) {
@@ -13135,7 +13284,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         `;
       }).join('') + `</div>`;
 
-    bodyEl.innerHTML = bantuanHtml + tabsNavHtml + tabsContentHtml;
+    bodyEl.innerHTML = profilHeaderHtml + bantuanHtml + tabsNavHtml + tabsContentHtml;
 
     const modalEl = document.getElementById('modalButiranPenternak');
     if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
