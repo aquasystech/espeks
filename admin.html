@@ -4437,10 +4437,12 @@
               '<div class="d-flex flex-column gap-1">' +
               officerUploadedFiles.map(function(f) {
                 var cleanName = escapeHtmlInduk(f.name || 'Lampiran Pegawai');
+                var safeNameAttr = escapeAttrInduk(f.name || 'Lampiran Pegawai');
+                var safeFileId = escapeAttrInduk(f.id || '');
                 var safeUrl = escapeAttrInduk(f.url || '#');
-                return '<a href="' + safeUrl + '" target="_blank" class="btn btn-sm btn-outline-primary text-start py-1 px-2 text-truncate" style="font-size:0.75rem;" title="' + cleanName + '">' +
+                return '<button type="button" onclick="bukaDokumenSelamat(\'' + safeFileId + '\', \'' + safeNameAttr + '\', \'' + safeUrl + '\')" class="btn btn-sm btn-outline-primary text-start py-1 px-2 text-truncate" style="font-size:0.75rem;" title="' + cleanName + '">' +
                   '<i class="bi bi-file-earmark-check-fill me-1"></i>' + cleanName +
-                '</a>';
+                '</button>';
               }).join('') +
               '</div>';
           } else {
