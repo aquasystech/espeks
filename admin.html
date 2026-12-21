@@ -2753,10 +2753,10 @@
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="kembaliDariPenilaian()">
               <i class="bi bi-x me-1"></i> Tutup
             </button>
-            <button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'SURAT_KEPUTUSAN')">
+            <button type="button" id="btnStickySuratKeputusan" class="btn btn-outline-secondary btn-sm fw-bold" disabled title="Tersedia selepas keputusan muktamad JK SPeKS Induk" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'SURAT_KEPUTUSAN')">
               <i class="bi bi-envelope-paper-fill me-1"></i> Surat Keputusan
             </button>
-            <button type="button" class="btn btn-outline-success btn-sm fw-bold" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'AKUAN_TERIMA')">
+            <button type="button" id="btnStickyAkuanTerima" class="btn btn-outline-secondary btn-sm fw-bold" disabled title="Tersedia selepas permohonan diluluskan oleh JK SPeKS Induk" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'AKUAN_TERIMA')">
               <i class="bi bi-file-earmark-check-fill me-1"></i> Borang Akuan Terima
             </button>
             <div class="border-start ps-3">
@@ -4755,6 +4755,43 @@
 
         var evalStatusEl = document.getElementById('evalStatusDisplay');
         if (evalStatusEl) evalStatusEl.innerText = 'Status: ' + (app['Status Semasa'] || 'Baru');
+
+        // Kawalan aktif/nyahaktif butang Surat Keputusan & Borang Akuan Terima mengikut keputusan JK Induk
+        const btnSuratEl = document.getElementById('btnStickySuratKeputusan');
+        const btnAkuanEl = document.getElementById('btnStickyAkuanTerima');
+        const isLulusMuktamad = (
+          statusSemasaNorm === 'DILULUSKAN' ||
+          statusSemasaNorm === 'SERAHAN SEBAHAGIAN' ||
+          statusSemasaNorm === 'SELESAI SERAH BANTUAN'
+        );
+        const isTolakMuktamad = (
+          statusSemasaNorm === 'TIADA KELULUSAN' ||
+          statusSemasaNorm === 'DITOLAK'
+        );
+
+        if (btnSuratEl) {
+          if (isLulusMuktamad || isTolakMuktamad) {
+            btnSuratEl.disabled = false;
+            btnSuratEl.className = 'btn btn-outline-dark btn-sm fw-bold';
+            btnSuratEl.title = 'Papar & cetak Surat Keputusan rasmi';
+          } else {
+            btnSuratEl.disabled = true;
+            btnSuratEl.className = 'btn btn-outline-secondary btn-sm fw-bold';
+            btnSuratEl.title = 'Tersedia selepas keputusan muktamad JK SPeKS Induk';
+          }
+        }
+
+        if (btnAkuanEl) {
+          if (isLulusMuktamad) {
+            btnAkuanEl.disabled = false;
+            btnAkuanEl.className = 'btn btn-outline-success btn-sm fw-bold';
+            btnAkuanEl.title = 'Papar & cetak Borang Akuan Terima';
+          } else {
+            btnAkuanEl.disabled = true;
+            btnAkuanEl.className = 'btn btn-outline-secondary btn-sm fw-bold';
+            btnAkuanEl.title = 'Tersedia selepas permohonan diluluskan oleh JK SPeKS Induk';
+          }
+        }
 
         var minitNegeriWrap = document.getElementById('evalBtnMinitNegeriWrap');
         if (minitNegeriWrap) {
