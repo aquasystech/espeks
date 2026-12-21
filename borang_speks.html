@@ -187,13 +187,12 @@
         .slip-nombor-id { font-size: 13pt !important; font-weight: 900 !important; color: #153f6a !important; font-family: monospace, sans-serif !important; margin: 0 !important; }
         .slip-nota { font-size: 7pt !important; color: #555 !important; line-height: 1.2 !important; margin-top: 3px !important; text-align: center; }
 
-        /* 2. PENGEPALA BORANG (LOGOS & TAJUK) */
-        .header { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 6px !important; padding-bottom: 4px !important; border-bottom: 1.5pt solid #000 !important; }
-        .header img { height: 45px !important; width: auto !important; max-width: 65px !important; object-fit: contain !important; } 
-        .header .title { text-align: center !important; flex: 1 !important; }
+       /* 2. PENGEPALA BORANG (LOGOS & TAJUK) */
+        .header { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-bottom: 6px !important; padding-bottom: 4px !important; border-bottom: 1.5pt solid #000 !important; }
+        .header img { height: 45px !important; width: auto !important; max-width: 65px !important; object-fit: contain !important; order: unset !important; flex-shrink: 0 !important; } 
+        .header .title { text-align: center !important; flex: 1 !important; flex-basis: auto !important; order: unset !important; padding: 0 10px !important; }
         .header .title h1 { font-size: 11pt !important; font-weight: 800 !important; color: #000 !important; margin: 0 !important; text-transform: uppercase !important; }
         .header .title p { font-size: 7.5pt !important; color: #333 !important; margin: 1px 0 0 0 !important; }
-
         /* 3. TAJUK BAHAGIAN (H2) */
         h2 { font-size: 8.5pt !important; padding: 2px 8px !important; margin-top: 8px !important; margin-bottom: 4px !important; background-color: #e5e7eb !important; color: #000 !important; border-left: 3.5pt solid #153f6a !important; border-radius: 0 !important; font-weight: bold !important; page-break-after: avoid !important; }
 
