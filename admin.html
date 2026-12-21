@@ -11105,6 +11105,16 @@ let monthlyTrendChartInstance = null;
     currentUser.negeri = profilBaharu.negeri;
     currentUser.daerah = profilBaharu.daerah;
 
+    const tokenSemasa = window.adminSessionToken || sessionStorage.getItem('espeks_session_token') || '';
+    if (tokenSemasa) {
+      google.script.run.kemaskiniSesiPerananAdmin({
+        sessionToken: tokenSemasa,
+        role: currentUser.role,
+        negeri: currentUser.negeri,
+        daerah: currentUser.daerah
+      });
+    }
+
     renderHeaderRoleSwitcher();
     kemaskiniPaparanMengikutPeranan(currentUser.role);
 
