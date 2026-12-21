@@ -367,6 +367,7 @@
 
     <form id="applicationForm" onsubmit="handleFormSubmit(event, false)">
         <input type="hidden" name="draftId" id="draftId" value=""> 
+        <input type="hidden" name="editToken" id="editToken" value="">
         <input type="hidden" name="kategoriBantuan" value="TSAPP">
 
         <h2>BAHAGIAN A: BUTIR-BUTIR PEMOHON</h2>
@@ -733,9 +734,28 @@
         document.getElementById('gambarPemohon').addEventListener('change', checkFileSize);
         document.getElementById('failSokongan').addEventListener('change', handleDocUpload);
 
-        // Event Listener Carian IC (Autofill)
-        const inputIC = document.getElementById("nokp");
-        if(inputIC) { inputIC.addEventListener("blur", semakDataPenternak); }
+        // Semak jika halaman dibuka menggunakan pautan token pindaan rasmi (?token=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const editTokenParam = (urlParams.get('token') || '').trim();
+        if (editTokenParam) {
+            Swal.fire({ title: 'Mengesahkan Pautan Pindaan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            google.script.run
+                .withSuccessHandler(function(resToken) {
+                    Swal.close();
+                    if (resToken && resToken.success && resToken.data) {
+                        document.getElementById('editToken').value = editTokenParam;
+                        muatTurunDataDraf(resToken.data);
+                        Swal.fire('Mod Pindaan Rasmi', 'Sila kemas kini maklumat yang diminta dan tekan Hantar Permohonan.', 'info');
+                    } else {
+                        Swal.fire('Pautan Tidak Sah', (resToken && resToken.message) || 'Pautan pindaan ini telah tamat tempoh atau tidak sah.', 'error');
+                    }
+                })
+                .withFailureHandler(function() {
+                    Swal.close();
+                    Swal.fire('Ralat Sambungan', 'Gagal mengesahkan pautan pindaan.', 'error');
+                })
+                .dapatkanDataDenganTokenPindaan({ token: editTokenParam });
+        }
 
         // Tambah baris pertama jadual kursus
         tambahBarisKursus();
@@ -804,6 +824,7 @@
         const formData = {
             draftId: document.getElementById('draftId').value,
             token: document.getElementById('draftId').value,
+            editToken: document.getElementById('editToken').value,
             kategoriBantuan: "TSAPP",
             nama: form.nama.value,
             nokp: nokp,
@@ -885,8 +906,8 @@
                     paparKejayaan(res.message);
                 }
             } else {
-                // JIKA NO KP SUDAH WUJUD DALAM DATABASE
-                if (res.status === "ALREADY_EXISTS") {
+                onFailure({ message: res.message });
+            }
                     Swal.fire({
                         title: 'Permohonan Gagal!',
                         text: res.message,
