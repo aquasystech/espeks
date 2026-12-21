@@ -11013,10 +11013,28 @@ let monthlyTrendChartInstance = null;
 
     currentUser.allowedRoles = rolesList;
 
+    // Helper format wilayah: Daerah dahulu baru Negeri bagi peringkat PPD
+    var formatWilayahRole = function(roleName, negeriName, daerahName, pemisah) {
+      var isPPD = String(roleName || '').toUpperCase().indexOf('PPD') !== -1;
+      var neg = String(negeriName || '').trim();
+      var dae = String(daerahName || '').trim();
+      var sep = pemisah || ', ';
+
+      if (isPPD && dae && neg && dae.toUpperCase() !== neg.toUpperCase()) {
+        return dae + sep + neg;
+      } else if (isPPD && dae) {
+        return dae;
+      } else if (dae && neg && dae.toUpperCase() !== neg.toUpperCase()) {
+        return dae + sep + neg;
+      }
+      return neg;
+    };
+
     // JIKA HANYA 1 PERANAN UNIK: Papar lencana kemas (Tiada dropdown)
     if (rolesList.length <= 1) {
       var labelRole = escapeHtmlInduk(currentUser.role);
-      if (currentUser.negeri) labelRole += ' [' + escapeHtmlInduk(currentUser.negeri) + ']';
+      var wilayahAktif = formatWilayahRole(currentUser.role, currentUser.negeri, currentUser.daerah, ', ');
+      if (wilayahAktif) labelRole += ' [' + escapeHtmlInduk(wilayahAktif) + ']';
 
       container.innerHTML = '<span id="display-role" class="badge" style="background-color:rgba(255,255,255,0.2); font-size:0.8rem; padding:6px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.3); font-weight:700;">' +
         labelRole + '</span>';
@@ -11029,25 +11047,25 @@ let monthlyTrendChartInstance = null;
       var iconCheck = isAktif ? '<i class="bi bi-check-circle-fill text-success me-2"></i>' : '<i class="bi bi-circle me-2 text-muted"></i>';
       var activeStyle = isAktif ? 'background-color: #eef6fc; font-weight: bold;' : '';
       
-      var subTeks = item.negeri || '';
-      if (item.daerah && item.daerah.toUpperCase() !== item.negeri.toUpperCase()) {
-        subTeks += ' - ' + item.daerah;
-      }
+      var subTeks = formatWilayahRole(item.role, item.negeri, item.daerah, ' - ');
 
       return '<li><a class="dropdown-item d-flex align-items-center py-2" href="javascript:void(0)" style="' + activeStyle + '" onclick="tukarPerananHeader(' + index + '); return false;">' +
              iconCheck + '<div><div style="font-size:13px; color:#153f6a;">' + escapeHtmlInduk(item.role) + '</div>' +
              (subTeks ? '<small class="text-muted" style="font-size:11px;">' + escapeHtmlInduk(subTeks) + '</small>' : '') + '</div></a></li>';
     }).join('');
 
+    var btnWilayahTeks = formatWilayahRole(currentUser.role, currentUser.negeri, currentUser.daerah, ', ');
+
     container.innerHTML = 
       '<button class="btn btn-warning btn-sm dropdown-toggle fw-bold text-dark px-3" type="button" id="btnRoleSwitcher" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius:20px; font-size:12px; box-shadow:0 2px 5px rgba(0,0,0,0.2);">' +
-        '<i class="bi bi-arrow-repeat me-1"></i> ' + escapeHtmlInduk(currentUser.role) + (currentUser.negeri ? ' [' + escapeHtmlInduk(currentUser.negeri) + ']' : '') +
+        '<i class="bi bi-arrow-repeat me-1"></i> ' + escapeHtmlInduk(currentUser.role) + (btnWilayahTeks ? ' [' + escapeHtmlInduk(btnWilayahTeks) + ']' : '') +
       '</button>' +
       '<ul class="dropdown-menu dropdown-menu-end shadow-lg mt-2" aria-labelledby="btnRoleSwitcher" style="min-width: 250px; border-radius: 8px;">' +
         '<li class="dropdown-header text-uppercase fw-bold text-primary" style="font-size: 10px; letter-spacing:0.5px;">Tukar Peranan Penilai</li>' +
         '<li><hr class="dropdown-divider my-1"></li>' +
         menuItemsHtml +
       '</ul>';
+```[cite: 1]
   }
 
   // Menukar peranan aktif dan memuatkan semula data jadual tanpa perlu log keluar
