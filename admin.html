@@ -1328,25 +1328,26 @@
       </div>
 
       <div class="col-6 col-md-3">
-        <select id="filterStatus" class="form-select" onchange="filterTable()">
+        <select id="statusFilter" class="form-select form-select-sm" onchange="filterTable()">
           <option value="">Semua Status</option>
-          <option value="BARU">Baru</option>
-          <option value="KEMASKINI PEMOHON">Kemaskini Pemohon</option>
-          <option value="DISOKONG FA PPD">Disokong FA PPD</option>
-          <option value="DISOKONG KDP PPD">Disokong KDP PPD</option>
-          <option value="DISOKONG FA PPN">Disokong FA PPN</option>
-          <option value="DISOKONG KCAN PPN">Disokong KCAN PPN</option>
-          <option value="DISAHKAN JAWATAN KUASA SPEKS NEGERI">Disahkan Jawatan Kuasa SPeKS Negeri</option>
-          <option value="DISOKONG URUSETIA HQ">Disokong Urus Setia HQ</option>
-          <option value="DISOKONG PIC HQ">Disokong PIC HQ</option>
-          <option value="SOKONGAN JK PRA SPEKS">Sokongan JK Pra SPeKS</option>
-          <option value="KIV (TANGGUH)">KIV (Tangguh)</option>
-          <option value="PELARASAN HARGA PEROLEHAN">Pelarasan Harga Perolehan</option>
-          <option value="MENUNGGU PENGESAHAN JK SPEKS INDUK">Menunggu Pengesahan JK SPeKS Induk</option>
-          <option value="DILULUSKAN">Diluluskan</option>
-          <option value="SERAHAN SEBAHAGIAN">Serahan Sebahagian</option>
-          <option value="SELESAI SERAH BANTUAN">Selesai Serah Bantuan</option>
-          <option value="DITOLAK">Ditolak</option>
+          <option value="Baru">Baru</option>
+          <option value="Kemaskini Pemohon">Kemaskini Pemohon (Perlu Pindaan)</option>
+          <option value="Disokong FA PPD">Disokong FA PPD</option>
+          <option value="Disokong KDP PPD">Disokong KDP PPD</option>
+          <option value="Disokong FA PPN">Disokong FA PPN</option>
+          <option value="Disokong KCAN PPN">Disokong KCAN PPN</option>
+          <option value="Disahkan Jawatan Kuasa SPeKS Negeri">Disahkan Jawatan Kuasa SPeKS Negeri</option>
+          <option value="Disokong PIC HQ">Disokong PIC HQ</option>
+          <option value="Sokongan JK Pra SPeKS">Sokongan JK Pra SPeKS</option>
+          <option value="KIV (Tangguh)">KIV (Tangguh)</option>
+          <option value="Pelarasan Harga Perolehan">Pelarasan Harga Perolehan</option>
+          <option value="Menunggu Pengesahan JK SPeKS Induk">Menunggu Pengesahan JK SPeKS Induk</option>
+          <option value="Diluluskan">Diluluskan</option>
+          <option value="Serahan Sebahagian">Serahan Sebahagian</option>
+          <option value="Selesai Serah Bantuan">Selesai Serah Bantuan</option>
+          <option value="Tidak Disokong">Tidak Disokong (Semua Peringkat)</option>
+          <option value="Ditolak">Ditolak / Tiada Kelulusan</option>
+          <option value="Dibatalkan Pemohon">Dibatalkan Pemohon</option>
         </select>
       </div>
 
@@ -3867,9 +3868,28 @@
       let matchSearch = txtNama.indexOf(input) > -1 || txtId.indexOf(input) > -1;
       let matchNegeri = negeri === "" || rowNegeri.indexOf(negeri) > -1;
 
-      let status = normaliseStatus(document.getElementById("filterStatus").value);
+      let statusFilterEl = document.getElementById("statusFilter");
+      let status = normaliseStatus(statusFilterEl ? statusFilterEl.value : "");
       let txtStatus = normaliseStatus(app.status);
-      let matchStatus = status === "" || txtStatus === status;
+      let matchStatus = true;
+
+      if (status !== "") {
+        if (status === "KEMASKINI PEMOHON") {
+          matchStatus = (txtStatus === "KEMASKINI PEMOHON");
+        } else if (status === "KIV (TANGGUH)") {
+          matchStatus = txtStatus.startsWith("KIV");
+        } else if (status === "SOKONGAN JK PRA SPEKS") {
+          matchStatus = (txtStatus === "SOKONGAN JK PRA SPEKS" || txtStatus === "KELULUSAN JK PRA SPEKS");
+        } else if (status === "TIDAK DISOKONG") {
+          matchStatus = txtStatus.startsWith("TIDAK DISOKONG");
+        } else if (status === "DITOLAK") {
+          matchStatus = (txtStatus === "DITOLAK" || txtStatus === "TIADA KELULUSAN");
+        } else if (status === "DIBATALKAN PEMOHON") {
+          matchStatus = txtStatus.includes("BATAL");
+        } else {
+          matchStatus = (txtStatus === status);
+        }
+      }
 
       let rowYear = getYearFromDate(app.tarikh);
       let matchYear = year === "" || rowYear === year;
