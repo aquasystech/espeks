@@ -1369,7 +1369,7 @@
 
         <!-- STEPPER INDICATOR (1 - 7) -->
         <div class="d-flex justify-content-between align-items-center mb-4 p-2 bg-light rounded-3 overflow-x-auto text-nowrap gap-2" id="wizardStepper">
-          <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3 step-pill active" onclick="bukaStepWizard(1)">1. Tetapan Mesyuarat</button>
+          <button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3 step-pill active" onclick="bukaStepWizard(1)">1. Butiran Mesyuarat</button>
           <i class="bi bi-chevron-right text-muted"></i>
           <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(2)">2. Kehadiran QR</button>
           <i class="bi bi-chevron-right text-muted"></i>
@@ -1379,9 +1379,9 @@
           <i class="bi bi-chevron-right text-muted"></i>
           <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(5)">5. Hal-Hal Lain</button>
           <i class="bi bi-chevron-right text-muted"></i>
-          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(6)">6. Imbasan QR Kedua</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(6)">6. Kehadiran QR Kedua</button>
           <i class="bi bi-chevron-right text-muted"></i>
-          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(7)">7. Selesai &amp; Draf Minit</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 step-pill" onclick="bukaStepWizard(7)">7. Selesai Dan Draf Minit</button>
         </div>
 
         <!-- ======================================================== -->
@@ -1389,7 +1389,7 @@
         <!-- ======================================================== -->
         <div class="wizard-page" id="wizardPage1">
           <div class="card border p-3 rounded-3 shadow-sm bg-white mb-3">
-            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-calendar-event me-2"></i>Langkah 1: Maklumat Asas Persidangan</h6>
+            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-calendar-event me-2"></i>Langkah 1: Maklumat Asas Mesyuarat</h6>
             <div class="row g-3">
               <div class="col-md-3">
                 <label class="form-label small fw-bold">Bil. Mesyuarat <span class="text-danger">*</span></label>
@@ -1660,13 +1660,13 @@
                 <i class="bi bi-check-circle-fill" style="font-size:3rem;"></i>
               </div>
             </div>
-            <h4 class="fw-bold text-dark mb-1">Persidangan Mesyuarat Selesai</h4>
+            <h4 class="fw-bold text-dark mb-1">Mesyuarat Selesai</h4>
             <p class="text-muted small mb-4">Sahkan tamat mesyuarat untuk memaklumkan Urus Setia HQ dan jana draf minit mesyuarat lengkap untuk semakan akhir.</p>
             
             <div class="row g-3 justify-content-center mb-4 text-start">
               <div class="col-md-8">
                 <div class="p-3 bg-light rounded-3 border">
-                  <div class="d-flex justify-content-between py-1 border-bottom"><span>Sidang:</span><strong id="w6Sidang">-</strong></div>
+                  <div class="d-flex justify-content-between py-1 border-bottom"><span>Mesyuarat:</span><strong id="w6Sidang">-</strong></div>
                   <div class="d-flex justify-content-between py-1 border-bottom"><span>Tarikh:</span><strong id="w6Tarikh">-</strong></div>
                   <div class="d-flex justify-content-between py-1 border-bottom"><span>Kehadiran Ahli:</span><strong id="w6Kehadiran">0 Orang</strong></div>
                   <div class="d-flex justify-content-between py-1"><span>Isu Hal-Hal Lain:</span><strong id="w6TopikCount">0 Perkara</strong></div>
@@ -1679,13 +1679,13 @@
               <div class="col-md-8">
                 <div class="p-3 rounded-3 border border-primary bg-primary bg-opacity-10">
                   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <span class="fw-bold text-primary"><i class="bi bi-envelope-check-fill me-1"></i> Makluman Selesai Sidang ke Urus Setia HQ</span>
+                    <span class="fw-bold text-primary"><i class="bi bi-envelope-check-fill me-1"></i> Makluman Selesai Mesyuarat ke Urus Setia HQ</span>
                     <span id="w6StatusRumusanBadge" class="badge bg-warning text-dark">Menunggu Pengesahan</span>
                   </div>
-                  <p class="small text-dark mb-2" id="w6RingkasanPenilaianNegeri">Memuatkan ringkasan keputusan sidang negeri...</p>
+                  <p class="small text-dark mb-2" id="w6RingkasanPenilaianNegeri">Memuatkan ringkasan keputusan mesyuarat peringkat negeri...</p>
                   <div class="text-center mt-3">
                     <button type="button" class="btn btn-primary fw-bold shadow-sm px-4 py-2" id="btnSahkanTamatMesyuaratNegeri" onclick="hantarRumusanNegeriManualUI()">
-                      <i class="bi bi-check2-circle me-1"></i> Sahkan Tamat Mesyuarat &amp; Maklumkan Urus Setia HQ
+                      <i class="bi bi-check2-circle me-1"></i> Sahkan Tamat Mesyuarat Dan Maklumkan Urus Setia HQ
                     </button>
                   </div>
                 </div>
@@ -1897,9 +1897,9 @@
           <div class="modal-body p-4 bg-light">
             <!-- PILIHAN PERSIDANGAN -->
             <div class="mb-3">
-              <label class="form-label small fw-bold text-secondary mb-1">Pilih Persidangan (Dari Rekod Jemputan) <span class="text-danger">*</span></label>
+              <label class="form-label small fw-bold text-secondary mb-1">Pilih Mesyuarat (Dari Rekod Jemputan) <span class="text-danger">*</span></label>
               <select id="dokumenMesyuaratSelect" class="form-select form-select-sm shadow-sm fw-bold text-primary" onchange="pilihMesyuaratUntukDokumen()">
-                <option value="">Memuatkan senarai persidangan...</option>
+                <option value="">Memuatkan senarai mesyuarat...</option>
               </select>
               <small class="text-muted d-block mt-1" style="font-size:0.72rem;">
                 *Hanya mesyuarat yang telah dihantar e-mel jemputannya akan tersenarai di sini.
@@ -1951,7 +1951,7 @@
                     </tr>
                   </thead>
                   <tbody id="tbodyDokumenMesyuaratAdmin">
-                    <tr><td colspan="5" class="text-center text-muted py-3">Sila pilih persidangan di atas.</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-3">Sila pilih mesyuarat di atas.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -2442,7 +2442,7 @@
           <div class="fs-3 text-primary"><i class="bi bi-info-circle-fill"></i></div>
           <div class="flex-grow-1">
             <strong class="d-block text-primary" style="font-size: 0.92rem;" id="bannerModUrusetiaTajuk">MOD URUS SETIA AKTIF</strong>
-            <small class="text-dark" style="font-size: 0.8rem;" id="bannerModUrusetiaTeks">Anda sedang merekodkan keputusan persidangan bagi pihak Jawatankuasa.</small>
+            <small class="text-dark" style="font-size: 0.8rem;" id="bannerModUrusetiaTeks">Anda sedang merekodkan keputusan mesyuarat bagi pihak Jawatankuasa.</small>
           </div>
           <span class="badge bg-primary px-3 py-2 text-uppercase fw-bold" style="font-size: 0.72rem;">Tindakan Urus Setia</span>
         </div>
@@ -3286,7 +3286,7 @@
       <div class="modal-footer bg-white py-2 px-4 d-flex justify-content-between">
         <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" data-bs-dismiss="modal">Batal</button>
         <button type="button" class="btn btn-primary btn-sm fw-bold px-4 shadow-sm" onclick="hantarPelarasanHargaPerolehan()">
-          <i class="bi bi-send-check-fill me-1"></i> Hantar ke Urus Setia HQ (Sidang JK Induk)
+          <i class="bi bi-send-check-fill me-1"></i> Hantar ke Urus Setia HQ (JK SPeKS Induk)
         </button>
       </div>
     </div>
@@ -4749,19 +4749,19 @@
           if (bannerUrusetia) {
             bannerUrusetia.style.display = 'flex';
             if (bannerTajuk) bannerTajuk.innerText = 'MOD URUS SETIA AKTIF: JAWATAN KUASA SPEKS NEGERI';
-            if (bannerTeks) bannerTeks.innerHTML = 'Anda sedang merekodkan keputusan persidangan bagi pihak <b>Jawatan Kuasa SPeKS Negeri</b>. Lajur <i>KCAN PPN</i> dikunci dan input di lajur <i>Jawatan Kuasa SPeKS Negeri</i> dibuka untuk penyuntingan.';
+            if (bannerTeks) bannerTeks.innerHTML = 'Anda sedang merekodkan keputusan mesyuarat bagi pihak <b>Jawatan Kuasa SPeKS Negeri</b>. Lajur <i>KCAN PPN</i> dikunci dan input di lajur <i>Jawatan Kuasa SPeKS Negeri</i> dibuka untuk penyuntingan.';
           }
         } else if (isUrusetiaPraPenilai) {
           if (bannerUrusetia) {
             bannerUrusetia.style.display = 'flex';
             if (bannerTajuk) bannerTajuk.innerText = 'MOD URUS SETIA AKTIF: JAWATAN KUASA PRA SPEKS';
-            if (bannerTeks) bannerTeks.innerHTML = 'Anda sedang merekodkan keputusan persidangan bagi pihak <b>Jawatan Kuasa Pra SPeKS</b>. Lajur <i>Jawatan Kuasa Pra SPeKS</i> dibuka untuk penyuntingan.';
+            if (bannerTeks) bannerTeks.innerHTML = 'Anda sedang merekodkan keputusan mesyuarat bagi pihak <b>Jawatan Kuasa Pra SPeKS</b>. Lajur <i>Jawatan Kuasa Pra SPeKS</i> dibuka untuk penyuntingan.';
           }
         } else if (isUrusetiaHQPenilai) {
           if (bannerUrusetia) {
             bannerUrusetia.style.display = 'flex';
             if (bannerTajuk) bannerTajuk.innerText = 'MOD URUS SETIA AKTIF: JAWATAN KUASA SPEKS INDUK';
-            if (bannerTeks) bannerTeks.innerHTML = 'Anda sedang merekodkan keputusan persidangan bagi pihak <b>Jawatan Kuasa SPeKS Induk</b>. Lajur <i>Jawatan Kuasa SPeKS Induk</i> dibuka untuk penyuntingan.';
+            if (bannerTeks) bannerTeks.innerHTML = 'Anda sedang merekodkan keputusan mesyuarat bagi pihak <b>Jawatan Kuasa SPeKS Induk</b>. Lajur <i>Jawatan Kuasa SPeKS Induk</i> dibuka untuk penyuntingan.';
           }
         } else {
           // Sembunyikan banner jika penilaian biasa (bukan mod urusetia)
@@ -5219,9 +5219,9 @@
               if (ulasanBox) {
                 ulasanBox.disabled = false;
                 ulasanBox.placeholder = (r === 'Jawatan Kuasa Pra SPeKS')
-                  ? 'Catatan / justifikasi penolakan persidangan JK Pra SPeKS...'
+                  ? 'Catatan / justifikasi penolakan mesyuarat JK Pra SPeKS...'
                   : (r === 'PIC HQ')
-                    ? 'Catatan ringkas untuk persidangan JK Pra SPeKS (pilihan)...'
+                    ? 'Catatan ringkas untuk mesyuarat JK Pra SPeKS (pilihan)...'
                     : 'Permohonan ini tidak disokong oleh peringkat terdahulu. Sila masukkan catatan / justifikasi sebelum membawa permohonan ke peringkat seterusnya...';
               }
 
@@ -6526,19 +6526,19 @@ function escapeHtmlInduk(value) {
   let activeBatchPayload = null;
   const batchStageConfig = {
    induk: { 
-      title: 'SENARAI PENILAIAN JK SPEKS INDUK', 
+      title: 'JAWATAN KUASA SPeKS INDUK', 
       role: ['Urusetia HQ'], 
       status: ['Sokongan JK Pra SPeKS', 'Kelulusan JK Pra SPeKS', 'Pelarasan Harga Perolehan', 'KIV (JK SPeKS Induk)'], 
       description: 'Permohonan berstatus Sokongan JK Pra SPeKS, Pelarasan Harga Perolehan, dan KIV sidang Induk.' 
     },
     negeri: { 
-      title: 'SENARAI PENILAIAN JK SPEKS NEGERI', 
+      title: 'JAWATAN KUASA SPeKS NEGERI', 
       role: ['KCAN PPN', 'Jawatan Kuasa SPeKS Negeri'], 
       status: ['Disokong KCAN PPN', 'Tidak Disokong KCAN PPN', 'KIV (JK SPeKS Negeri)'], 
       description: 'Permohonan berstatus Disokong/Tidak Disokong KCAN PPN dan KIV bagi negeri akaun ini sahaja.' 
     },
     pra: { 
-      title: 'SENARAI PENILAIAN JK PRA SPEKS', 
+      title: 'JAWATAN KUASA PRA SPeKS', 
       role: ['Jawatan Kuasa Pra SPeKS', 'Urusetia HQ'], 
       status: ['Disokong PIC HQ', 'Tidak Disokong PIC HQ', 'KIV (JK Pra SPeKS)'], 
       description: 'Permohonan berstatus Disokong/Tidak Disokong PIC HQ dan KIV sidang Pra SPeKS.' 
@@ -6603,7 +6603,7 @@ function escapeHtmlInduk(value) {
               <tr>
                 <td>
                   <strong class="text-primary d-block">${escapeHtmlInduk(s.meetingKey)}</strong>
-                  <small class="text-muted">Tarikh Sidang: ${escapeHtmlInduk(s.tarikhMesyuarat)}</small>
+                  <small class="text-muted">Tarikh Mesyuarat: ${escapeHtmlInduk(s.tarikhMesyuarat)}</small>
                 </td>
                 <td class="text-center">
                   <span class="d-block fw-semibold">${escapeHtmlInduk(s.pengesah)}</span>
@@ -6854,7 +6854,7 @@ function escapeHtmlInduk(value) {
     const infoEl = document.getElementById('assessment-batch-key');
     if (infoEl) {
       infoEl.innerText = (elBil && elBil.value && elTahun && elTahun.value) 
-        ? `Persidangan: ${bKey}` 
+        ? `Mesyuarat: ${bKey}` 
         : 'Sila lengkapkan pilihan mesyuarat di atas.';
     }
   }
@@ -7244,7 +7244,7 @@ function escapeHtmlInduk(value) {
           : `<br><span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Semua permohonan negeri telah selesai dinilai (Baki = 0).</span>`;
 
         if (infoEl) {
-          infoEl.innerHTML = `Jumlah dinilai dalam sidang ini: <b>${res.jumlahDinilai} Permohonan</b> (Disahkan: <b class="text-success">${res.bilDisahkan}</b>, Tidak Disokong: <b class="text-danger">${res.bilTidakDisokong}</b>).${notaBaki}`;
+          infoEl.innerHTML = `Jumlah dinilai dalam mesyuarat ini: <b>${res.jumlahDinilai} Permohonan</b> (Disahkan: <b class="text-success">${res.bilDisahkan}</b>, Tidak Disokong: <b class="text-danger">${res.bilTidakDisokong}</b>).${notaBaki}`;
         }
 
         if (res.sudahHantar) {
@@ -7283,7 +7283,7 @@ function escapeHtmlInduk(value) {
 
     const meetingKey = `Mesyuarat Jawatan Kuasa SPeKS Negeri (${negeri}) ${bil}/ ${tahun}`;
     const bakiAmaran = (w6RingkasanNegeriState && w6RingkasanNegeriState.bakiPending > 0)
-      ? `<div class="alert alert-warning py-2 small text-start mt-2 mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i> Masih terdapat <b>${w6RingkasanNegeriState.bakiPending}</b> permohonan negeri belum dinilai. Jika anda teruskan, hanya permohonan yang telah dinilai dalam sidang ini akan dihantar kepada Urus Setia HQ.</div>`
+      ? `<div class="alert alert-warning py-2 small text-start mt-2 mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i> Masih terdapat <b>${w6RingkasanNegeriState.bakiPending}</b> permohonan negeri belum dinilai. Jika anda teruskan, hanya permohonan yang telah dinilai dalam mesyuarat ini akan dihantar kepada Urus Setia HQ.</div>`
       : '';
 
     Swal.fire({
@@ -7571,7 +7571,7 @@ function escapeHtmlInduk(value) {
             icon: 'error',
             title: 'Sekatan Integriti Tadbir Urus',
             html: `Mesyuarat <b>${escapeHtmlInduk(bilNumber)}/${escapeHtmlInduk(tahunMesyuarat)}</b> tidak boleh dimulakan kerana fail Minit Mesyuarat bagi <b>${escapeHtmlInduk(nomborBilTerdahulu)}/${escapeHtmlInduk(tahunMesyuarat)}</b> masih <b>BELUM DIMUAT NAIK</b>.<br><br>` +
-                  `<span class="text-danger small">Mengikut tatakelola SPeKS, minit mesyuarat terdahulu wajib dimuat naik dan diedarkan sebelum persidangan baharu boleh dibuka.</span>`,
+                  `<span class="text-danger small">Mengikut tatakelola SPeKS, minit mesyuarat terdahulu wajib dimuat naik dan diedarkan sebelum mesyuarat baharu boleh dibuka.</span>`,
             showCancelButton: true,
             confirmButtonColor: '#153f6a',
             cancelButtonColor: '#6c757d',
@@ -7701,7 +7701,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
       // Kemas kini info pengepala mesyuarat
       const keyInfo = document.getElementById('assessment-batch-key');
       if (keyInfo) {
-        keyInfo.innerHTML = 'Persidangan: <b>' + safe(res.meetingKey) + '</b>' + 
+        keyInfo.innerHTML = 'Mesyuarat: <b>' + safe(res.meetingKey) + '</b>' + 
           (payload.tarikhMesyuarat ? ' &nbsp;|&nbsp; Tarikh: <b>' + safe(payload.tarikhMesyuarat) + '</b>' : '');
       }
 
@@ -7829,7 +7829,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
     if (namaJKUrusetia) {
       Swal.fire({
         title: 'Pengesahan Peranan Urus Setia',
-        html: `Anda akan bertindak sebagai <b>Urus Setia bagi ${namaJKUrusetia}</b> untuk merekodkan keputusan persidangan permohonan ini.<br><br>Adakah anda pasti?`,
+        html: `Anda akan bertindak sebagai <b>Urus Setia bagi ${namaJKUrusetia}</b> untuk merekodkan keputusan mesyuarat untuk permohonan ini.<br><br>Adakah anda pasti?`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#153f6a',
@@ -8559,7 +8559,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
     const appId = activeApp['ID Permohonan'] || activeApp.id;
 
     const mesejDialog = (r === 'PIC HQ')
-      ? `Permohonan <b>${escapeHtmlInduk(appId)}</b> akan dibawa terus ke meja persidangan <b>JK Pra SPeKS</b> sebagai:<br><br><span class="badge bg-danger fs-6 px-3 py-2">${statusBaru}</span>`
+      ? `Permohonan <b>${escapeHtmlInduk(appId)}</b> akan dibawa terus ke meja mesyuarat <b>JK Pra SPeKS</b> sebagai:<br><br><span class="badge bg-danger fs-6 px-3 py-2">${statusBaru}</span>`
       : `Permohonan <b>${escapeHtmlInduk(appId)}</b> akan dibawa ke peringkat seterusnya sebagai:<br><br><span class="badge bg-danger fs-6 px-3 py-2">${statusBaru}</span><br><br><small class="text-muted">Keputusan penolakan terdahulu dikekalkan bersama catatan ulasan anda.</small>`;
 
     Swal.fire({
@@ -9644,7 +9644,7 @@ let monthlyTrendChartInstance = null;
           <img src="${logoJata}">
           <h3>JABATAN PERIKANAN MALAYSIA</h3>
           <h4>LAPORAN RUMUSAN KEPUTUSAN MESYUARAT JAWATAN KUASA SPEKS INDUK</h4>
-          <p style="margin:5px 0 0 0;"><b>PERSIDANGAN:</b> ${bilMesyuaratSafe.toUpperCase()} &nbsp;|&nbsp; <b>TARIKH:</b> ${tarikhFormatted.toUpperCase()}</p>
+          <p style="margin:5px 0 0 0;"><b>MESYUARAT:</b> ${bilMesyuaratSafe.toUpperCase()} &nbsp;|&nbsp; <b>TARIKH:</b> ${tarikhFormatted.toUpperCase()}</p>
         </div>
 
         <table class="stat-box">
@@ -10324,14 +10324,14 @@ let monthlyTrendChartInstance = null;
         ...(isKCAN || isJKNegeri ? [
           { nama: 'Dropdown Pilihan Peruntukan (A–E)', badge: 'bg-success', lokasi: 'Bahagian 2 (Penetapan Projek)', fungsi: '<b>Wajib dipilih</b> bermula peringkat KCAN PPN ke atas untuk menentukan sumber dana permohonan.' }
         ] : []),
-        { nama: `Sahkan dan Sokong (${role})`, badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: isKCAN ? 'Menghantar permohonan ke sidang <b>Jawatan Kuasa SPeKS Negeri</b>.' : 'Menghantar permohonan ke <b>KCAN PPN</b>.' },
+        { nama: `Sahkan dan Sokong (${role})`, badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: isKCAN ? 'Menghantar permohonan ke mesyuarat <b>Jawatan Kuasa SPeKS Negeri</b>.' : 'Menghantar permohonan ke <b>KCAN PPN</b>.' },
         { nama: 'Permohonan Ini Dibawa Ke Peringkat Seterusnya', badge: 'bg-primary', lokasi: 'Bar Bawah (Kes Tidak Disokong)', fungsi: 'Muncul apabila membuka permohonan berstatus <i>Tidak Disokong</i> dari daerah. Klik butang ini untuk meneruskan kes ke peringkat seterusnya (input dikunci penuh).' },
         ...(isKCAN || isJKNegeri ? [
           { nama: 'Menu JK SPeKS Negeri &rarr; 1. Emel Jemputan', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Menjana draf jemputan mesyuarat negeri berserta pautan RSVP &amp; dokumen (disekat jika minit mesyuarat terdahulu belum dimuat naik).' },
           { nama: 'Menu JK SPeKS Negeri &rarr; 2. Dokumen Mesyuarat', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Memuat naik kertas kerja/lampiran mesyuarat untuk diakses oleh ahli mesyuarat melalui pautan e-mel.' },
-          { nama: 'Menu JK SPeKS Negeri &rarr; 3. Penilaian JK Negeri', badge: 'bg-success', lokasi: 'Menu Sisi Kiri (Wizard 7-Langkah)', fungsi: 'Mengendalikan persidangan negeri: (1) Tetapan Sidang &rarr; (2) Imbasan QR Kehadiran &rarr; (3) Semakan Minit Lalu &rarr; (4) Penilaian Batch &rarr; (5) Hal-Hal Lain &rarr; (6) QR Lewat &rarr; (7) Sahkan Tamat Mesyuarat &amp; Jana Draf Google Docs.' },
-          { nama: 'Sahkan Keputusan JK SPeKS Negeri', badge: 'bg-success', lokasi: 'Bar Bawah (Dalam Sidang Negeri)', fungsi: 'Merekodkan keputusan persidangan JK SPeKS Negeri bagi setiap permohonan.' },
-          { nama: 'Sahkan Tamat Mesyuarat &amp; Maklumkan Urus Setia HQ', badge: 'bg-primary', lokasi: 'Langkah 7 Wizard Mesyuarat', fungsi: 'Menghantar 1 e-mel rumusan rasmi semua permohonan yang dinilai dalam sidang negeri kepada semua Urus Setia HQ.' },
+          { nama: 'Menu JK SPeKS Negeri &rarr; 3. Penilaian JK Negeri', badge: 'bg-success', lokasi: 'Menu Sisi Kiri (Wizard 7-Langkah)', fungsi: 'Mengendalikan mesyuarat negeri: (1) Tetapan Mesyuarat &rarr; (2) Imbasan QR Kehadiran &rarr; (3) Semakan Minit Lalu &rarr; (4) Penilaian Batch &rarr; (5) Hal-Hal Lain &rarr; (6) QR Lewat &rarr; (7) Sahkan Tamat Mesyuarat &amp; Jana Draf Google Docs.' },
+          { nama: 'Sahkan Keputusan JK SPeKS Negeri', badge: 'bg-success', lokasi: 'Bar Bawah (Dalam Mesyuarat Negeri)', fungsi: 'Merekodkan keputusan mesyuarat JK SPeKS Negeri bagi setiap permohonan.' },
+          { nama: 'Sahkan Tamat Mesyuarat &amp; Maklumkan Urus Setia HQ', badge: 'bg-primary', lokasi: 'Langkah 7 Wizard Mesyuarat', fungsi: 'Menghantar 1 e-mel rumusan rasmi semua permohonan yang dinilai dalam mesyuarat negeri kepada semua Urus Setia HQ.' },
           { nama: 'Menu JK SPeKS Negeri &rarr; 4. Muat Naik Minit', badge: 'bg-danger', lokasi: 'Menu Sisi Kiri', fungsi: 'Memuat naik fail PDF Minit Mesyuarat Negeri bertandatangan dan mengedarkannya secara automatik kepada semua ahli yang hadir.' }
         ] : []),
         ...(isKCAN ? [
@@ -10342,7 +10342,7 @@ let monthlyTrendChartInstance = null;
       panduanPerananHtml = `
         <div class="alert alert-primary border-0 shadow-sm small mb-3">
           <strong><i class="bi bi-building-check me-1"></i> Aliran Kerja Peringkat Negeri (${role}):</strong>
-          Semak syor daerah &rarr; ${isKCAN || isJKNegeri ? 'Pilih sumber <b>Peruntukan (A–E)</b> &rarr; ' : ''}Kendalikan persidangan <b>JK SPeKS Negeri</b> menggunakan Wizard 7-Langkah &rarr; Sahkan tamat mesyuarat untuk makluman Urus Setia HQ &amp; muat naik Minit PDF rasmi.
+          Semak syor daerah &rarr; ${isKCAN || isJKNegeri ? 'Pilih sumber <b>Peruntukan (A–E)</b> &rarr; ' : ''}Kendalikan mesyuarat <b>JK SPeKS Negeri</b> menggunakan Wizard 7-Langkah &rarr; Sahkan tamat mesyuarat untuk makluman Urus Setia HQ &amp; muat naik Minit PDF rasmi.
         </div>
         ${binaJadualButang(`Kamus Butang Tindakan (${role})`, butangNegeri)}
       `;
@@ -10353,7 +10353,7 @@ let monthlyTrendChartInstance = null;
       const butangHQ = [
         ...(roleUpper.includes('URUSETIA') ? [
           { nama: 'Dropdown Assign PIC HQ', badge: 'bg-primary', lokasi: 'Jadual Utama (Lajur Tugasan)', fungsi: 'Menugaskan permohonan yang telah disahkan oleh negeri kepada Pegawai PIC HQ yang bertanggungjawab.' },
-          { nama: 'Menu JK Pra SPeKS / JK SPeKS Induk (1–4)', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Menguruskan Emel Jemputan, Dokumen Mesyuarat, Wizard 7-Langkah Penilaian Sidang (<i>Sokongan JK Pra SPeKS</i> / <i>Kelulusan JK SPeKS Induk</i>), dan Muat Naik Minit PDF.' },
+          { nama: 'Menu JK Pra SPeKS / JK SPeKS Induk (1–4)', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Menguruskan Emel Jemputan, Dokumen Mesyuarat, Wizard 7-Langkah Penilaian Mesyuarat (<i>Sokongan JK Pra SPeKS</i> / <i>Kelulusan JK SPeKS Induk</i>), dan Muat Naik Minit PDF.' },
           { nama: 'Luluskan Harga Baharu / Tolak Pelarasan', badge: 'bg-warning text-dark', lokasi: 'Bar Bawah (Kes Pelarasan Harga)', fungsi: 'Merekodkan keputusan sidang JK Induk terhadap permohonan kenaikan harga perolehan daripada KCAN PPN.' },
           { nama: 'Kemaskini Peruntukan Tahunan', badge: 'bg-warning text-dark', lokasi: 'Analisis Peruntukan Kewangan', fungsi: 'Menetapkan atau meminda jumlah siling peruntukan tahunan SPeKS.' },
           { nama: '5. Edaran Keputusan', badge: 'bg-success', lokasi: 'Menu JK SPeKS Induk', fungsi: 'Melepaskan e-mel keputusan rasmi secara terkawal kepada Pemohon, PPD, PPN, dan Pengarah Negeri selepas Pengerusi Induk mengesahkan keputusan.' }
