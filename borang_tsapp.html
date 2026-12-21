@@ -548,7 +548,7 @@
 
             <div class="grid-full">
                 <label for="bantuanLalu">Bantuan Yang Pernah Diterima:</label>
-                <textarea id="bantuanLalu" name="bantuanLalu" rows="2" placeholder="Senaraikan bantuan terdahulu (jika ada)"></textarea>
+                <textarea id="bantuanLalu" name="bantuanLalu" rows="2" readonly disabled style="background-color: #e9ecef; color: #475569; font-style: italic; cursor: not-allowed;">Maklumat ini akan dijana oleh sistem</textarea>
             </div>
             <div class="grid-full">
                 <label for="tahunPengalaman">Pengalaman Dalam Perusahaan Akuakultur. Jika ada sila nyatakan butiran dan pengalaman di ruangan di bawah:</label>
@@ -853,7 +853,7 @@
             puncaModal: senaraiModal.join(", "),
             jenisBantuan: form.jenisBantuan.value,
             nilaiBantuanyangdimohon: form.nilaiBantuanyangdimohon.value,
-            bantuanLalu: form.bantuanLalu.value,
+            bantuanLalu: "",
             tahunPengalaman: form.tahunPengalaman.value,
             kursus: kursusString,
             rawKursus: rawKursus,
