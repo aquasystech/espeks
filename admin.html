@@ -14115,18 +14115,22 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     const mouse = { x: null, y: null, radius: 115 };
 
     function resizeSidebarCanvas() {
-      w = canvas.width = sidebar.offsetWidth || 285;
-      h = canvas.height = sidebar.offsetHeight || window.innerHeight;
-      const count = w < 100 ? 18 : 42;
+      const curW = sidebar.offsetWidth;
+      const curH = sidebar.offsetHeight;
+      if (curW === 0 || curH === 0) return;
+
+      w = canvas.width = curW;
+      h = canvas.height = curH;
+      const count = w < 100 ? 22 : 48;
       particles = [];
       for (let i = 0; i < count; i++) {
-        const isGold = i % 6 === 0;
+        const isGold = i % 5 === 0;
         particles.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.42,
-          vy: (Math.random() - 0.5) * 0.42,
-          r: isGold ? 2.2 : (Math.random() * 1.4 + 1.0),
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: isGold ? 2.5 : (Math.random() * 1.5 + 1.2),
           color: isGold ? '234, 179, 8' : '56, 189, 248'
         });
       }
@@ -14150,7 +14154,14 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     resizeSidebarCanvas();
 
     function animateSidebar() {
-      if (sidebar.offsetParent !== null && w > 0 && h > 0) {
+      const curW = sidebar.offsetWidth;
+      const curH = sidebar.offsetHeight;
+
+      if (curW > 0 && curH > 0) {
+        if (w !== curW || h !== curH || particles.length === 0) {
+          resizeSidebarCanvas();
+        }
+
         ctx.clearRect(0, 0, w, h);
 
         for (let i = 0; i < particles.length; i++) {
@@ -14163,7 +14174,7 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
 
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${p.color}, 0.72)`;
+          ctx.fillStyle = `rgba(${p.color}, 0.92)`;
           ctx.fill();
 
           for (let j = i + 1; j < particles.length; j++) {
@@ -14171,13 +14182,13 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
             const dx = p.x - p2.x;
             const dy = p.y - p2.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 95) {
-              const alpha = (1 - dist / 95) * 0.25;
+            if (dist < 105) {
+              const alpha = (1 - dist / 105) * 0.42;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);
               ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
-              ctx.lineWidth = 0.9;
+              ctx.lineWidth = 1.05;
               ctx.stroke();
             }
           }
@@ -14187,12 +14198,12 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
             const mdy = p.y - mouse.y;
             const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
             if (mDist < mouse.radius) {
-              const mAlpha = (1 - mDist / mouse.radius) * 0.5;
+              const mAlpha = (1 - mDist / mouse.radius) * 0.72;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(mouse.x, mouse.y);
               ctx.strokeStyle = `rgba(234, 179, 8, ${mAlpha.toFixed(3)})`;
-              ctx.lineWidth = 1.1;
+              ctx.lineWidth = 1.3;
               ctx.stroke();
             }
           }
