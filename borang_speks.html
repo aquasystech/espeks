@@ -741,10 +741,10 @@
             <input type="hidden" id="sebabBantuan" name="sebabBantuan">
         </div>
         
-        <!-- MEDAN BANTUAN YANG PERNAH DITERIMA -->
+        <!-- MEDAN BANTUAN YANG PERNAH DITERIMA (DIKUNCI UNTUK PEMOHON - JANAAN SISTEM) -->
         <div class="grid-full">
             <label for="bantuanLalu" class="lang" data-key="label_lalu">Bantuan Yang Pernah Diterima:</label>
-            <textarea id="bantuanLalu" name="bantuanLalu" rows="2" style="background-color: #f8f9fa; border: 1.5px solid #cbd5e1;" placeholder="Taip rekod bantuan terdahulu sekiranya ada..."></textarea>
+            <textarea id="bantuanLalu" name="bantuanLalu" rows="2" readonly disabled style="background-color: #e9ecef; border: 1.5px solid #cbd5e1; color: #475569; font-style: italic; cursor: not-allowed;">Maklumat ini akan dijana oleh sistem</textarea>
         </div>
     </div>
 </fieldset>
@@ -1886,7 +1886,7 @@
         "Jenis Bantuan Yang Dimohon": form.jenisBantuan.value,
         "Nilai Bantuan Yang Dimohon (RM)": form.nilaiBantuanyangdimohon.value,
         "Sebab Bantuan Dimohon": form.sebabBantuan.value,
-        "Bantuan Yang Pernah Diterima": form.bantuanLalu.value,
+        "Bantuan Yang Pernah Diterima": "",
         "Tahun Pengalaman": form.tahunPengalaman.value,
         "Kursus Yang Pernah Disertai": form.kursus.value,
         "Status Semasa": "Baru",
