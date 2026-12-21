@@ -3361,22 +3361,61 @@
   </div>
 </div>
 
-<!-- MODAL PANDUAN PENGISIAN eSPeKS -->
+<!-- MODAL PANDUAN PENGISIAN & RUJUKAN BUTANG eSPeKS -->
 <div class="modal fade" id="modalPanduanPengisian" tabindex="-1" aria-labelledby="tajukModalPanduan" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-primary text-white">
-        <div>
-          <h5 class="modal-title fw-bold" id="tajukModalPanduan"><i class="bi bi-book-half me-2"></i>Panduan Pengisian eSPeKS</h5>
-          <small id="panduanNamaPeranan" class="text-white-50">Panduan mengikut peranan</small>
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white py-3 px-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-2 bg-warning bg-opacity-25 rounded-3 text-warning">
+            <i class="bi bi-book-half fs-4"></i>
+          </div>
+          <div>
+            <h5 class="modal-title fw-bold mb-0" id="tajukModalPanduan">Manual Pantas &amp; Panduan Operasi Portal eSPeKS</h5>
+            <small id="panduanNamaPeranan" class="text-warning fw-semibold">Peranan Semasa: -</small>
+          </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="cetakPanduanPengisian()">
+            <i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF
+          </button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
       </div>
-      <div class="modal-body" id="kandunganPanduanPengisian">
+
+      <!-- BAR TAB NAVIGASI PANDUAN -->
+      <div class="bg-light border-bottom px-4 pt-2">
+        <ul class="nav nav-tabs border-bottom-0" id="panduanTabsNav" role="tablist" style="font-size:0.84rem;">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold" id="tab-panduan-peranan-btn" data-bs-toggle="tab" data-bs-target="#tab-panduan-peranan" type="button" role="tab">
+              <i class="bi bi-person-check-fill me-1 text-primary"></i> 1. Tugas &amp; Fungsi Butang Anda
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-panduan-aliran-btn" data-bs-toggle="tab" data-bs-target="#tab-panduan-aliran" type="button" role="tab">
+              <i class="bi bi-diagram-3-fill me-1 text-success"></i> 2. Aliran 11-Peringkat &amp; Warna Status
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-panduan-penternak-btn" data-bs-toggle="tab" data-bs-target="#tab-panduan-penternak" type="button" role="tab">
+              <i class="bi bi-people-fill me-1 text-info"></i> 3. Direktori Penternak &amp; Foto
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-panduan-faq-btn" data-bs-toggle="tab" data-bs-target="#tab-panduan-faq" type="button" role="tab">
+              <i class="bi bi-question-circle-fill me-1 text-danger"></i> 4. Soalan Lazim (FAQ)
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="modal-body p-4 bg-white" id="kandunganPanduanPengisian">
         <p class="text-muted">Panduan akan dipaparkan mengikut peranan pengguna selepas log masuk.</p>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+
+      <div class="modal-footer bg-light py-2 px-4 d-flex justify-content-between">
+        <small class="text-muted"><i class="bi bi-info-circle me-1"></i> Paparan panduan ini disesuaikan secara automatik mengikut peranan aktif anda.</small>
+        <button type="button" class="btn btn-secondary btn-sm px-4 fw-bold" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
   </div>
@@ -10208,7 +10247,6 @@ let monthlyTrendChartInstance = null;
     reader.readAsDataURL(file);
   }
 
-  // Panduan baharu sahaja; fungsi dan handler sedia ada tidak diubah.
   function paparPanduanPengisian() {
     if (!currentUser) {
       Swal.fire('Sila Log Masuk', 'Panduan ini tersedia selepas staf log masuk.', 'info');
@@ -10220,160 +10258,318 @@ let monthlyTrendChartInstance = null;
     const namaPeranan = document.getElementById('panduanNamaPeranan');
     const kandungan = document.getElementById('kandunganPanduanPengisian');
     if (!namaPeranan || !kandungan) return;
-    
-    namaPeranan.textContent = 'Peranan Semasa: ' + (role || 'Tidak dikenal pasti');
 
-    let panduanKhas = '';
+    const labelRolePaparan = role.replace(/Urusetia/gi, 'Urus Setia');
+    namaPeranan.textContent = 'Peranan Semasa: ' + (labelRolePaparan || 'Tidak dikenal pasti') +
+      (currentUser.daerah ? ` (${currentUser.daerah}, ${currentUser.negeri})` : (currentUser.negeri ? ` (${currentUser.negeri})` : ''));
 
-    // ------------------------------------------------------------------------
-    // 1. FA PPD / KDP PPD / FA PPN / KCAN PPN
-    // ------------------------------------------------------------------------
-    if (roleUpper.includes('PPD') || roleUpper.includes('PPN')) {
-      panduanKhas = `
-        <div class="card border-0 bg-light p-3 mb-3">
-          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-1-circle-fill me-1"></i> MODUL PENILAIAN PERMOHONAN (${roleUpper})</h6>
-          <ol class="small mb-0 ps-3">
-            <li class="mb-2"><strong>Semak Senarai Permohonan:</strong> Buka tab <em>Senarai Permohonan dan Tugasan</em>. Cari permohonan yang berstatus di bawah bidang kuasa anda (Petunjuk warna: Kuning/Biru).</li>
-            <li class="mb-2"><strong>Buka Permohonan:</strong> Tekan butang <code>Proses</code> / <code>Penilaian</code> pada baris permohonan.</li>
-            <li class="mb-2"><strong>Semak Maklumat & Dokumen:</strong>
-              <ul>
-                <li>Semak profil pemohon dan maklumat ladang.</li>
-                <li>Buka folder lampiran Google Drive pemohon untuk menyemak dokumen sokongan.</li>
-              </ul>
-            </li>
-            <li class="mb-2"><strong>Tanda Senarai Semak Dokumen:</strong> Tandakan pilihan <code>Ada</code> / <code>Tiada</code> pada jadual Senarai Semak Dokumen & Syarat Kelayakan.</li>
-            <li class="mb-2"><strong>Penilaian Item Bantuan:</strong> Tandakan petak <code>Sokong?</code> pada baris item bantuan yang disokong serta masukkan kuantiti/harga yang disyorkan.</li>
-            <li class="mb-2"><strong>Hantar Keputusan:</strong>
-              <ul>
-                <li>Tekan <strong>[SAHKAN & SOKONG]</strong> untuk menghantar ke peringkat seterusnya.</li>
-                <li>Tekan <strong>[MINTA PINDAAN]</strong> jika permohonan tidak lengkap untuk dihantar semula kepada pemohon.</li>
-                <li>Tekan <strong>[TIDAK SOKONG]</strong> (masukkan justifikasi/catatan wajib) jika permohonan tidak layak.</li>
-              </ul>
-            </li>
-          </ol>
+    const binaJadualButang = (tajukSeksyen, senaraiButang) => `
+      <div class="mb-3">
+        <div class="fw-bold text-dark small mb-2"><i class="bi bi-ui-checks-grid text-primary me-1"></i> ${tajukSeksyen}</div>
+        <div class="table-responsive border rounded">
+          <table class="table table-sm table-bordered align-middle mb-0" style="font-size:0.8rem;">
+            <thead class="table-light">
+              <tr>
+                <th style="width:28%;">Nama Butang di Skrin</th>
+                <th style="width:18%;">Lokasi Paparan</th>
+                <th style="width:54%;">Fungsi &amp; Kesan Tindakan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${senaraiButang.map(b => `
+                <tr>
+                  <td><span class="badge ${b.badge || 'bg-primary'} text-wrap text-start lh-sm px-2 py-1">${b.nama}</span></td>
+                  <td class="text-muted small">${b.lokasi}</td>
+                  <td>${b.fungsi}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>
-      `;
-    }
-
-    // ------------------------------------------------------------------------
-    // 2. JAWATAN KUASA SPEKS NEGERI
-    // ------------------------------------------------------------------------
-    else if (roleUpper.includes('SPEKS NEGERI') || roleUpper.includes('NEGERI')) {
-      panduanKhas = `
-        <div class="card border-0 bg-light p-3 mb-3">
-          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-award-fill me-1"></i> MODUL BATCH PENILAIAN & MESYUARAT (JK SPEKS NEGERI)</h6>
-          
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 1: Pengurusan QR Kehadiran Mesyuarat</div>
-          <ol class="small mb-2 ps-3">
-            <li>Buka menu <strong>Penilaian JK SPeKS Negeri</strong>.</li>
-            <li>Pilih <strong>Bil. Mesyuarat</strong>, <strong>Tahun Mesyuarat</strong>, dan <strong>Tarikh Mesyuarat</strong>.</li>
-            <li>Tekan <code>[ QR Kehadiran ]</code> untuk menayangkan Kod QR di skrin mesyuarat. Ahli mesyuarat imbas QR untuk pendaftaran kehadiran & pengesahan <em>Integrity Pact</em>.</li>
-          </ol>
-
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 2: Penilaian Batch Permohonan</div>
-          <ol class="small mb-2 ps-3">
-            <li>Tekan <code>[ Semak Layak ]</code> untuk memaparkan senarai permohonan berstatus <em>Disokong KCAN PPN</em>.</li>
-            <li>Tanda pilihan permohonan baharu dan tekan <code>[ Sahkan / Kemaskini Batch ]</code>.</li>
-            <li>Buka penilaian permohonan, pilih sumber <strong>Peruntukan</strong>, tandakan kelulusan item, dan simpan keputusan mesyuarat.</li>
-          </ol>
-
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 3: Muat Naik & Edaran Minit Mesyuarat</div>
-          <ol class="small mb-0 ps-3">
-            <li>Buka halaman <strong>Muat Naik Minit JK SPeKS Negeri</strong>.</li>
-            <li>Isi Bil. Mesyuarat, Tahun, Tarikh, dan pilih fail Minit Mesyuarat (PDF).</li>
-            <li>Tekan <code>[ Simpan ]</code>. Sistem akan menyimpan fail ke Google Drive, memautkan minit ke permohonan berkaitan, dan <strong>secara automatik menge-melkan minit mesyuarat kepada semua ahli yang hadir (melalui rekod QR)</strong>.</li>
-          </ol>
-        </div>
-      `;
-    }
-
-    // ------------------------------------------------------------------------
-    // 3. JAWATAN KUASA PRA SPEKS
-    // ------------------------------------------------------------------------
-    else if (roleUpper.includes('PRA')) {
-      panduanKhas = `
-        <div class="card border-0 bg-light p-3 mb-3">
-          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-clipboard2-check-fill me-1"></i> MODUL BATCH PENILAIAN (JK PRA SPEKS)</h6>
-          
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 1: Imbasan Kehadiran QR</div>
-          <ol class="small mb-2 ps-3">
-            <li>Buka menu <strong>Penilaian JK Pra SPeKS</strong>. Pilih Bilangan dan Tahun Mesyuarat.</li>
-            <li>Tekan <code>[ QR Kehadiran ]</code> dan tayangkan QR untuk diimbas oleh ahli mesyuarat.</li>
-          </ol>
-
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 2: Semakan dan kelulusan JK Pra SPeKS</div>
-          <ol class="small mb-0 ps-3">
-            <li>Tekan <code>[ Semak Layak ]</code> untuk memuatkan permohonan berstatus <em>Disokong PIC HQ</em>.</li>
-            <li>Sahkan permohonan ke dalam batch dan buka setiap permohonan untuk dinilai.</li>
-            <li>Sahkan peruntukan serta item bantuan. Keputusan yang disahkan akan bertukar status kepada <strong>KELULUSAN JK PRA SPEKS</strong> untuk disemak oleh Urusetia HQ / JK Induk.</li>
-          </ol>
-        </div>
-      `;
-    }
-
-    // ------------------------------------------------------------------------
-    // 4. URUSETIA HQ & PIC HQ
-    // ------------------------------------------------------------------------
-    else if (roleUpper.includes('URUSETIA') || roleUpper.includes('PIC HQ')) {
-      panduanKhas = `
-        <div class="card border-0 bg-light p-3 mb-3">
-          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-gear-wide-connected me-1"></i> MODUL URUSETIA HQ / PIC HQ</h6>
-          
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 1: Agihan Permohonan (Urusetia HQ)</div>
-          <ol class="small mb-2 ps-3">
-            <li>Di halaman utama, gunakan dropdown <code>Assign PIC HQ</code> untuk menugaskan permohonan kepada Pegawai PIC HQ yang bertanggungjawab.</li>
-          </ol>
-
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 2: Urusetia Mesyuarat JK SPeKS Induk</div>
-          <ol class="small mb-2 ps-3">
-            <li>Buka menu <strong>JK SPeKS Induk &gt; Penilaian JK SPeKS Induk</strong>. Pilih Bil. & Tahun Mesyuarat.</li>
-            <li>Tayangkan <code>[ QR Kehadiran ]</code> untuk pendaftaran kehadiran ahli mesyuarat Induk.</li>
-            <li>Buka permohonan berstatus <em>Kelulusan JK Pra SPeKS</em>, semak keputusan pra-penilaian, dan tetapkan keputusan cadangan Induk.</li>
-          </ol>
-
-          <div class="fw-bold text-dark small mt-2 mb-1">LANGKAH 3: Muat Naik & Edar Minit Mesyuarat Induk</div>
-          <ol class="small mb-0 ps-3">
-            <li>Buka menu <strong>JK SPeKS Induk &gt; Muat Naik Minit JK SPeKS Induk</strong>.</li>
-            <li>Muat naik fail minit PDF yang telah ditandatangani. Sistem akan menghantar notifikasi e-mel minit mesyuarat secara automatik kepada kesemua ahli mesyuarat yang telah mendaftar melalui QR Kehadiran.</li>
-          </ol>
-        </div>
-      `;
-    }
-
-    // ------------------------------------------------------------------------
-    // 5. JAWATAN KUASA SPEKS INDUK
-    // ------------------------------------------------------------------------
-    else if (roleUpper.includes('INDUK')) {
-      panduanKhas = `
-        <div class="card border-0 bg-light p-3 mb-3">
-          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-patch-check-fill me-1"></i> MODUL PENGESAHAN KEPUTUSAN AKHIR (JK SPEKS INDUK)</h6>
-          <ol class="small mb-0 ps-3">
-            <li class="mb-2"><strong>Imbas Kehadiran QR:</strong> Imbas Kod QR yang ditayangkan oleh Urusetia semasa mesyuarat untuk merekod kehadiran dan pengesahan <em>Integrity Pact</em>.</li>
-            <li class="mb-2"><strong>Semak Keputusan Urusetia:</strong> Buka Senarai Permohonan berstatus <em>Menunggu Pengesahan JK SPeKS Induk</em>. Buka paparan ringkas 3-Kolum (*3-Column Compact View*) untuk melihat syor item dan peruntukan.</li>
-            <li class="mb-2"><strong>Pengesahan Individu:</strong> Tekan <strong>[SAHKAN KEPUTUSAN]</strong> pada halaman penilaian permohonan.</li>
-            <li class="mb-2"><strong>Pengesahan Pukal (Bulk Action):</strong> Gunakan butang <strong>[SAHKAN SEMUA KEPUTUSAN]</strong> di bahagian atas dashboard untuk mengesahkan keseluruhan batch permohonan serentak. System akan secara automatik menjana dan menghantar e-mel kelulusan rasmi kepada pemohon.</li>
-          </ol>
-        </div>
-      `;
-    }
-
-    // Panduan Umum
-    const panduanUmum = `
-      <div class="alert alert-warning py-2 small mb-0">
-        <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Nota Penting Pegawai:</strong>
-        <ul class="mb-0 ps-3 mt-1">
-          <li>Setiap permohonan yang ditolak atau dimintai pindaan <strong>WAJIB</strong> disertakan catatan/justifikasi ulasan penilai.</li>
-          <li>Pastikan e-mel rasmi dipastikan betul semasa mendaftar kehadiran QR untuk menerima edaran minit mesyuarat automatik.</li>
-        </ul>
       </div>
     `;
 
-    kandungan.innerHTML = panduanKhas + panduanUmum;
+    let panduanPerananHtml = '';
+
+    // 1. PERINGKAT DAERAH: FA PPD & KDP PPD
+    if (roleUpper.includes('PPD')) {
+      const isFA = (roleUpper === 'FA PPD');
+      const butangDaerah = [
+        { nama: 'Proses / Kemaskini', badge: 'bg-primary', lokasi: 'Jadual Utama', fungsi: 'Membuka borang penilaian penuh bagi permohonan aktif di peringkat daerah.' },
+        ...(isFA ? [
+          { nama: 'Tarik Pin Peta + Kotak Perakuan', badge: 'bg-info text-dark', lokasi: 'Bahagian 2 (Peta)', fungsi: 'Wajib menyeret penanda OpenStreetMap ke lokasi sebenar tapak ternakan dan menandakan kotak pengesahan lawatan tapak sebelum menyokong.' },
+          { nama: 'Kemas Kini Koordinat Sahaja', badge: 'bg-primary', lokasi: 'Bahagian 2 (Peta)', fungsi: 'Membolehkan FA PPD membetulkan titik GPS ladang walaupun permohonan telah melepasi peringkat daerah tanpa menjejaskan status atau ulasan penilai lain.' }
+        ] : []),
+        { nama: '✓ Semua Ada', badge: 'bg-success', lokasi: 'Bahagian 4 (Senarai Semak)', fungsi: 'Menandakan kesemua 7 item dokumen sebagai <b>Ada</b> secara pukal bagi menjimatkan masa.' },
+        { nama: '+ Tambah Item Baharu', badge: 'bg-outline-primary text-primary border border-primary', lokasi: 'Bahagian 5 (Jadual Item)', fungsi: 'Menambah item bantuan tambahan yang diperlukan berdasarkan penilaian tapak tetapi tidak dimohon oleh pemohon.' },
+        { nama: `Sahkan dan Sokong (${role})`, badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: isFA ? 'Mengesahkan semakan tapak & menghantar permohonan ke <b>KDP PPD</b>.' : 'Mengesahkan sokongan daerah & menghantar permohonan ke <b>FA PPN</b>.' },
+        { nama: 'Minta Pindaan Pemohon', badge: 'bg-warning text-dark', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: 'Memulangkan permohonan kepada pemohon untuk pembetulan atau muat naik semula dokumen (catatan wajib diisi).' },
+        { nama: 'Tidak Sokong', badge: 'bg-danger', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: 'Merekodkan penolakan peringkat daerah (justifikasi wajib diisi). Permohonan tetap diangkat ke peringkat seterusnya sehingga meja JK SPeKS Negeri.' },
+        { nama: 'KIV (Tangguh)', badge: 'bg-secondary', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: 'Menangguhkan penilaian sementara menunggu maklumat tambahan.' },
+        { nama: 'Borang Akuan Terima', badge: 'bg-outline-success text-success border border-success', lokasi: 'Bar Bawah / Halaman Akuan Terima', fungsi: 'Memaparkan &amp; mencetak <b>Borang Akuan Terima</b> rasmi (tanpa paparan nilai RM) untuk ditandatangani oleh penternak semasa serahan fizikal di tapak.' },
+        { nama: 'Akuan Terima / Sambung Serahan (Fasa X)', badge: 'bg-success', lokasi: 'Jadual Utama (Status Diluluskan)', fungsi: 'Merekod kuantiti item yang diserahkan mengikut fasa (Fasa 1, Fasa 2...), memuat naik gambar borang bertandatangan &amp; foto serahan di tapak sehingga baki = 0.' }
+      ];
+
+      panduanPerananHtml = `
+        <div class="alert alert-primary border-0 shadow-sm small mb-3">
+          <strong><i class="bi bi-compass-fill me-1"></i> Aliran Kerja ${role}:</strong>
+          Semak permohonan berstatus <b>${isFA ? 'Baru / Kemaskini Pemohon' : 'Disokong / Tidak Disokong FA PPD'}</b> &rarr; Sahkan profil &amp; dokumen Google Drive pemohon &rarr; ${isFA ? 'Sahkan koordinat GPS di peta &rarr; ' : ''}Tanda Senarai Semak &amp; syor item &rarr; Hantar keputusan. Selepas kelulusan JK Induk, rekodkan serahan fizikal melalui modul <b>Akuan Terima</b>.
+        </div>
+        ${binaJadualButang(`Kamus Butang Tindakan (${role})`, butangDaerah)}
+      `;
+    }
+
+    // 2. PERINGKAT NEGERI: FA PPN, KCAN PPN & JK SPEKS NEGERI
+    else if (roleUpper.includes('PPN') || roleUpper.includes('NEGERI')) {
+      const isKCAN = (roleUpper === 'KCAN PPN');
+      const isJKNegeri = roleUpper.includes('NEGERI');
+
+      const butangNegeri = [
+        { nama: 'Proses / Kemaskini', badge: 'bg-primary', lokasi: 'Jadual Utama', fungsi: 'Membuka borang penilaian bagi permohonan aktif peringkat negeri.' },
+        ...(isKCAN || isJKNegeri ? [
+          { nama: 'Dropdown Pilihan Peruntukan (A–E)', badge: 'bg-success', lokasi: 'Bahagian 2 (Penetapan Projek)', fungsi: '<b>Wajib dipilih</b> bermula peringkat KCAN PPN ke atas untuk menentukan sumber dana permohonan.' }
+        ] : []),
+        { nama: `Sahkan dan Sokong (${role})`, badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: isKCAN ? 'Menghantar permohonan ke sidang <b>Jawatan Kuasa SPeKS Negeri</b>.' : 'Menghantar permohonan ke <b>KCAN PPN</b>.' },
+        { nama: 'Permohonan Ini Dibawa Ke Peringkat Seterusnya', badge: 'bg-primary', lokasi: 'Bar Bawah (Kes Tidak Disokong)', fungsi: 'Muncul apabila membuka permohonan berstatus <i>Tidak Disokong</i> dari daerah. Klik butang ini untuk meneruskan kes ke peringkat seterusnya (input dikunci penuh).' },
+        ...(isKCAN || isJKNegeri ? [
+          { nama: 'Menu JK SPeKS Negeri &rarr; 1. Emel Jemputan', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Menjana draf jemputan mesyuarat negeri berserta pautan RSVP &amp; dokumen (disekat jika minit mesyuarat terdahulu belum dimuat naik).' },
+          { nama: 'Menu JK SPeKS Negeri &rarr; 2. Dokumen Mesyuarat', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Memuat naik kertas kerja/lampiran mesyuarat untuk diakses oleh ahli mesyuarat melalui pautan e-mel.' },
+          { nama: 'Menu JK SPeKS Negeri &rarr; 3. Penilaian JK Negeri', badge: 'bg-success', lokasi: 'Menu Sisi Kiri (Wizard 7-Langkah)', fungsi: 'Mengendalikan persidangan negeri: (1) Tetapan Sidang &rarr; (2) Imbasan QR Kehadiran &rarr; (3) Semakan Minit Lalu &rarr; (4) Penilaian Batch &rarr; (5) Hal-Hal Lain &rarr; (6) QR Lewat &rarr; (7) Sahkan Tamat Mesyuarat &amp; Jana Draf Google Docs.' },
+          { nama: 'Sahkan Keputusan JK SPeKS Negeri', badge: 'bg-success', lokasi: 'Bar Bawah (Dalam Sidang Negeri)', fungsi: 'Merekodkan keputusan persidangan JK SPeKS Negeri bagi setiap permohonan.' },
+          { nama: 'Sahkan Tamat Mesyuarat &amp; Maklumkan Urus Setia HQ', badge: 'bg-primary', lokasi: 'Langkah 7 Wizard Mesyuarat', fungsi: 'Menghantar 1 e-mel rumusan rasmi semua permohonan yang dinilai dalam sidang negeri kepada semua Urus Setia HQ.' },
+          { nama: 'Menu JK SPeKS Negeri &rarr; 4. Muat Naik Minit', badge: 'bg-danger', lokasi: 'Menu Sisi Kiri', fungsi: 'Memuat naik fail PDF Minit Mesyuarat Negeri bertandatangan dan mengedarkannya secara automatik kepada semua ahli yang hadir.' }
+        ] : []),
+        ...(isKCAN ? [
+          { nama: 'Pelarasan Harga', badge: 'bg-warning text-dark', lokasi: 'Jadual Utama (Status Diluluskan)', fungsi: 'Memohon kenaikan siling bajet semula ke JK SPeKS Induk sekiranya harga sebut harga semasa melebihi nilai lulus asal (wajib lampirkan min. 2 sebut harga).' }
+        ] : [])
+      ];
+
+      panduanPerananHtml = `
+        <div class="alert alert-primary border-0 shadow-sm small mb-3">
+          <strong><i class="bi bi-building-check me-1"></i> Aliran Kerja Peringkat Negeri (${role}):</strong>
+          Semak syor daerah &rarr; ${isKCAN || isJKNegeri ? 'Pilih sumber <b>Peruntukan (A–E)</b> &rarr; ' : ''}Kendalikan persidangan <b>JK SPeKS Negeri</b> menggunakan Wizard 7-Langkah &rarr; Sahkan tamat mesyuarat untuk makluman Urus Setia HQ &amp; muat naik Minit PDF rasmi.
+        </div>
+        ${binaJadualButang(`Kamus Butang Tindakan (${role})`, butangNegeri)}
+      `;
+    }
+
+    // 3. PERINGKAT IBU PEJABAT: URUS SETIA HQ, PIC HQ, JK PRA & JK INDUK
+    else {
+      const butangHQ = [
+        ...(roleUpper.includes('URUSETIA') ? [
+          { nama: 'Dropdown Assign PIC HQ', badge: 'bg-primary', lokasi: 'Jadual Utama (Lajur Tugasan)', fungsi: 'Menugaskan permohonan yang telah disahkan oleh negeri kepada Pegawai PIC HQ yang bertanggungjawab.' },
+          { nama: 'Menu JK Pra SPeKS / JK SPeKS Induk (1–4)', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Menguruskan Emel Jemputan, Dokumen Mesyuarat, Wizard 7-Langkah Penilaian Sidang (<i>Sokongan JK Pra SPeKS</i> / <i>Kelulusan JK SPeKS Induk</i>), dan Muat Naik Minit PDF.' },
+          { nama: 'Luluskan Harga Baharu / Tolak Pelarasan', badge: 'bg-warning text-dark', lokasi: 'Bar Bawah (Kes Pelarasan Harga)', fungsi: 'Merekodkan keputusan sidang JK Induk terhadap permohonan kenaikan harga perolehan daripada KCAN PPN.' },
+          { nama: 'Kemaskini Peruntukan Tahunan', badge: 'bg-warning text-dark', lokasi: 'Analisis Peruntukan Kewangan', fungsi: 'Menetapkan atau meminda jumlah siling peruntukan tahunan SPeKS.' },
+          { nama: '5. Edaran Keputusan', badge: 'bg-success', lokasi: 'Menu JK SPeKS Induk', fungsi: 'Melepaskan e-mel keputusan rasmi secara terkawal kepada Pemohon, PPD, PPN, dan Pengarah Negeri selepas Pengerusi Induk mengesahkan keputusan.' }
+        ] : []),
+        ...(roleUpper === 'PIC HQ' ? [
+          { nama: 'Penilaian PIC HQ', badge: 'bg-primary', lokasi: 'Jadual Utama', fungsi: 'Membuka permohonan yang diagihkan oleh Urus Setia HQ untuk semakan teknikal ibu pejabat.' },
+          { nama: 'Sahkan dan Sokong (PIC HQ)', badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: 'Mengesahkan syor teknikal PIC HQ dan mengangkat permohonan ke sidang <b>JK Pra SPeKS</b>.' },
+          { nama: 'Permohonan Ini Dibawa Ke Peringkat JK Pra SPeKS', badge: 'bg-primary', lokasi: 'Bar Bawah (Kes Tidak Disokong Negeri)', fungsi: 'Membawa permohonan yang tidak disokong oleh negeri terus ke meja pertimbangan JK Pra SPeKS.' }
+        ] : []),
+        ...(roleUpper.includes('PRA') ? [
+          { nama: 'Penilaian JK Pra SPeKS', badge: 'bg-success', lokasi: 'Menu JK Pra SPeKS / Jadual', fungsi: 'Membuka Wizard persidangan JK Pra SPeKS untuk menyemak &amp; meluluskan syor PIC HQ.' },
+          { nama: 'Sokongan JK Pra SPeKS', badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: 'Mengesahkan kelulusan peringkat Pra SPeKS untuk dibawa ke sidang <b>JK SPeKS Induk</b>.' }
+        ] : []),
+        ...(roleUpper.includes('INDUK') ? [
+          { nama: 'SAHKAN SEMUA KEPUTUSAN', badge: 'bg-success', lokasi: 'Panel Mesyuarat JK SPeKS Induk', fungsi: 'Mengesahkan keseluruhan batch permohonan yang menunggu pengesahan Induk secara serentak (pukal).' },
+          { nama: 'Sahkan Kelulusan (Muktamad) / Tidak Sokong', badge: 'bg-success', lokasi: 'Bar Bawah (Paparan Individu)', fungsi: 'Memuktamadkan keputusan bagi permohonan individu.' },
+          { nama: 'Jana Laporan JK Induk', badge: 'bg-dark', lokasi: 'Menu Sisi Kiri', fungsi: 'Mencetak laporan rumusan keputusan mesyuarat JK SPeKS Induk.' }
+        ] : []),
+        { nama: 'Surat Keputusan', badge: 'bg-outline-dark text-dark border border-dark', lokasi: 'Bar Bawah / Jadual Utama (🖨️ Surat)', fungsi: 'Memaparkan &amp; mencetak <b>Surat Kelulusan</b> rasmi (tanpa senarai item &amp; nilai RM kepada pemohon) atau <b>Surat Tidak Diluluskan</b>.' }
+      ];
+
+      panduanPerananHtml = `
+        <div class="alert alert-primary border-0 shadow-sm small mb-3">
+          <strong><i class="bi bi-award-fill me-1"></i> Aliran Kerja Ibu Pejabat (${labelRolePaparan}):</strong>
+          Semak syor negeri &amp; baki siling peruntukan &rarr; Kendalikan penilaian melalui persidangan <b>JK Pra SPeKS</b> dan <b>JK SPeKS Induk</b> &rarr; Muktamadkan kelulusan &amp; edarkan Surat Keputusan rasmi.
+        </div>
+        ${binaJadualButang(`Kamus Butang Tindakan (${labelRolePaparan})`, butangHQ)}
+      `;
+    }
+
+    const tab1Html = `
+      <div class="tab-pane fade show active" id="tab-panduan-peranan" role="tabpanel">
+        ${panduanPerananHtml}
+        <div class="alert alert-warning py-2 small mb-0">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Peringatan Tadbir Urus:</strong>
+          <ul class="mb-0 ps-3 mt-1">
+            <li>Setiap permohonan yang <strong>Tidak Disokong</strong>, <strong>Diminta Pindaan</strong>, atau <strong>KIV</strong> wajib disertakan catatan/justifikasi ulasan penilai.</li>
+            <li>Pastikan e-mel rasmi anda tepat semasa mengimbas <strong>Kod QR Kehadiran</strong> untuk menerima edaran minit mesyuarat secara automatik.</li>
+          </ul>
+        </div>
+      </div>
+    `;
+
+    const tab2Html = `
+      <div class="tab-pane fade" id="tab-panduan-aliran" role="tabpanel">
+        <h6 class="fw-bold text-primary mb-2"><i class="bi bi-arrow-right-square-fill me-1"></i> Laluan Proses 11-Peringkat Permohonan SPeKS</h6>
+        <div class="p-3 bg-light border rounded mb-3 small" style="line-height:1.9;">
+          <span class="badge bg-warning text-dark">1. Baru / Kemaskini Pemohon</span> &rarr;
+          <span class="badge bg-info text-dark">2. FA PPD</span> &rarr;
+          <span class="badge bg-info text-dark">3. KDP PPD</span> &rarr;
+          <span class="badge bg-primary">4. FA PPN</span> &rarr;
+          <span class="badge bg-primary">5. KCAN PPN</span> &rarr;
+          <span class="badge bg-success">6. JK SPeKS Negeri</span> &rarr;
+          <span class="badge bg-secondary">7. Urus Setia HQ (Agihan)</span> &rarr;
+          <span class="badge bg-primary">8. PIC HQ</span> &rarr;
+          <span class="badge bg-warning text-dark">9. JK Pra SPeKS</span> &rarr;
+          <span class="badge bg-dark">10. JK SPeKS Induk</span> &rarr;
+          <span class="badge bg-success">11. Diluluskan &amp; Serahan Fizikal (Akuan Terima)</span>
+        </div>
+
+        <h6 class="fw-bold text-primary mb-2"><i class="bi bi-palette-fill me-1"></i> Maksud Kod Warna Lencana Status &amp; Tempoh Masa (SLA)</h6>
+        <div class="row g-3 small">
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <div class="fw-bold mb-2">Warna Status Permohonan:</div>
+              <div class="mb-2"><span class="badge bg-warning text-dark me-2">Kuning</span> Permohonan baharu atau sedang dalam aliran penilaian aktif.</div>
+              <div class="mb-2"><span class="badge bg-success me-2">Hijau</span> Permohonan <b>Diluluskan</b> atau <b>Selesai Serah Bantuan</b>.</div>
+              <div class="mb-2"><span class="badge bg-info text-dark me-2">Biru Muda</span> <b>Serahan Sebahagian</b> (sebahagian fasa telah diserahkan, masih ada baki item).</div>
+              <div><span class="badge bg-danger me-2">Merah</span> Permohonan <b>Tidak Disokong</b> atau <b>Ditolak</b>.</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <div class="fw-bold mb-2">Penunjuk Tempoh Bertindak (Bil. Hari):</div>
+              <div class="mb-2"><span class="badge bg-success me-2">1 – 7 Hari</span> Prestasi pantas (dalam sasaran masa).</div>
+              <div class="mb-2"><span class="badge bg-warning text-dark me-2">8 – 14 Hari</span> Perhatian diperlukan (menghampiri had masa).</div>
+              <div><span class="badge bg-danger me-2">&gt; 14 Hari</span> Amaran lewat / tertunggak di peringkat semasa.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const tab3Html = `
+      <div class="tab-pane fade" id="tab-panduan-penternak" role="tabpanel">
+        <div class="card border bg-light p-3 mb-3">
+          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-people-fill me-1"></i> Cara Menggunakan Direktori Penternak Akuakultur</h6>
+          <ol class="small mb-0 ps-3">
+            <li class="mb-2"><strong>Skop Paparan Automatik:</strong> Sistem menapis senarai penternak secara automatik mengikut wilayah anda (Daerah bagi PPD, Negeri bagi PPN, dan Seluruh Negara bagi HQ).</li>
+            <li class="mb-2"><strong>Carian &amp; Tapisan:</strong> Gunakan kotak carian untuk mencari mengikut <b>Nama Penternak</b>, <b>No. KP / SSM</b>, <b>Sistem Ternakan</b>, atau <b>Spesies</b>. Anda juga boleh menapis penternak yang <em>Pernah Terima Bantuan SPeKS</em> atau <em>Belum Pernah Terima Bantuan</em>.</li>
+            <li class="mb-2"><strong>Papar 52 Kolum &amp; Multi-Tapak:</strong> Klik butang <code>Papar 52 Kolum</code> pada mana-mana baris penternak untuk melihat profil lengkap pangkalan data. Jika penternak mempunyai lebih daripada 1 lokasi kolam/sangkar, tab <em>Tapak 1, Tapak 2...</em> akan dipaparkan secara automatik.</li>
+            <li class="mb-0"><strong>Muat Naik / Tukar Foto Penternak:</strong> Klik ikon kamera <i class="bi bi-camera-fill text-primary"></i> pada kotak gambar penternak untuk mengambil gambar terus dari telefon bimbit di lapangan atau memuat naik fail imej. Sistem akan memampatkan saiz gambar secara automatik untuk kelajuan maksimum.</li>
+          </ol>
+        </div>
+      </div>
+    `;
+
+    const tab4Html = `
+      <div class="tab-pane fade" id="tab-panduan-faq" role="tabpanel">
+        <div class="accordion accordion-flush border rounded" id="accordionPanduanFaq">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button fw-bold small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                1. Mengapa semua kotak input dan butang simpan dikunci (Mod Paparan Sahaja)?
+              </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#accordionPanduanFaq">
+              <div class="accordion-body small text-muted">
+                Sistem mengunci borang penilaian apabila: (a) Permohonan telah melepasi peringkat jawatan anda ke peringkat lebih tinggi, (b) Anda membuka permohonan berstatus <em>Tidak Disokong</em> dari peringkat bawah (hanya ruangan ulasan dan butang bawa ke peringkat seterusnya dibuka), atau (c) Permohonan telah dimuktamadkan (Diluluskan/Ditolak).
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                2. Bagaimana jika saya memegang lebih daripada satu jawatan/daerah (Multi-Peranan)?
+              </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#accordionPanduanFaq">
+              <div class="accordion-body small text-muted">
+                Klik butang <strong>Penukar Peranan</strong> di bahagian atas bar menu sebelah kiri (di bawah nama anda) untuk bertukar antara peranan (contohnya dari <em>FA PPD</em> ke <em>KDP PPD</em> atau antara daerah) tanpa perlu log keluar.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                3. Mengapa sistem menyekat penghantaran Emel Jemputan atau Penilaian Mesyuarat Bil. 2 ke atas?
+              </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#accordionPanduanFaq">
+              <div class="accordion-body small text-muted">
+                Atas dasar kawalan tadbir urus, sistem mewajibkan <strong>Minit Mesyuarat terdahulu (Bil. N - 1)</strong> dimuat naik dalam format PDF terlebih dahulu sebelum urus setia boleh menjana jemputan atau memulakan penilaian bagi mesyuarat berikutnya.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed fw-bold small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                4. Adakah Surat Kelulusan kepada penternak memaparkan senarai item dan nilai kewangan (RM)?
+              </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#accordionPanduanFaq">
+              <div class="accordion-body small text-muted">
+                <strong>Tidak.</strong> Surat Kelulusan kepada penternak hanya memaklumkan status kelulusan rasmi permohonan dan arahan berhubung dengan Pejabat Perikanan Daerah. Senarai item hanya diperincikan pada <strong>Borang Akuan Terima</strong> semasa penyerahan fizikal di tapak (juga tanpa paparan harga RM).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    kandungan.innerHTML = `
+      <div class="tab-content" id="panduanTabsContent">
+        ${tab1Html}
+        ${tab2Html}
+        ${tab3Html}
+        ${tab4Html}
+      </div>
+    `;
 
     const modalElement = document.getElementById('modalPanduanPengisian');
     if (modalElement && window.bootstrap && bootstrap.Modal) {
       bootstrap.Modal.getOrCreateInstance(modalElement).show();
     }
+  }
+
+  function cetakPanduanPengisian() {
+    const contentEl = document.getElementById('kandunganPanduanPengisian');
+    const roleLabel = document.getElementById('panduanNamaPeranan')?.innerText || 'Manual Pengguna eSPeKS';
+    if (!contentEl) return;
+
+    const win = window.open('', '_blank', 'width=920,height=750');
+    if (!win) {
+      Swal.fire('Pop-up Disekat', 'Sila benarkan pop-up pada pelayar anda untuk mencetak panduan.', 'warning');
+      return;
+    }
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html lang="ms">
+      <head>
+        <meta charset="UTF-8">
+        <title>Manual Panduan Portal eSPeKS</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+          @page { size: A4 portrait; margin: 15mm; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; color: #000; padding: 10px; }
+          .tab-pane { display: block !important; opacity: 1 !important; margin-bottom: 20px; }
+          .accordion-collapse { display: block !important; }
+        </style>
+      </head>
+      <body>
+        <div class="border-bottom pb-2 mb-3">
+          <h5 class="fw-bold mb-0">MANUAL PENGGUNAAN &amp; RUJUKAN BUTANG PORTAL eSPeKS</h5>
+          <div class="small text-muted">${escapeHtmlInduk(roleLabel)} | Jabatan Perikanan Malaysia</div>
+        </div>
+        ${contentEl.innerHTML}
+        <script>
+          window.onload = function() {
+            window.focus();
+            window.print();
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    win.document.close();
   }
 
   let modalJemputanInstance = null;
