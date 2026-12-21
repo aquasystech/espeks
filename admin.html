@@ -2004,22 +2004,20 @@
       <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
         
         <!-- Pengepala Navigasi Halaman Penuh -->
-        <div class="bg-gradient bg-primary text-white p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
-          <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn btn-light btn-sm fw-bold px-3 shadow-sm" onclick="kembaliDariAkuanTerima()">
-              <i class="bi bi-arrow-left me-1"></i> Kembali ke Senarai
-            </button>
-            <div>
-              <h5 class="fw-bold mb-0"><i class="bi bi-box-seam-fill me-2"></i>Borang Akuan Terima Bantuan SPeKS</h5>
-              <small class="text-white-50" style="font-size: 0.8rem;">Pengesahan Penyerahan Fizikal & Dokumen Akuan Penerimaan Pemohon di Tapak</small>
-            </div>
+        <div class="text-white py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3" style="background-color: var(--navy-main, #07162b); border-bottom: 3px solid var(--accent-gold, #eab308);">
+          <div>
+            <h5 class="fw-bold mb-1"><i class="bi bi-box-seam-fill text-warning me-2"></i>Borang Akuan Terima Bantuan SPeKS</h5>
+            <small class="text-white-50" style="font-size: 0.8rem;">Pengesahan Penyerahan Fizikal &amp; Dokumen Akuan Penerimaan Pemohon di Tapak</small>
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
-            <button type="button" class="btn btn-light btn-sm fw-bold text-dark shadow-sm" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'AKUAN_TERIMA', document.getElementById('at-badge-fasa')?.innerText)">
-              <i class="bi bi-printer-fill text-primary me-1"></i> Cetak Borang Akuan Terima
-            </button>
             <span class="badge bg-info text-dark px-3 py-2 fw-bold" id="at-badge-fasa">SERAHAN FASA 1</span>
             <span class="badge bg-warning text-dark px-3 py-2 fw-bold" id="at-badge-status">STATUS: DILULUSKAN</span>
+            <button type="button" class="btn btn-light btn-sm fw-bold text-dark px-3 shadow-sm" onclick="bukaDokumenRasmiPermohonan(activeApp ? (activeApp['ID Permohonan'] || activeApp.id) : '', 'AKUAN_TERIMA', document.getElementById('at-badge-fasa')?.innerText)">
+              <i class="bi bi-printer-fill text-primary me-1"></i> Cetak Borang
+            </button>
+            <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3" onclick="kembaliDariAkuanTerima()">
+              <i class="bi bi-arrow-left me-1"></i> Kembali ke Senarai
+            </button>
           </div>
         </div>
 
@@ -2027,7 +2025,7 @@
           
           <!-- Kad Butiran Permohonan & Pemohon -->
           <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
-            <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: var(--navy-main, #07162b);">
               <i class="bi bi-person-badge-fill me-2"></i>Maklumat Pemohon &amp; Lokasi Serahan
             </h6>
             <div class="row g-3" style="font-size: 0.88rem;">
@@ -2073,7 +2071,7 @@
           <!-- Kad Senarai Item Bantuan Yang Diluluskan -->
           <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3 flex-wrap gap-2">
-              <h6 class="fw-bold text-primary m-0">
+              <h6 class="fw-bold m-0" style="color: var(--navy-main, #07162b);">
                 <i class="bi bi-check-circle-fill text-success me-2"></i>Penjejakan Kuantiti Item Bantuan Diluluskan
               </h6>
               <button type="button" id="btnPenuhkanSemuaBaki" class="btn btn-outline-success btn-sm fw-bold" onclick="penuhkanSemuaBakiSerahan()">
@@ -2105,8 +2103,8 @@
           <!-- Borang Pengesahan & Muat Naik Gambar -->
           <form id="formAkuanTerima" onsubmit="event.preventDefault();">
             <div class="card border-0 shadow-sm rounded-3 p-3 mb-4 bg-white">
-              <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                <i class="bi bi-camera-fill me-2"></i>Bukti Serahan Fizikal & Tandatangan
+              <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: var(--navy-main, #07162b);">
+                <i class="bi bi-camera-fill me-2"></i>Bukti Serahan Fizikal &amp; Tandatangan
               </h6>
               
               <div class="row g-3">
@@ -2915,36 +2913,6 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
           </div>
           <div class="modal-body p-4 bg-light" id="modalPenternakBody"></div>
-          <div class="modal-footer bg-white py-2 px-4">
-            <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- MODAL PRATONTON & CETAKAN SURAT KEPUTUSAN / BORANG AKUAN TERIMA           -->
-    <!-- ========================================================================= -->
-    <div class="modal fade" id="modalDokumenRasmiSPeKS" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-        <div class="modal-content border-0 shadow-lg">
-          <div class="modal-header bg-dark text-white py-3 px-4">
-            <div>
-              <h6 class="modal-title fw-bold mb-0" id="modalDokumenRasmiTitle">Pratonton Dokumen Rasmi</h6>
-              <small class="text-white-50" id="modalDokumenRasmiSub">Sedia untuk dicetak atau disimpan sebagai PDF</small>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <button type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="cetakDokumenRasmiSPeKS()">
-                <i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF
-              </button>
-              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
-            </div>
-          </div>
-          <div class="modal-body p-4 bg-secondary-subtle">
-            <div id="kandunganDokumenRasmiPrint" class="bg-white mx-auto shadow-sm" style="max-width:794px; padding:45px 50px; color:#000; font-family:'Times New Roman', Times, serif; font-size:12pt; line-height:1.55;">
-              <!-- Kandungan surat/borang diisi secara dinamik -->
-            </div>
-          </div>
           <div class="modal-footer bg-white py-2 px-4">
             <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Tutup</button>
           </div>
@@ -6802,7 +6770,7 @@ function escapeHtmlInduk(value) {
       bukaHalamanBatch(item.stage);
     } else if (item.actionType === 'FILTER_STATUS' && item.filterValue) {
       showSection('table');
-      const selStatus = document.getElementById('filterStatus');
+      const selStatus = document.getElementById('statusFilter');
       if (selStatus) {
         selStatus.value = item.filterValue;
         filterTable();
@@ -13001,52 +12969,6 @@ let monthlyTrendChartInstance = null;
           role: currentUser.role,
           namaPegawai: currentUser.emel,
           ulasan: resInput.value
-        });
-    });
-  }
-function hantarRumusanNegeriManualUI() {
-    if (!currentUser || activeBatchStage !== 'negeri') return;
-
-    const bil = document.getElementById('assessment-batch-bil')?.value || '';
-    const tahun = document.getElementById('assessment-batch-year')?.value || '';
-    const negeri = currentUser.negeri || '';
-
-    if (!bil || !tahun) {
-      return Swal.fire('Maklumat Tidak Lengkap', 'Sila pastikan Bil. dan Tahun Mesyuarat telah dipilih di Langkah 1.', 'warning');
-    }
-
-    const meetingKey = `Mesyuarat Jawatan Kuasa SPeKS Negeri (${negeri}) ${bil}/ ${tahun}`;
-
-    Swal.fire({
-      title: 'Hantar E-mel Rumusan ke Urus Setia HQ?',
-      html: `Sistem akan mengumpul semua permohonan yang telah dinilai dalam <b>Mesyuarat JK SPeKS Negeri (${escapeHtmlInduk(negeri)}) ${escapeHtmlInduk(bil)}/${escapeHtmlInduk(tahun)}</b> dan menghantar 1 e-mel rumusan kepada semua <b>Urus Setia HQ</b> serta <b>aquasys@dof.gov.my</b>.<br><br><span class="text-muted small">Gunakan butang ini sekiranya terdapat permohonan lain yang ditangguhkan ke mesyuarat akan datang.</span>`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#153f6a',
-      confirmButtonText: 'Ya, Hantar Makluman Sekarang',
-      cancelButtonText: 'Batal'
-    }).then(result => {
-      if (!result.isConfirmed) return;
-
-      Swal.fire({ title: 'Menghantar E-mel Rumusan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-
-      google.script.run
-        .withSuccessHandler(res => {
-          Swal.close();
-          if (res && res.success) {
-            Swal.fire('Berjaya Dihantar', res.message, 'success');
-          } else {
-            Swal.fire('Perhatian', res ? res.message : 'Gagal menghantar rumusan.', 'warning');
-          }
-        })
-        .withFailureHandler(err => {
-          Swal.close();
-          Swal.fire('Ralat Pelayan', err.message, 'error');
-        })
-        .hantarRumusanPenilaianNegeriManual({
-          role: currentUser.role,
-          negeri: negeri,
-          meetingKey: meetingKey
         });
     });
   }
