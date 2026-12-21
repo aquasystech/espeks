@@ -108,59 +108,15 @@
       transition: width 0.22s ease;
     }
 
-    /* Lapisan Alunan Gelombang Laut Halus (Latar Belakang) */
-    .exec-ocean-waves {
+    /* Lapisan Interactive Particle Constellation (Latar Belakang Sidebar) */
+    #sidebarParticleCanvas {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
-      overflow: hidden;
-    }
-
-    .exec-ocean-waves .wave-layer {
-      position: absolute;
-      left: 0;
-      width: 200%;
-      height: 150px;
-      background-repeat: repeat-x;
-      background-size: 50% 100%;
-      will-change: transform;
-    }
-
-    .exec-ocean-waves .wave-1 {
-      bottom: 42px;
-      opacity: 0.14;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,60 C200,115 400,5 600,60 C800,115 1000,5 1200,60 L1200,120 L0,120 Z' fill='%2338bdf8'/%3E%3C/svg%3E");
-      animation: oceanWaveFlowLeft 16s linear infinite;
-    }
-
-    .exec-ocean-waves .wave-2 {
-      bottom: 24px;
-      opacity: 0.10;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C250,0 350,110 600,50 C850,0 950,110 1200,50 L1200,120 L0,120 Z' fill='%230ea5e9'/%3E%3C/svg%3E");
-      animation: oceanWaveFlowRight 22s linear infinite;
-    }
-
-    .exec-ocean-waves .wave-3 {
-      top: 52px;
-      height: 95px;
-      opacity: 0.06;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,40 C300,95 300,-10 600,40 C900,95 900,-10 1200,40 L1200,0 L0,0 Z' fill='%237dd3fc'/%3E%3C/svg%3E");
-      animation: oceanWaveFlowLeft 26s linear infinite;
-    }
-
-    @keyframes oceanWaveFlowLeft {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
-    }
-
-    @keyframes oceanWaveFlowRight {
-      0% { transform: translate3d(-50%, 0, 0); }
-      100% { transform: translate3d(0, 0, 0); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .exec-ocean-waves .wave-layer { animation: none; }
+      display: block;
     }
 
     /* Pastikan semua kandungan menu duduk kemas di atas gelombang */
@@ -799,12 +755,8 @@
 
     <!-- LEFT VERTICAL SIDEBAR -->
     <aside class="exec-sidebar" id="execSidebarNav">
-      <!-- Lapisan Alunan Gelombang Laut Halus -->
-      <div class="exec-ocean-waves" aria-hidden="true">
-        <div class="wave-layer wave-3"></div>
-        <div class="wave-layer wave-2"></div>
-        <div class="wave-layer wave-1"></div>
-      </div>
+      <!-- Lapisan Interactive Particle Constellation -->
+      <canvas id="sidebarParticleCanvas" aria-hidden="true"></canvas>
 
       <div class="exec-sidebar-brand">
         <div class="d-flex align-items-center gap-2 overflow-hidden">
@@ -14146,6 +14098,110 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     }
 
     animate();
+  })();
+
+  // =========================================================================
+  // INTERACTIVE PARTICLE CONSTELLATION (LATAR BELAKANG SIDEBAR NAVIGASI)
+  // =========================================================================
+  (function initSidebarParticleConstellation() {
+    const canvas = document.getElementById('sidebarParticleCanvas');
+    const sidebar = document.getElementById('execSidebarNav');
+    if (!canvas || !sidebar) return;
+
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let w = 0;
+    let h = 0;
+    const mouse = { x: null, y: null, radius: 115 };
+
+    function resizeSidebarCanvas() {
+      w = canvas.width = sidebar.offsetWidth || 285;
+      h = canvas.height = sidebar.offsetHeight || window.innerHeight;
+      const count = w < 100 ? 18 : 42;
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        const isGold = i % 6 === 0;
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: isGold ? 2.2 : (Math.random() * 1.4 + 1.0),
+          color: isGold ? '234, 179, 8' : '56, 189, 248'
+        });
+      }
+    }
+
+    sidebar.addEventListener('mousemove', function(e) {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+
+    sidebar.addEventListener('mouseleave', function() {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    window.addEventListener('resize', resizeSidebarCanvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeSidebarCanvas).observe(sidebar);
+    }
+    resizeSidebarCanvas();
+
+    function animateSidebar() {
+      if (sidebar.offsetParent !== null && w > 0 && h > 0) {
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.color}, 0.72)`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 95) {
+              const alpha = (1 - dist / 95) * 0.25;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+
+          if (mouse.x !== null && mouse.y !== null) {
+            const mdx = p.x - mouse.x;
+            const mdy = p.y - mouse.y;
+            const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+            if (mDist < mouse.radius) {
+              const mAlpha = (1 - mDist / mouse.radius) * 0.5;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(234, 179, 8, ${mAlpha.toFixed(3)})`;
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      requestAnimationFrame(animateSidebar);
+    }
+
+    animateSidebar();
   })();
 </script>
 </body>
