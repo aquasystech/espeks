@@ -30,9 +30,9 @@
 
   <style>
     :root {
-      --navy-dark: #0b1f33;
-      --navy-main: #0f2942;
-      --navy-hover: #173a5e;
+      --navy-dark: #040d1a;
+      --navy-main: #07162b;
+      --navy-hover: #102a4c;
       --accent-gold: #eab308;
       --accent-sky: #38bdf8;
       --bg-canvas: #f1f5f9;
@@ -79,10 +79,10 @@
       min-height: 100vh;
     }
 
-    /* LEFT VERTICAL SIDEBAR (DESKTOP - COMPACT, UNIFIED MONOCHROME ICONS) */
+    /* LEFT VERTICAL SIDEBAR (DESKTOP - DEEP OCEAN + SUBTLE OCEAN WAVE MOTION) */
     .exec-sidebar {
       width: var(--sidebar-width);
-      background-color: var(--navy-main);
+      background: linear-gradient(180deg, #040d1a 0%, #07162b 55%, #0a2240 100%);
       color: #e2e8f0;
       display: flex;
       flex-direction: column;
@@ -91,12 +91,78 @@
       left: 0;
       bottom: 0;
       z-index: 1030;
-      border-right: 1px solid #081726;
+      border-right: 1px solid #020811;
+      overflow: hidden;
       transition: width 0.22s ease;
     }
 
+    /* Lapisan Alunan Gelombang Laut Halus (Latar Belakang) */
+    .exec-ocean-waves {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .exec-ocean-waves .wave-layer {
+      position: absolute;
+      left: 0;
+      width: 200%;
+      height: 150px;
+      background-repeat: repeat-x;
+      background-size: 50% 100%;
+      will-change: transform;
+    }
+
+    .exec-ocean-waves .wave-1 {
+      bottom: 42px;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,60 C200,115 400,5 600,60 C800,115 1000,5 1200,60 L1200,120 L0,120 Z' fill='%2338bdf8'/%3E%3C/svg%3E");
+      animation: oceanWaveFlowLeft 16s linear infinite;
+    }
+
+    .exec-ocean-waves .wave-2 {
+      bottom: 24px;
+      opacity: 0.10;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,50 C250,0 350,110 600,50 C850,0 950,110 1200,50 L1200,120 L0,120 Z' fill='%230ea5e9'/%3E%3C/svg%3E");
+      animation: oceanWaveFlowRight 22s linear infinite;
+    }
+
+    .exec-ocean-waves .wave-3 {
+      top: 52px;
+      height: 95px;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,40 C300,95 300,-10 600,40 C900,95 900,-10 1200,40 L1200,0 L0,0 Z' fill='%237dd3fc'/%3E%3C/svg%3E");
+      animation: oceanWaveFlowLeft 26s linear infinite;
+    }
+
+    @keyframes oceanWaveFlowLeft {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    @keyframes oceanWaveFlowRight {
+      0% { transform: translate3d(-50%, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .exec-ocean-waves .wave-layer { animation: none; }
+    }
+
+    /* Pastikan semua kandungan menu duduk kemas di atas gelombang */
+    .exec-sidebar-brand,
+    .exec-user-panel,
+    .exec-nav-scroll,
+    .exec-sidebar-footer {
+      position: relative;
+      z-index: 2;
+    }
+
     .exec-sidebar-brand {
-      background-color: var(--navy-dark);
+      background-color: rgba(4, 13, 26, 0.88);
+      backdrop-filter: blur(4px);
       padding: 12px 12px 12px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
@@ -206,7 +272,7 @@
     /* PROFIL PEGAWAI BERSEPADU DALAM SIDEBAR (JIMAT RUANG SKRIN) */
     .exec-user-panel {
       padding: 10px 14px;
-      background-color: rgba(11, 31, 51, 0.55);
+      background-color: rgba(4, 13, 26, 0.45);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     #display-nama {
@@ -358,7 +424,8 @@
 
     /* FOOTER SIDEBAR (PADAT 2 LAJUR ATAU BARIS NIPIS) */
     .exec-sidebar-footer {
-      background-color: var(--navy-dark);
+      background-color: rgba(4, 13, 26, 0.85);
+      backdrop-filter: blur(4px);
       padding: 8px 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
@@ -711,6 +778,13 @@
 
     <!-- LEFT VERTICAL SIDEBAR -->
     <aside class="exec-sidebar" id="execSidebarNav">
+      <!-- Lapisan Alunan Gelombang Laut Halus -->
+      <div class="exec-ocean-waves" aria-hidden="true">
+        <div class="wave-layer wave-3"></div>
+        <div class="wave-layer wave-2"></div>
+        <div class="wave-layer wave-1"></div>
+      </div>
+
       <div class="exec-sidebar-brand">
         <div class="d-flex align-items-center gap-2 overflow-hidden">
           <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="Logo DOF" class="hero-logo">
