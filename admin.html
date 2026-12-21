@@ -153,11 +153,16 @@
 
     /* Pastikan semua kandungan menu duduk kemas di atas gelombang */
     .exec-sidebar-brand,
-    .exec-user-panel,
     .exec-nav-scroll,
     .exec-sidebar-footer {
       position: relative;
       z-index: 2;
+    }
+
+    /* Panel pengguna & dropdown tukar peranan sentiasa di lapisan paling atas */
+    .exec-user-panel {
+      position: relative;
+      z-index: 20;
     }
 
     .exec-sidebar-brand {
@@ -665,11 +670,14 @@
       min-width: 235px;
       max-height: 360px;
       overflow-y: auto;
-      background-color: #0b1f33 !important;
-      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      background: #040d1a !important;
+      background-color: #040d1a !important;
+      opacity: 1 !important;
+      z-index: 1060 !important;
+      border: 1px solid #334155 !important;
       border-radius: 4px !important;
       padding: 6px !important;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85) !important;
     }
     #headerRoleSwitcherContainer .dropdown-header {
       color: #fde047 !important;
