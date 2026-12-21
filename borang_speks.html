@@ -398,6 +398,7 @@
 <form id="applicationForm">
     <input type="hidden" id="appId" name="appId" value="">
     <input type="hidden" id="token" name="token" value="">
+    <input type="hidden" id="editToken" name="editToken" value="">
     <input type="hidden" name="kategoriBantuan" value="SPEKS">
     <input type="hidden" name="kategoriProjek" value="-">
 
@@ -452,7 +453,7 @@
         </div>
         <div>
             <label for="nokp" class="lang" id="labelNoKP" data-key="label_ic">No Kad Pengenalan:</label>
-            <input type="text" id="nokp" name="nokp" required onchange="semakDataPenternak()"/>
+            <input type="text" id="nokp" name="nokp" required />
         </div>
         <div>
             <label for="telefon" class="lang" data-key="label_tel">No Telefon:</label>
@@ -1062,48 +1063,58 @@
     }
 
     function prosesDataAwal() {
-        // Baca parameter ID draf atau ID permohonan daripada URL pelayar
         const urlParams = new URLSearchParams(window.location.search);
-        const draftId = urlParams.get('id') || urlParams.get('token') || '';
+        const editToken = (urlParams.get('token') || '').trim();
+        const draftId = (urlParams.get('id') || '').trim();
 
-        if (!draftId) return;
+        // 1. Mod Pindaan Rasmi daripada Pegawai PPD (?token=...)
+        if (editToken) {
+            Swal.fire({
+                title: 'Mengesahkan Pautan Pindaan...',
+                text: 'Sila tunggu sebentar sementara rekod pindaan disahkan.',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
 
-        Swal.fire({
-            title: 'Memuatkan Data...',
-            text: 'Sila tunggu sebentar sementara rekod diambil dari pelayan.',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading()
-        });
-
-        // 1. Semak rekod di dalam helaian Draf
-        google.script.run
-            .withSuccessHandler(function(resDraf) {
-                if (resDraf && resDraf.found) {
+            google.script.run
+                .withSuccessHandler(function(resToken) {
                     Swal.close();
-                    isiBorang(resDraf.data || resDraf);
-                    tunjukPopupDataDipulihkan();
-                } else {
-                    // 2. Jika tiada dalam draf, semak dalam rekod permohonan rasmi (kes pindaan pemohon)
-                    google.script.run
-                        .withSuccessHandler(function(resRasmi) {
-                            Swal.close();
-                            if (resRasmi && resRasmi.found) {
-                                isiBorang(resRasmi.data || resRasmi);
-                                tunjukPopupDataDipulihkan();
-                            }
-                        })
-                        .withFailureHandler(function(err) {
-                            Swal.close();
-                            console.warn("Gagal memuatkan rekod rasmi:", err);
-                        })
-                        .ambilDataPermohonan(draftId);
-                }
-            })
-            .withFailureHandler(function(err) {
-                Swal.close();
-                console.warn("Gagal memuatkan draf:", err);
-            })
-            .dapatkanDataDraf(draftId);
+                    if (resToken && resToken.success && resToken.data) {
+                        document.getElementById('editToken').value = editToken;
+                        isiBorang(resToken.data);
+                        tunjukPopupDataDipulihkan();
+                    } else {
+                        Swal.fire('Pautan Tidak Sah', (resToken && resToken.message) || 'Pautan pindaan ini telah tamat tempoh atau tidak sah.', 'error');
+                    }
+                })
+                .withFailureHandler(function(err) {
+                    Swal.close();
+                    Swal.fire('Ralat Sambungan', 'Gagal mengesahkan pautan pindaan.', 'error');
+                })
+                .dapatkanDataDenganTokenPindaan({ token: editToken });
+            return;
+        }
+
+        // 2. Mod Sambung Draf Sahaja (?id=UUID_DRAF) - Sekat cubaan meneka ID permohonan rasmi
+        if (draftId && !/^(SPEKS|TSAPP)-/i.test(draftId)) {
+            Swal.fire({
+                title: 'Memuatkan Draf...',
+                text: 'Sila tunggu sebentar...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            google.script.run
+                .withSuccessHandler(function(resDraf) {
+                    Swal.close();
+                    if (resDraf && resDraf.found) {
+                        isiBorang(resDraf.data || resDraf);
+                        tunjukPopupDataDipulihkan();
+                    }
+                })
+                .withFailureHandler(function() { Swal.close(); })
+                .dapatkanDataDraf(draftId);
+        }
     }
 
     function tunjukPopupDataDipulihkan() {
@@ -1871,6 +1882,7 @@
         "DUN": form.dun.value,
         "appId": document.getElementById('appId').value,
         "token": form.token.value,
+        "editToken": document.getElementById('editToken').value,
         "gambarPemohonPreview": document.getElementById('gambarPemohonPreview').src,
         "files": [],
         "failDrafDibuang": failDrafDibuang 
@@ -1954,86 +1966,9 @@
     }
 
     function semakDataPenternak() {
-    const icInput = document.getElementById('nokp');
-    const ic = icInput ? icInput.value.trim() : "";
-    const bantuanLaluEl = document.getElementById('bantuanLalu');
-
-    if (ic.length >= 5) {
-    // Indikator carian kemas & elegan (Teks Putih & Center Alignment)
-    Swal.fire({
-        padding: 0,
-        background: 'transparent',
-        backdrop: 'rgba(21, 63, 106, 0.75)',
-        allowOutsideClick: false,
-        showConfirmButton: false,
-        width: '320px',
-        html: `
-            <div style="background: linear-gradient(135deg, #153f6a 0%, #005c99 100%); padding: 30px 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center;">
-                <div style="background: rgba(255, 255, 255, 0.15); width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.2);">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="spin-icon">
-                        <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="10"></circle>
-                    </svg>
-                </div>
-                <h3 style="margin: 0 0 8px 0; color: #ffffff; font-size: 18px; font-weight: 700; letter-spacing: 0.5px;">Semakan Rekod...</h3>
-                <p style="margin: 0; color: rgba(255, 255, 255, 0.85); font-size: 13px; font-weight: 400; line-height: 1.4;">Mencari maklumat penternak di dalam pangkalan data...</p>
-            </div>
-            <style>
-                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-                .spin-icon { animation: spin 1s linear infinite; }
-            </style>
-        `
-    });
-
-    google.script.run
-        .withSuccessHandler(function(res) {
-            Swal.close(); // Tutup loading selepas carian selesai
-
-            if (res && res.found) {
-                Swal.fire({
-                    padding: 0, 
-                    background: '#ffffff', 
-                    backdrop: 'rgba(21, 63, 106, 0.4)',
-                    showConfirmButton: false, 
-                    timer: 1600, 
-                    width: '350px',
-                    html: `
-                        <div style="background:linear-gradient(135deg,#17a2b8 0%,#138496 100%); padding:25px 20px;border-radius:12px 12px 0 0;text-align:center;">
-                            <div style="background:rgba(255,255,255,0.15);width:60px;height:60px; border-radius:50%;margin:0 auto;display:flex; align-items:center;justify-content:center;">
-                                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                                </svg>
-                            </div>
-                        </div>
-                        <div style="padding:20px; text-align:center;">
-                            <h3 style="margin:0;color:#138496;font-size:20px;font-weight:800;">Rekod Dijumpai</h3>
-                            <p style="color:#555;font-size:14px;margin:10px 0 0;">Maklumat penternak & bantuan terdahulu dimuatkan secara automatik.</p>
-                        </div>`
-                });
-
-                isiBorang(res);
-
-                if (bantuanLaluEl && bantuanLaluEl.value && bantuanLaluEl.value.trim() !== "" && bantuanLaluEl.value.trim() !== "-") {
-                    bantuanLaluEl.readOnly = true;
-                    bantuanLaluEl.style.backgroundColor = "#e9ecef";
-                    bantuanLaluEl.style.cursor = "not-allowed";
-                }
-            } else {
-                if (bantuanLaluEl && !bantuanLaluEl.value) {
-                    bantuanLaluEl.readOnly = false;
-                    bantuanLaluEl.style.backgroundColor = "#f8f9fa";
-                    bantuanLaluEl.style.cursor = "text";
-                }
-            }
-            
-            semakICDuplikat(ic);
-        })
-        .withFailureHandler(function(err) {
-            Swal.close();
-            console.error("Gagal semak data penternak:", err);
-        })
-        .cariDataPenternak(ic);
-}
-}
+        // Dimatikan atas faktor keselamatan PDPA (Zero-Leakage)
+        return false;
+    }
 
     function paparKejayaan(msg, res) {
         localStorage.removeItem('speks_temp_draft');
