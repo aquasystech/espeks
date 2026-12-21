@@ -11117,7 +11117,7 @@ let monthlyTrendChartInstance = null;
 
     renderHeaderRoleSwitcher();
     kemaskiniPaparanMengikutPeranan(currentUser.role);
-
+    
     var roleLabel = currentUser.role;
     if (currentUser.daerah && currentUser.negeri) roleLabel += ' (' + currentUser.daerah + ', ' + currentUser.negeri + ')';
     else if (currentUser.negeri) roleLabel += ' (' + currentUser.negeri + ')';
