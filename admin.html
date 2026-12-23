@@ -2761,9 +2761,14 @@
           </div>
         </div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-outline-warning btn-sm fw-bold" onclick="muatDirektoriPenternak(true)">
-            <i class="bi bi-arrow-clockwise me-1"></i> Muat Semula
-          </button>
+          <div class="d-inline-flex align-items-center gap-2 flex-wrap">
+            <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.72rem;" title="Data dicache selama 5 minit bagi melajukan carian 12,090 rekod">
+              <i class="bi bi-clock-history me-1 text-primary"></i>Data dikemas kini setiap 5 minit
+            </span>
+            <button class="btn btn-warning btn-sm fw-bold" onclick="muatSemulaSenaraiPenternak()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Muat Semula
+            </button>
+          </div>
           <button type="button" class="btn btn-outline-light btn-sm fw-bold px-3" onclick="showSection('table')">
             <i class="bi bi-arrow-left me-1"></i> Kembali ke Senarai
           </button>
@@ -8420,8 +8425,16 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
         peruntukan: evalPeruntukanVal
       };
 
+      if (typeof tunjukProgressMuatNaik === 'function') {
+        tunjukProgressMuatNaik(
+          filesArr.length > 0 ? `Sedang Memuat Naik ${filesArr.length} Fail Lampiran...` : 'Sedang Menyimpan Penilaian...',
+          'Mengemas kini rekod penilaian ke pangkalan data SPeKS. Sila tunggu sebentar.'
+        );
+      }
+
       google.script.run
         .withSuccessHandler((res) => { 
+          if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
           hideOverlay();
           if (res && res.success) {
             const dariBatch = !!(activeBatchStage && activeBatchPayload);
@@ -8435,7 +8448,11 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
             } 
           } else { Swal.fire('Gagal', (res ? res.message : 'Ralat semasa menyimpan.'), 'error'); }
         })
-        .withFailureHandler(err => { hideOverlay(); Swal.fire('Ralat', err.message, 'error'); })
+        .withFailureHandler(err => {
+          if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
+          hideOverlay();
+          Swal.fire('Ralat', err.message, 'error');
+        })
         .simpanPenilaianJabatan(payload);
 
     } catch (err) { hideOverlay(); Swal.fire('Ralat', err.message, 'error'); }
@@ -8500,8 +8517,13 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
                 meetingTolak = `Mesyuarat Jawatan Kuasa SPeKS Negeri (${negTolak}) ${batchBilTolak}/ ${batchTahunTolak}`;
               }
 
+              if (typeof tunjukProgressMuatNaik === 'function') {
+                tunjukProgressMuatNaik('Merekodkan Keputusan Penolakan...', 'Sila tunggu sementara status dikemas kini.');
+              }
+
               google.script.run
                 .withSuccessHandler((res) => { 
+                    if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
                     if (activeBatchStage && activeBatchPayload) {
                       kembaliDariPenilaian();
                       Swal.fire('Dikemaskini', `Keputusan ${statusBaru} telah direkodkan.`, 'info');
@@ -8512,6 +8534,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
                     }
                 })
                 .withFailureHandler((err) => {
+                  if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
                   Swal.fire('Ralat Pelayan', err.message, 'error');
                 })
                 .simpanPenilaianJabatan({
@@ -8603,8 +8626,13 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
         files: []
       };
 
+      if (typeof tunjukProgressMuatNaik === 'function') {
+        tunjukProgressMuatNaik('Memajukan Permohonan...', 'Sila tunggu sementara permohonan dibawa ke peringkat seterusnya.');
+      }
+
       google.script.run
         .withSuccessHandler(res => {
+          if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
           Swal.close();
           if (res && res.success) {
             Swal.fire({
@@ -8627,6 +8655,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
           }
         })
         .withFailureHandler(err => {
+          if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
           Swal.close();
           Swal.fire({
             icon: 'error',
@@ -12118,8 +12147,16 @@ let monthlyTrendChartInstance = null;
         senaraiFailItem: senaraiFailItem
       };
 
+      if (typeof tunjukProgressMuatNaik === 'function') {
+        tunjukProgressMuatNaik(
+          `Sedang Memuat Naik Borang & ${senaraiFailItem.length} Gambar Tapak...`,
+          'Fail sedang disimpan ke Google Drive. Sila tunggu sehingga proses selesai.'
+        );
+      }
+
       google.script.run
         .withSuccessHandler(res => {
+          if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
           Swal.close();
           if (res && res.success) {
             Swal.fire('Berjaya Direkodkan', res.message, 'success').then(() => {
@@ -12131,6 +12168,7 @@ let monthlyTrendChartInstance = null;
           }
         })
         .withFailureHandler(err => {
+          if (typeof tutupProgressMuatNaik === 'function') tutupProgressMuatNaik();
           Swal.close();
           Swal.fire('Ralat Pelayan', err.message, 'error');
         })
@@ -14280,6 +14318,74 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
 
     animateSidebar();
   })();
+</script>
+<!-- OVERLAY PENUNJUK KEMAJUAN MUAT NAIK MUDAH ALIH -->
+<div id="mobileUploadProgressOverlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:10999; align-items:center; justify-content:center; padding:16px;">
+  <div class="card border-0 shadow-lg text-center p-4" style="max-width:380px; width:100%; border-radius:14px;">
+    <div class="spinner-border text-primary mx-auto mb-3" role="status" style="width:2.6rem; height:2.6rem;"></div>
+    <h6 class="fw-bold text-dark mb-1" id="uploadProgressTitle">Sedang Memuat Naik Fail &amp; Gambar...</h6>
+    <p class="small text-muted mb-3" id="uploadProgressDesc">Sila tunggu dan jangan tutup halaman ini sehingga proses simpanan selesai.</p>
+    <div class="progress" style="height: 10px; border-radius: 99px;">
+      <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 15%;"></div>
+    </div>
+    <small class="text-secondary mt-2 d-block fw-semibold" id="uploadProgressPercent">15%</small>
+  </div>
+</div>
+
+<script>
+  // 1. Pengawal Bar Kemajuan Muat Naik (Mobile Friendly)
+  let _uploadProgressTimer = null;
+
+  function tunjukProgressMuatNaik(tajuk, keterangan) {
+    const overlay = document.getElementById('mobileUploadProgressOverlay');
+    const bar = document.getElementById('uploadProgressBar');
+    const pct = document.getElementById('uploadProgressPercent');
+    if (!overlay) return;
+
+    if (tajuk) document.getElementById('uploadProgressTitle').innerText = tajuk;
+    if (keterangan) document.getElementById('uploadProgressDesc').innerText = keterangan;
+
+    let currentPct = 15;
+    bar.style.width = currentPct + '%';
+    pct.innerText = currentPct + '%';
+    overlay.style.display = 'flex';
+
+    clearInterval(_uploadProgressTimer);
+    _uploadProgressTimer = setInterval(() => {
+      if (currentPct < 90) {
+        currentPct += Math.max(1, Math.round((92 - currentPct) * 0.12));
+        bar.style.width = currentPct + '%';
+        pct.innerText = currentPct + '%';
+      }
+    }, 600);
+  }
+
+  function tutupProgressMuatNaik() {
+    clearInterval(_uploadProgressTimer);
+    const overlay = document.getElementById('mobileUploadProgressOverlay');
+    const bar = document.getElementById('uploadProgressBar');
+    const pct = document.getElementById('uploadProgressPercent');
+    if (bar) bar.style.width = '100%';
+    if (pct) pct.innerText = '100%';
+    setTimeout(() => {
+      if (overlay) overlay.style.display = 'none';
+    }, 250);
+  }
+
+  // 2. Pengesahan Automatik Sebelum Menghantar Status Penolakan (TIDAK DISOKONG)
+  function sahkanKeputusanPenolakan(statusDipilih, catatanUlasan) {
+    const stUpper = String(statusDipilih || '').trim().toUpperCase();
+    if (stUpper.startsWith('TIDAK')) {
+      const ringkasanUlasan = String(catatanUlasan || '').trim() || '(Tiada ulasan dimasukkan)';
+      return window.confirm(
+        `PENGESAHAN KEPUTUSAN PENOLAKAN\n\n` +
+        `Anda memilih status: ${statusDipilih}\n` +
+        `Catatan: ${ringkasanUlasan}\n\n` +
+        `Perhatian: Keputusan TIDAK DISOKONG akan menyekat kelulusan di peringkat seterusnya. Adakah anda pasti untuk meneruskan simpanan?`
+      );
+    }
+    return true;
+  }
 </script>
 </body>
 </html>
