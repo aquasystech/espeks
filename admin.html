@@ -801,7 +801,10 @@
 
         <button class="nav-pill-btn" id="btn-senarai-penternak" onclick="showSection('senarai-penternak')">
           <i class="bi bi-people-fill"></i>
-          <span class="nav-text-label">Direktori Penternak</span>
+          <span class="nav-text-label d-flex align-items-center justify-content-between flex-grow-1">
+            <span>Direktori Penternak</span>
+            <span id="badgePenternakPernahMenu" class="badge bg-warning text-dark ms-1" style="display:none; font-size:0.68rem;" title="Bilangan penternak pernah menerima bantuan SPeKS di wilayah anda">0</span>
+          </span>
         </button>
 
         <button class="nav-pill-btn" id="btn-nav-analisis-induk" onclick="showSection('analisis-peruntukan')" style="display:none;">
@@ -3688,6 +3691,10 @@
 
         if (typeof muatPetiTindakanPintar === 'function') {
           muatPetiTindakanPintar();
+        }
+
+        if (typeof kemaskiniBadgePenternakMenu === 'function') {
+          kemaskiniBadgePenternakMenu(true);
         }
 
         const canSeeStats = ['Jawatan Kuasa SPeKS Induk', 'Jawatan Kuasa Pra SPeKS', 'Urusetia HQ', 'FA HQ', 'Jawatan Kuasa SPeKS Negeri', 'PIC HQ', 'FA PPD', 'KDP PPD'].includes(currentUser.role);
@@ -13378,8 +13385,41 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     document.getElementById('kpiPenternakPernahBantuan').innerText = bilPernah;
     document.getElementById('kpiPenternakTiadaBantuan').innerText = bilBelum;
 
+    // Kemas kini lencana pada menu sisi kiri berdasarkan keseluruhan data wilayah aktif
+    const jumlahPernahWilayah = allPenternakData.filter(p => p.pernahTerimaBantuan).length;
+    const badgeMenu = document.getElementById('badgePenternakPernahMenu');
+    if (badgeMenu) {
+      badgeMenu.innerText = jumlahPernahWilayah;
+      badgeMenu.style.display = 'inline-block';
+      badgeMenu.title = `${jumlahPernahWilayah} daripada ${allPenternakData.length} penternak pernah menerima bantuan SPeKS`;
+    }
+
     penternakCurrentPage = 1;
     renderJadualPenternak(filteredPenternakList);
+  }
+
+  function kemaskiniBadgePenternakMenu(forceReload) {
+    if (!currentUser) return;
+    if (forceReload) {
+      allPenternakData = [];
+    }
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success) return;
+        allPenternakData = res.penternakList || [];
+        const bilPernah = allPenternakData.filter(p => p.pernahTerimaBantuan).length;
+        const badgeMenu = document.getElementById('badgePenternakPernahMenu');
+        if (badgeMenu) {
+          badgeMenu.innerText = bilPernah;
+          badgeMenu.style.display = 'inline-block';
+          badgeMenu.title = `${bilPernah} daripada ${allPenternakData.length} penternak pernah menerima bantuan SPeKS`;
+        }
+      })
+      .dapatkanSenaraiPenternakWilayah({
+        role: currentUser.role,
+        negeri: currentUser.negeri || '',
+        daerah: currentUser.daerah || ''
+      });
   }
 
   let activeUploadPenternakIdx = -1;
