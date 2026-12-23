@@ -12026,9 +12026,10 @@ let monthlyTrendChartInstance = null;
         atNextPhaseNumber = fasaList.length + 1;
         const badgeFasa = document.getElementById('at-badge-fasa');
         if (badgeFasa) {
+          const isSingleFull = (fasaList.length === 1 && fasaList[0].isSerahanPenuh);
           badgeFasa.innerText = readOnly
-            ? `REKOD LENGKAP (${fasaList.length} FASA)`
-            : `SERAHAN FASA ${atNextPhaseNumber}`;
+            ? (isSingleFull ? 'REKOD LENGKAP (SERAHAN PENUH)' : `REKOD LENGKAP (${fasaList.length} FASA)`)
+            : (atNextPhaseNumber === 1 ? 'SERAHAN BANTUAN' : `SERAHAN FASA ${atNextPhaseNumber}`);
         }
 
         // Papar Kad Sejarah Serahan Terdahulu (Fasa 1, Fasa 2, dll.)
@@ -12042,8 +12043,11 @@ let monthlyTrendChartInstance = null;
               .map(it => `${escapeHtmlInduk(it.item)} (<b>+${it.qtySerahFasaIni}</b>)`)
               .join(', ') || 'Tiada perubahan kuantiti';
 
+            const labelFasaSejarah = f.isSerahanPenuh ? 'SERAHAN PENUH' : `FASA ${f.fasa}`;
+            const labelBtnBorang = f.isSerahanPenuh ? 'Borang Akuan Terima' : `Borang Fasa ${f.fasa}`;
+
             const btnBorang = f.borangUrl
-              ? `<a href="${f.borangUrl}" target="_blank" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold"><i class="bi bi-file-earmark-check me-1"></i>Borang Fasa ${f.fasa}</a>`
+              ? `<a href="${f.borangUrl}" target="_blank" class="btn btn-outline-primary btn-sm py-0 px-2 fw-bold"><i class="bi bi-file-earmark-check me-1"></i>${labelBtnBorang}</a>`
               : '';
             const btnGambar = (f.itemUrls || []).map((u, idx) =>
               `<a href="${u}" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2"><i class="bi bi-image me-1"></i>Foto ${idx + 1}</a>`
@@ -12052,7 +12056,7 @@ let monthlyTrendChartInstance = null;
             return `
               <div class="p-2 border rounded bg-light small">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
-                  <span class="badge bg-primary">FASA ${f.fasa} — Tarikh Serah: ${escapeHtmlInduk(f.tarikhSerah || '-')}</span>
+                  <span class="badge bg-primary">${labelFasaSejarah} — Tarikh Serah: ${escapeHtmlInduk(f.tarikhSerah || '-')}</span>
                   <span class="text-muted" style="font-size:0.75rem;">Oleh: <b>${escapeHtmlInduk(f.pegawai || '-')}</b></span>
                 </div>
                 <div class="mb-1"><b>Item Diserahkan:</b> ${itemsRingkas}</div>
@@ -12199,16 +12203,19 @@ let monthlyTrendChartInstance = null;
       return Swal.fire('Kuantiti Kosong', 'Sila masukkan kuantiti sekurang-kurangnya bagi SATU (1) item yang diserahkan dalam fasa ini.', 'warning');
     }
 
+    const isSerahanPenuhSekaliGus = (atNextPhaseNumber === 1 && jumlahBakiSelepas === 0);
+    const labelSerahanTeks = isSerahanPenuhSekaliGus ? 'Serahan Penuh' : `Serahan Fasa ${atNextPhaseNumber}`;
+
     if (!failBorangInput.files || failBorangInput.files.length === 0) {
-      return Swal.fire('Dokumen Wajib', `Sila muat naik gambar Borang Akuan Terima bertandatangan bagi Serahan Fasa ${atNextPhaseNumber}.`, 'warning');
+      return Swal.fire('Dokumen Wajib', `Sila muat naik gambar Borang Akuan Terima bertandatangan bagi ${labelSerahanTeks}.`, 'warning');
     }
 
     if (!failItemInput.files || failItemInput.files.length === 0) {
-      return Swal.fire('Gambar Item Wajib', `Sila muat naik sekurang-kurangnya 1 gambar penyerahan item di tapak bagi Serahan Fasa ${atNextPhaseNumber}.`, 'warning');
+      return Swal.fire('Gambar Item Wajib', `Sila muat naik sekurang-kurangnya 1 gambar penyerahan item di tapak bagi ${labelSerahanTeks}.`, 'warning');
     }
 
     if (failItemInput.files.length > 5) {
-      return Swal.fire('Had Gambar', 'Maksimum 5 keping gambar item dibenarkan bagi setiap fasa serahan.', 'warning');
+      return Swal.fire('Had Gambar', 'Maksimum 5 keping gambar item dibenarkan bagi setiap sesi serahan.', 'warning');
     }
 
     const jangkaanStatus = jumlahBakiSelepas === 0 ? 'SELESAI SERAH BANTUAN' : 'SERAHAN SEBAHAGIAN';
@@ -12216,19 +12223,25 @@ let monthlyTrendChartInstance = null;
       ? '<span class="text-success fw-bold">Kesemua item telah diserahkan (Baki = 0).</span>'
       : `<span class="text-primary fw-bold">Masih terdapat baki item yang belum diserahkan. Anda boleh menyambung serahan Fasa ${atNextPhaseNumber + 1} apabila baki barang tiba.</span>`;
 
+    const tajukSwal = isSerahanPenuhSekaliGus ? 'Sahkan Serahan Penuh Bantuan?' : `Sahkan Serahan Fasa ${atNextPhaseNumber}?`;
+    const teksSwal = isSerahanPenuhSekaliGus
+      ? `Rekod <b>Serahan Penuh</b> akan disimpan dan status permohonan akan dikemaskini kepada <b>${jangkaanStatus}</b>.<br><br>${notaBakiHtml}`
+      : `Rekod serahan <b>Fasa ${atNextPhaseNumber}</b> akan disimpan dan status permohonan akan dikemaskini kepada <b>${jangkaanStatus}</b>.<br><br>${notaBakiHtml}`;
+    const btnSwal = isSerahanPenuhSekaliGus ? 'Ya, Sahkan Serahan Penuh' : `Ya, Sahkan Fasa ${atNextPhaseNumber}`;
+
     const confirm = await Swal.fire({
-      title: `Sahkan Serahan Fasa ${atNextPhaseNumber}?`,
-      html: `Rekod serahan <b>Fasa ${atNextPhaseNumber}</b> akan disimpan dan status permohonan akan dikemaskini kepada <b>${jangkaanStatus}</b>.<br><br>${notaBakiHtml}`,
+      title: tajukSwal,
+      html: teksSwal,
       icon: 'question',
       showCancelButton: true,
       confirmButtonColor: '#198754',
-      confirmButtonText: `Ya, Sahkan Fasa ${atNextPhaseNumber}`,
+      confirmButtonText: btnSwal,
       cancelButtonText: 'Semak Semula'
     });
 
     if (!confirm.isConfirmed) return;
 
-    Swal.fire({ title: `Menyimpan Serahan Fasa ${atNextPhaseNumber}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: `Menyimpan ${labelSerahanTeks}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
     try {
       const fBorang = failBorangInput.files[0];
