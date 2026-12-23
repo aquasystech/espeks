@@ -681,24 +681,28 @@
         <div class="grid-full">
             <label class="lang" data-key="label_jenis_bantuan">Senarai Bantuan Yang Dimohon:</label>
             <div class="table-responsive">
-                <table id="jadualBantuan" style="width:100%; border-collapse: collapse; min-width: 720px;">
+                <table id="jadualBantuan" style="width:100%; border-collapse: collapse; min-width: 880px;">
                     <thead>
                         <tr style="background-color: #005c99; color: white; text-align: left;">
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 5%; text-align: center;">Bil</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 22%;">Item / Spesifikasi Bantuan</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 19%;">Sebab Mohon</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 9%; text-align: center;">Kuantiti (Qty)</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 12%; text-align: center;">Harga Per Unit (RM)</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 11%; text-align: center;">Jumlah (RM)</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 17%; text-align: center;">Gambar (Maks. 3)</th>
-                            <th style="padding: 10px; border: 1px solid #ddd; width: 5%; text-align: center;">Tindakan</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 4%; text-align: center;">Bil</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 16%;">Item Bantuan</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 20%;">Spesifikasi Bantuan</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 16%;">Sebab Mohon</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 8%; text-align: center;">Kuantiti (Qty)</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 10%; text-align: center;">Harga Per Unit (RM)</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 10%; text-align: center;">Jumlah (RM)</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 12%; text-align: center;">Gambar (Maks. 3)</th>
+                            <th style="padding: 10px; border: 1px solid #ddd; width: 4%; text-align: center;">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody id="tbodyBantuan">
                         <tr>
                             <td style="padding:8px;border:1px solid #ddd;text-align:center;" class="row-bil">1</td>
                             <td style="padding:8px;border:1px solid #ddd;">
-                                <input type="text" class="item-nama" style="border:none;border-bottom:1px solid #ccc;border-radius:0;padding:5px;background:transparent;width:100%;" placeholder="Cth: Pam Air 2HP">
+                                <input type="text" class="item-nama" style="border:none;border-bottom:1px solid #ccc;border-radius:0;padding:5px;background:transparent;width:100%;" placeholder="Cth: Pam Air">
+                            </td>
+                            <td style="padding:8px;border:1px solid #ddd;">
+                                <input type="text" class="item-spek" style="border:none;border-bottom:1px solid #ccc;border-radius:0;padding:5px;background:transparent;width:100%;" placeholder="Cth: 2HP, Diesel, Saiz 3 inci">
                             </td>
                             <td style="padding:8px;border:1px solid #ddd;">
                                 <input type="text" class="item-sebab" style="border:none;border-bottom:1px solid #ccc;border-radius:0;padding:5px;background:transparent;width:100%;" placeholder="Cth: Menggantikan pam lama rosak">
@@ -724,7 +728,7 @@
                     </tbody>
                     <tfoot>
                         <tr style="background-color: #f8f9fa;">
-                            <td colspan="5" style="padding: 10px 15px; border: 1px solid #ddd; text-align: right; font-weight: bold; color: #2c3e50;">
+                            <td colspan="6" style="padding: 10px 15px; border: 1px solid #ddd; text-align: right; font-weight: bold; color: #2c3e50;">
                                 Jumlah Nilai Keseluruhan (RM):
                             </td>
                             <td style="padding: 8px; border: 1px solid #ddd;">
@@ -1215,6 +1219,54 @@
             }
         }
 
+        // Pulihkan baris jadual bantuan (termasuk Item, Spesifikasi, Sebab, Qty, Harga) daripada teks tersimpan
+        const rawBantuan = data['Jenis Bantuan Yang Dimohon'] || data['jenisBantuan'] || '';
+        if (rawBantuan && rawBantuan.trim() !== '') {
+            const barisBantuanArr = rawBantuan.split('\n').map(s => s.trim()).filter(Boolean);
+            const tbody = document.getElementById('tbodyBantuan');
+            if (tbody && barisBantuanArr.length > 0) {
+                while (tbody.children.length > 1) tbody.removeChild(tbody.lastChild);
+                barisBantuanArr.forEach((line, idx) => {
+                    if (idx > 0) tambahBarisBantuan();
+                    const tr = tbody.children[idx];
+                    if (!tr) return;
+
+                    let teks = line.replace(/^\d+\.\s*/, '');
+                    let hargaVal = '';
+                    const mHarga = teks.match(/\s*-\s*RM\s*([\d,\.]+)\s*$/i);
+                    if (mHarga) {
+                        hargaVal = mHarga[1].replace(/,/g, '');
+                        teks = teks.replace(/\s*-\s*RM\s*[\d,\.]+\s*$/i, '').trim();
+                    }
+                    let sebabVal = '';
+                    const mSebab = teks.match(/\[Sebab:\s*([^\]]+)\]/i);
+                    if (mSebab) {
+                        sebabVal = mSebab[1].trim();
+                        teks = teks.replace(/\[Sebab:\s*[^\]]+\]/i, '').trim();
+                    }
+                    let qtyVal = '1';
+                    const mQty = teks.match(/\[Qty:\s*([^\]]+)\]/i);
+                    if (mQty) {
+                        qtyVal = mQty[1].trim();
+                        teks = teks.replace(/\[Qty:\s*[^\]]+\]/i, '').trim();
+                    }
+                    let spekVal = '';
+                    const mSpek = teks.match(/\(Spek:\s*([^\)]+)\)/i);
+                    if (mSpek) {
+                        spekVal = mSpek[1].trim();
+                        teks = teks.replace(/\(Spek:\s*[^\)]+\)/i, '').trim();
+                    }
+
+                    if (tr.querySelector('.item-nama'))  tr.querySelector('.item-nama').value = teks;
+                    if (tr.querySelector('.item-spek'))  tr.querySelector('.item-spek').value = spekVal;
+                    if (tr.querySelector('.item-sebab')) tr.querySelector('.item-sebab').value = sebabVal;
+                    if (tr.querySelector('.item-qty'))   tr.querySelector('.item-qty').value = qtyVal;
+                    if (tr.querySelector('.item-harga')) tr.querySelector('.item-harga').value = hargaVal;
+                });
+                kiraJumlahKeseluruhan();
+            }
+        }
+
         const teksPengeluaran = data['Anggaran Pengeluaran Tahunan'] || data['anggaranPengeluaran'];
         if (teksPengeluaran) {
             const barisArr = teksPengeluaran.split('\n');
@@ -1407,7 +1459,7 @@
         tdBil.textContent = bil;
         tr.appendChild(tdBil);
         
-        // 2. Item / Spesifikasi
+        // 2. Item Bantuan
         const tdNama = document.createElement('td');
         tdNama.style.cssText = 'padding:8px;border:1px solid #ddd;';
         const inputNama = document.createElement('input');
@@ -1418,7 +1470,18 @@
         tdNama.appendChild(inputNama);
         tr.appendChild(tdNama);
 
-        // 3. Sebab Mohon (BARU)
+        // 3. Spesifikasi Bantuan
+        const tdSpek = document.createElement('td');
+        tdSpek.style.cssText = 'padding:8px;border:1px solid #ddd;';
+        const inputSpek = document.createElement('input');
+        inputSpek.type = 'text';
+        inputSpek.className = 'item-spek';
+        inputSpek.placeholder = 'Spesifikasi teknikal...';
+        inputSpek.style.cssText = 'border:none;border-bottom:1px solid #ccc;border-radius:0;padding:5px;background:transparent;width:100%;';
+        tdSpek.appendChild(inputSpek);
+        tr.appendChild(tdSpek);
+
+        // 4. Sebab Mohon
         const tdSebab = document.createElement('td');
         tdSebab.style.cssText = 'padding:8px;border:1px solid #ddd;';
         const inputSebab = document.createElement('input');
@@ -1522,14 +1585,16 @@
 
         document.querySelectorAll('#tbodyBantuan tr').forEach((b, index) => {
             const nama  = b.querySelector('.item-nama')?.value.trim() || '';
+            const spek  = b.querySelector('.item-spek')?.value.trim() || '';
             const sebab = b.querySelector('.item-sebab')?.value.trim() || '';
             const qty   = b.querySelector('.item-qty')?.value.trim() || '1';
             const harga = b.querySelector('.item-harga')?.value.trim() || '';
 
             if (nama !== '') {
                 const hargaTeks = harga ? 'RM ' + parseFloat(harga).toFixed(2) : 'RM 0.00';
+                const spekTeks  = spek ? ` (Spek: ${spek})` : '';
                 const sebabTeks = sebab ? ` [Sebab: ${sebab}]` : '';
-                teksCantuman += `${index + 1}. ${nama} [Qty: ${qty}]${sebabTeks} - ${hargaTeks}\n`;
+                teksCantuman += `${index + 1}. ${nama}${spekTeks} [Qty: ${qty}]${sebabTeks} - ${hargaTeks}\n`;
 
                 if (sebab) {
                     senaraiSebab.push(`${index + 1}. ${nama}: ${sebab}`);
