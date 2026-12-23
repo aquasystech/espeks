@@ -19,6 +19,7 @@
   <!-- Dependencies -->
   <script src="api.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -4899,7 +4900,7 @@
               var safeCleanName = escapeAttrInduk(actualFileName);
 
               return '<div class="col-md-6 mb-2">' +
-                '<button type="button" onclick="bukaDokumenSelamat(\'' + safeFileId + '\', \'' + safeCleanName + '\', \'' + safeFallbackUrl + '\')" class="btn btn-outline-secondary btn-sm w-100 text-start p-2 shadow-sm d-flex align-items-center justify-content-between" style="border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff;">' +
+                '<button type="button" onclick="bukaDokumenSelamat(\'' + safeFileId + '\', \'' + safeCleanName + '\', \'view\')" class="btn btn-outline-secondary btn-sm w-100 text-start p-2 shadow-sm d-flex align-items-center justify-content-between" style="border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff;">' +
                   '<div class="text-truncate me-2">' +
                     '<div class="fw-bold text-dark text-truncate" style="font-size: 0.8rem;">' +
                       '<i class="bi ' + fileIcon + ' me-2 fs-6"></i>' + (i + 1) + '. ' + docTag +
@@ -4908,7 +4909,7 @@
                       'Nama Fail: ' + actualFileName +
                     '</small>' +
                   '</div>' +
-                  '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1 flex-shrink-0" style="font-size: 0.68rem;">Buka Fail</span>' +
+                  '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1 flex-shrink-0" style="font-size: 0.68rem;"><i class="bi bi-eye-fill me-1"></i>Lihat (View Sahaja)</span>' +
                 '</button>' +
               '</div>';
             }).join('');
@@ -4938,7 +4939,7 @@
                 var safeNameAttr = escapeAttrInduk(f.name || 'Lampiran Pegawai');
                 var safeFileId = escapeAttrInduk(f.id || '');
                 var safeUrl = escapeAttrInduk(f.url || '#');
-                return '<button type="button" onclick="bukaDokumenSelamat(\'' + safeFileId + '\', \'' + safeNameAttr + '\', \'' + safeUrl + '\')" class="btn btn-sm btn-outline-primary text-start py-1 px-2 text-truncate" style="font-size:0.75rem;" title="' + cleanName + '">' +
+                return '<button type="button" onclick="bukaDokumenSelamat(\'' + safeFileId + '\', \'' + safeNameAttr + '\', \'view\')" class="btn btn-sm btn-outline-primary text-start py-1 px-2 text-truncate" style="font-size:0.75rem;" title="' + cleanName + '">' +
                   '<i class="bi bi-file-earmark-check-fill me-1"></i>' + cleanName +
                 '</button>';
               }).join('') +
@@ -13136,50 +13137,126 @@ let monthlyTrendChartInstance = null;
       });
     }
   });
-function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
-    const appId = activeApp ? (activeApp.appId || activeApp['ID Permohonan'] || '') : '';
-    const token = window.adminSessionToken || sessionStorage.getItem('espeks_session_token') || '';
-    if (!fileId || !appId || !token) {
-      if (fallbackUrl && fallbackUrl !== '#') window.open(fallbackUrl, '_blank');
+// Pemapar Dokumen Sokongan Selamat (100% Private Drive + Mod View Sahaja + Tanpa Tab about:blank)
+  function bukaDokumenSelamat(fileId, fileName, mode = 'view') {
+    if (!fileId) {
+      Swal.fire('Ralat', 'ID dokumen tidak sah.', 'error');
       return;
     }
 
-    const previewWin = window.open('', '_blank');
-    if (previewWin) {
-      previewWin.document.write('<!DOCTYPE html><html><head><title>Memuatkan Dokumen...</title></head><body style="font-family:Arial,sans-serif;text-align:center;padding:40px;color:#153f6a;"><h4>Sedang memuatkan dokumen...</h4><p>Sila tunggu sebentar.</p></body></html>');
-      previewWin.document.close();
-    }
+    const safeTitle = escapeHtmlInduk(fileName || 'Dokumen Sokongan');
 
-    Swal.fire({ title: 'Memuatkan Dokumen...', text: fileName || 'Sila tunggu sebentar', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    // Papar Modal Memuatkan dengan Bar Kemajuan Terus di Skrin Penilaian
+    Swal.fire({
+      title: `<span style="font-size:15px; color:#153f6a; font-weight:800;"><i class="bi bi-shield-lock-fill text-success me-1"></i> ${safeTitle}</span>`,
+      html: `
+        <div id="secureDocViewerBody" oncontextmenu="return false;" style="user-select:none; -webkit-user-select:none;">
+          <div style="padding:35px 15px; text-align:center;">
+            <div class="spinner-border text-primary mb-3" role="status" style="width:2.4rem; height:2.4rem;"></div>
+            <div style="font-weight:700; color:#153f6a; font-size:14px;">Memuatkan dokumen selamat daripada pelayan...</div>
+            <div class="small text-muted mt-1">Mod Pandangan Sahaja (PDPA Dilindungi)</div>
+          </div>
+        </div>
+      `,
+      width: '860px',
+      padding: '14px',
+      showConfirmButton: true,
+      confirmButtonText: '✕ Tutup Dokumen',
+      confirmButtonColor: '#153f6a',
+      allowOutsideClick: true,
+      backdrop: 'rgba(21, 63, 106, 0.75)'
+    });
 
-    google.script.run
-      .withSuccessHandler(res => {
-        Swal.close();
-        if (!res || !res.success || !res.base64) {
-          if (previewWin) previewWin.close();
-          return Swal.fire('Akses Dokumen', (res && res.message) ? res.message : 'Gagal membuka dokumen.', 'error');
-        }
-        const byteChars = atob(res.base64);
-        const byteNumbers = new Array(byteChars.length);
-        for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
-        const blob = new Blob([new Uint8Array(byteNumbers)], { type: res.mimeType || 'application/pdf' });
-        const blobUrl = URL.createObjectURL(blob);
-        if (previewWin) {
-          previewWin.location.href = blobUrl;
+    callApi('dapatkanFailSelamatPegawai', { fileId: fileId }, function(res) {
+      const container = document.getElementById('secureDocViewerBody');
+      if (!container) return; // Modal sudah ditutup oleh pengguna
+
+      if (!res || !res.success || !res.base64) {
+        container.innerHTML = `<div class="alert alert-danger m-2 text-start"><strong>Gagal Membuka Dokumen:</strong> ${escapeHtmlInduk((res && res.message) || 'Fail tidak dapat dicapai atau akses disekat.')}</div>`;
+        return;
+      }
+
+      const mime = (res.mimeType || '').toLowerCase();
+      const isPdf = mime.includes('pdf') || /\.pdf$/i.test(res.name || fileName || '');
+      const isImage = mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(res.name || fileName || '');
+
+      try {
+        if (isImage) {
+          // Papar Imej Terus dalam Mod View Sahaja (Sekat Klik Kanan & Seret)
+          container.innerHTML = `
+            <div style="max-height:72vh; overflow:auto; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; text-align:center;">
+              <img src="data:${mime || 'image/jpeg'};base64,${res.base64}"
+                   draggable="false"
+                   oncontextmenu="return false;"
+                   style="max-width:100%; max-height:68vh; object-fit:contain; border-radius:4px; pointer-events:none;">
+            </div>
+            <div class="small text-muted mt-2"><i class="bi bi-eye-fill me-1"></i>Mod Pandangan Sahaja — Muat turun dinyahaktifkan.</div>
+          `;
+        } else if (isPdf && typeof pdfjsLib !== 'undefined') {
+          // Papar PDF sebagai Kanvas Halaman demi Halaman (Tiada Butang Download / Print PDF)
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+          const byteCharacters = atob(res.base64);
+          const byteArray = new Uint8Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteArray[i] = byteCharacters.charCodeAt(i);
+          }
+
+          container.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center bg-light border rounded px-3 py-1 mb-2 small">
+              <span class="fw-bold text-primary"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> <span id="pdfPageInfo">Memproses halaman PDF...</span></span>
+              <span class="badge bg-secondary">View Sahaja</span>
+            </div>
+            <div id="pdfCanvasList" oncontextmenu="return false;" style="max-height:70vh; overflow-y:auto; background:#525659; border-radius:8px; padding:12px; text-align:center;"></div>
+          `;
+
+          const canvasListEl = document.getElementById('pdfCanvasList');
+          const pageInfoEl = document.getElementById('pdfPageInfo');
+
+          pdfjsLib.getDocument({ data: byteArray }).promise.then(async function(pdfDoc) {
+            if (pageInfoEl) pageInfoEl.textContent = `Jumlah: ${pdfDoc.numPages} Halaman`;
+            const targetWidth = Math.min(780, (canvasListEl ? canvasListEl.clientWidth - 28 : 740));
+
+            for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+              if (!document.getElementById('pdfCanvasList')) break; // Henti jika modal ditutup
+              const page = await pdfDoc.getPage(pageNum);
+              const unscaledViewport = page.getViewport({ scale: 1 });
+              const scale = targetWidth / unscaledViewport.width;
+              const viewport = page.getViewport({ scale: scale });
+
+              const canvas = document.createElement('canvas');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              canvas.style.cssText = 'display:block; margin:0 auto 12px auto; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.35); max-width:100%; height:auto;';
+              canvas.oncontextmenu = () => false;
+
+              canvasListEl.appendChild(canvas);
+              await page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+            }
+          }).catch(function(pdfErr) {
+            container.innerHTML = `<div class="alert alert-warning m-2">Tidak dapat merender halaman PDF: ${escapeHtmlInduk(pdfErr.message)}</div>`;
+          });
         } else {
-          window.open(blobUrl, '_blank');
+          // Sandaran selamat bagi format lain jika PDF.js belum dimuat
+          const byteCharacters = atob(res.base64);
+          const byteArray = new Uint8Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) byteArray[i] = byteCharacters.charCodeAt(i);
+          const blob = new Blob([byteArray], { type: res.mimeType || 'application/pdf' });
+          const blobUrl = URL.createObjectURL(blob) + '#toolbar=0&navpanes=0&scrollbar=1';
+
+          container.innerHTML = `
+            <iframe src="${blobUrl}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;" frameborder="0"></iframe>
+          `;
         }
-      })
-      .withFailureHandler(err => {
-        Swal.close();
-        if (previewWin) previewWin.close();
-        Swal.fire('Ralat Pelayan', err.message, 'error');
-      })
-      .dapatkanFailSelamatPegawai({
-        sessionToken: token,
-        fileId: fileId,
-        appId: appId
-      });
+      } catch (e) {
+        container.innerHTML = `<div class="alert alert-danger m-2">Ralat memaparkan dokumen: ${escapeHtmlInduk(e.message)}</div>`;
+      }
+    }, function(err) {
+      const container = document.getElementById('secureDocViewerBody');
+      if (container) {
+        container.innerHTML = `<div class="alert alert-danger m-2">Ralat sambungan ke pelayan dokumen. Sila cuba sebentar lagi.</div>`;
+      }
+    });
   }
 
   let ppdOverviewMapInstance = null;
