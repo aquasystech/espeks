@@ -1288,54 +1288,6 @@
             }
         }
 
-        // Pulihkan baris jadual bantuan (termasuk Item, Spesifikasi, Sebab, Qty, Harga) daripada teks tersimpan
-        const rawBantuan = data['Jenis Bantuan Yang Dimohon'] || data['jenisBantuan'] || '';
-        if (rawBantuan && rawBantuan.trim() !== '') {
-            const barisBantuanArr = rawBantuan.split('\n').map(s => s.trim()).filter(Boolean);
-            const tbody = document.getElementById('tbodyBantuan');
-            if (tbody && barisBantuanArr.length > 0) {
-                while (tbody.children.length > 1) tbody.removeChild(tbody.lastChild);
-                barisBantuanArr.forEach((line, idx) => {
-                    if (idx > 0) tambahBarisBantuan();
-                    const tr = tbody.children[idx];
-                    if (!tr) return;
-
-                    let teks = line.replace(/^\d+\.\s*/, '');
-                    let hargaVal = '';
-                    const mHarga = teks.match(/\s*-\s*RM\s*([\d,\.]+)\s*$/i);
-                    if (mHarga) {
-                        hargaVal = mHarga[1].replace(/,/g, '');
-                        teks = teks.replace(/\s*-\s*RM\s*[\d,\.]+\s*$/i, '').trim();
-                    }
-                    let sebabVal = '';
-                    const mSebab = teks.match(/\[Sebab:\s*([^\]]+)\]/i);
-                    if (mSebab) {
-                        sebabVal = mSebab[1].trim();
-                        teks = teks.replace(/\[Sebab:\s*[^\]]+\]/i, '').trim();
-                    }
-                    let qtyVal = '1';
-                    const mQty = teks.match(/\[Qty:\s*([^\]]+)\]/i);
-                    if (mQty) {
-                        qtyVal = mQty[1].trim();
-                        teks = teks.replace(/\[Qty:\s*[^\]]+\]/i, '').trim();
-                    }
-                    let spekVal = '';
-                    const mSpek = teks.match(/\(Spek:\s*([^\)]+)\)/i);
-                    if (mSpek) {
-                        spekVal = mSpek[1].trim();
-                        teks = teks.replace(/\(Spek:\s*[^\)]+\)/i, '').trim();
-                    }
-
-                    if (tr.querySelector('.item-nama'))  tr.querySelector('.item-nama').value = teks;
-                    if (tr.querySelector('.item-spek'))  tr.querySelector('.item-spek').value = spekVal;
-                    if (tr.querySelector('.item-sebab')) tr.querySelector('.item-sebab').value = sebabVal;
-                    if (tr.querySelector('.item-qty'))   tr.querySelector('.item-qty').value = qtyVal;
-                    if (tr.querySelector('.item-harga')) tr.querySelector('.item-harga').value = hargaVal;
-                });
-                kiraJumlahKeseluruhan();
-            }
-        }
-
         const teksPengeluaran = data['Anggaran Pengeluaran Tahunan'] || data['anggaranPengeluaran'];
         if (teksPengeluaran) {
             const barisArr = teksPengeluaran.split('\n');
