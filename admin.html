@@ -13170,13 +13170,10 @@ let monthlyTrendChartInstance = null;
     const currentAppId = activeApp ? (activeApp['ID Permohonan'] || activeApp.id || '') : '';
     const tokenSemasa = window.adminSessionToken || sessionStorage.getItem('espeks_session_token') || '';
 
-    callApi('dapatkanFailSelamatPegawai', {
-      fileId: fileId,
-      appId: currentAppId,
-      sessionToken: tokenSemasa
-    }, function(res) {
-      const container = document.getElementById('secureDocViewerBody');
-      if (!container) return; // Modal sudah ditutup oleh pengguna
+    google.script.run
+      .withSuccessHandler(function(res) {
+        const container = document.getElementById('secureDocViewerBody');
+        if (!container) return;
 
       if (!res || !res.success || !res.base64) {
         container.innerHTML = `<div class="alert alert-danger m-2 text-start"><strong>Gagal Membuka Dokumen:</strong> ${escapeHtmlInduk((res && res.message) || 'Fail tidak dapat dicapai atau akses disekat.')}</div>`;
@@ -13256,14 +13253,20 @@ let monthlyTrendChartInstance = null;
           `;
         }
       } catch (e) {
-        container.innerHTML = `<div class="alert alert-danger m-2">Ralat memaparkan dokumen: ${escapeHtmlInduk(e.message)}</div>`;
-      }
-    }, function(err) {
-      const container = document.getElementById('secureDocViewerBody');
-      if (container) {
-        container.innerHTML = `<div class="alert alert-danger m-2">Ralat sambungan ke pelayan dokumen. Sila cuba sebentar lagi.</div>`;
-      }
-    });
+          container.innerHTML = `<div class="alert alert-danger m-2">Ralat memaparkan dokumen: ${escapeHtmlInduk(e.message)}</div>`;
+        }
+      })
+      .withFailureHandler(function(err) {
+        const container = document.getElementById('secureDocViewerBody');
+        if (container) {
+          container.innerHTML = `<div class="alert alert-danger m-2">Ralat sambungan ke pelayan dokumen: ${escapeHtmlInduk((err && err.message) || 'Sila cuba sebentar lagi.')}</div>`;
+        }
+      })
+      .dapatkanFailSelamatPegawai({
+        fileId: fileId,
+        appId: currentAppId,
+        sessionToken: tokenSemasa
+      });
   }
 
   let ppdOverviewMapInstance = null;
