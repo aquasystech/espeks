@@ -6635,7 +6635,7 @@ function escapeHtmlInduk(value) {
     },
     negeri: { 
       title: 'JAWATAN KUASA SPeKS NEGERI', 
-      role: ['KCAN PPN', 'Jawatan Kuasa SPeKS Negeri'], 
+      role: ['KCAN PPN', 'FA PPN', 'Jawatan Kuasa SPeKS Negeri'], 
       status: ['Disokong KCAN PPN', 'Tidak Disokong KCAN PPN', 'KIV (JK SPeKS Negeri)'], 
       description: 'Permohonan berstatus Disokong/Tidak Disokong KCAN PPN dan KIV bagi negeri akaun ini sahaja.' 
     },
@@ -7316,7 +7316,7 @@ function escapeHtmlInduk(value) {
     const boxNegeri = document.getElementById('boxPengesahanTamatNegeriW6');
     if (!boxNegeri) return;
 
-    if (activeBatchStage === 'negeri' && currentUser && (currentUser.role === 'KCAN PPN' || currentUser.role === 'Jawatan Kuasa SPeKS Negeri')) {
+    if (activeBatchStage === 'negeri' && currentUser && (currentUser.role === 'KCAN PPN' || currentUser.role === 'FA PPN' || currentUser.role === 'Jawatan Kuasa SPeKS Negeri')) {
       boxNegeri.style.display = 'flex';
       muatStatusRumusanNegeriStep6();
     } else {
@@ -7908,7 +7908,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
     let namaJKUrusetia = '';
 
     // Tentukan sama ada pegawai sedang bertindak sebagai Urusetia bagi persidangan berkaitan
-    if (activeBatchStage === 'negeri' && r === 'KCAN PPN') {
+    if (activeBatchStage === 'negeri' && (r === 'KCAN PPN' || r === 'FA PPN')) {
       namaJKUrusetia = 'JK SPeKS Negeri';
     } else if (activeBatchStage === 'pra' && r === 'Urusetia HQ') {
       namaJKUrusetia = 'JK Pra SPeKS';
@@ -8223,7 +8223,9 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
 
       if (r === 'FA PPD') status = 'DISOKONG FA PPD';
       else if (r === 'KDP PPD') status = 'DISOKONG KDP PPD';
-      else if (r === 'FA PPN') status = 'DISOKONG FA PPN';
+      else if (r === 'FA PPN') {
+        status = isUrusetiaNegeri ? 'DISAHKAN JAWATAN KUASA SPEKS NEGERI' : 'DISOKONG FA PPN';
+      }
       else if (r === 'KCAN PPN') {
         // Jika sedang menilai persidangan negeri, status ialah DISAHKAN JK NEGERI
         status = isUrusetiaNegeri ? 'DISAHKAN JAWATAN KUASA SPEKS NEGERI' : 'DISOKONG KCAN PPN';
@@ -11077,8 +11079,8 @@ let monthlyTrendChartInstance = null;
       btnNavAnalisisInduk.style.display = (role === "Jawatan Kuasa SPeKS Induk") ? "inline-flex" : "none";
     }
 
-    // Buka menu JK SPeKS Negeri kepada KCAN PPN (Urusetia) dan Jawatan Kuasa SPeKS Negeri (Pengerusi)
-    const isUrusetiaAtauPengerusiNegeri = (role === "Jawatan Kuasa SPeKS Negeri" || role === "KCAN PPN");
+    // Buka menu JK SPeKS Negeri kepada KCAN PPN, FA PPN (Urusetia) dan Jawatan Kuasa SPeKS Negeri (Pengerusi)
+    const isUrusetiaAtauPengerusiNegeri = (role === "Jawatan Kuasa SPeKS Negeri" || role === "KCAN PPN" || role === "FA PPN");
     if (menuJKNegeri) menuJKNegeri.style.display = isUrusetiaAtauPengerusiNegeri ? "block" : "none";
     if (menuJKPra) menuJKPra.style.display = (role === "Jawatan Kuasa Pra SPeKS") ? "block" : "none";
 
@@ -12439,8 +12441,8 @@ let monthlyTrendChartInstance = null;
     if (!currentUser) return;
 
     const role = String(currentUser.role || '').trim();
-    if (stage === 'negeri' && role !== 'KCAN PPN') {
-      return Swal.fire('Akses Ditolak', 'Hanya KCAN PPN dibenarkan menghantar e-mel jemputan mesyuarat negeri.', 'error');
+    if (stage === 'negeri' && role !== 'KCAN PPN' && role !== 'FA PPN') {
+      return Swal.fire('Akses Ditolak', 'Hanya KCAN PPN atau FA PPN dibenarkan mengendalikan urusan mesyuarat negeri.', 'error');
     }
     if ((stage === 'pra' || stage === 'induk') && role !== 'Urusetia HQ') {
       return Swal.fire('Akses Ditolak', 'Hanya Urusetia HQ dibenarkan menghantar e-mel jemputan persidangan ini.', 'error');
@@ -12682,8 +12684,8 @@ let monthlyTrendChartInstance = null;
     if (!currentUser) return;
 
     const role = String(currentUser.role || '').trim();
-    if (stage === 'negeri' && role !== 'KCAN PPN') {
-      return Swal.fire('Akses Ditolak', 'Hanya KCAN PPN dibenarkan menguruskan dokumen mesyuarat negeri.', 'error');
+    if (stage === 'negeri' && role !== 'KCAN PPN' && role !== 'FA PPN') {
+      return Swal.fire('Akses Ditolak', 'Hanya KCAN PPN atau FA PPN dibenarkan mengendalikan urusan mesyuarat negeri.', 'error');
     }
     if ((stage === 'pra' || stage === 'induk') && role !== 'Urusetia HQ') {
       return Swal.fire('Akses Ditolak', 'Hanya Urusetia HQ dibenarkan menguruskan dokumen persidangan ini.', 'error');
