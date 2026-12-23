@@ -14098,16 +14098,54 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         <meta charset="UTF-8">
         <title>Dokumen Rasmi SPeKS - Jabatan Perikanan Malaysia</title>
         <style>
-          @page { size: A4 portrait; margin: 18mm 20mm; }
-          body { margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; color: #000; }
+          @page {
+            size: A4 portrait;
+            margin: 18mm 20mm;
+          }
+          * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 11.5pt;
+            line-height: 1.5;
+            color: #000;
+            background: #fff;
+          }
+          table {
+            width: 100% !important;
+            border-collapse: collapse;
+          }
+          thead {
+            display: table-header-group;
+          }
+          tr, td, th {
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          p, div {
+            orphans: 3;
+            widows: 3;
+          }
+          .no-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
         </style>
       </head>
       <body>
         ${printContent.innerHTML}
         <script>
           window.onload = function() {
-            window.focus();
-            window.print();
+            setTimeout(function() {
+              window.focus();
+              window.print();
+            }, 300);
           };
         <\/script>
       </body>
