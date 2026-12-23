@@ -634,11 +634,11 @@
                         <tr>
                             <td style="padding:6px; border:1px solid #ddd; text-align:center; font-weight:bold;" id="lblTahun1"></td>
                             <td style="padding:6px; border:1px solid #ddd;">
-                                <input type="number" id="pengeluaran1" min="0" placeholder="0" style="padding:6px !important; text-align:center;">
+                                <input type="number" id="pengeluaran1" min="0" step="0.01" placeholder="0.00" style="padding:6px !important; text-align:center;">
                             </td>
                             <td style="padding:6px; border:1px solid #ddd;">
                                 <select id="unitPengeluaran1" style="padding:6px !important;">
-                                    <option value="KG">Kilogram (KG)</option>
+                                    <option value="MT">Metrik Tan (MT)</option>
                                     <option value="EKOR">Ekor</option>
                                     <option value="IKAT">Ikat</option>
                                 </select>
@@ -647,11 +647,11 @@
                         <tr>
                             <td style="padding:6px; border:1px solid #ddd; text-align:center; font-weight:bold;" id="lblTahun2"></td>
                             <td style="padding:6px; border:1px solid #ddd;">
-                                <input type="number" id="pengeluaran2" min="0" placeholder="0" style="padding:6px !important; text-align:center;">
+                                <input type="number" id="pengeluaran2" min="0" step="0.01" placeholder="0.00" style="padding:6px !important; text-align:center;">
                             </td>
                             <td style="padding:6px; border:1px solid #ddd;">
                                 <select id="unitPengeluaran2" style="padding:6px !important;">
-                                    <option value="KG">Kilogram (KG)</option>
+                                    <option value="MT">Metrik Tan (MT)</option>
                                     <option value="EKOR">Ekor</option>
                                     <option value="IKAT">Ikat</option>
                                 </select>
@@ -660,11 +660,11 @@
                         <tr>
                             <td style="padding:6px; border:1px solid #ddd; text-align:center; font-weight:bold;" id="lblTahun3"></td>
                             <td style="padding:6px; border:1px solid #ddd;">
-                                <input type="number" id="pengeluaran3" min="0" placeholder="0" style="padding:6px !important; text-align:center;">
+                                <input type="number" id="pengeluaran3" min="0" step="0.01" placeholder="0.00" style="padding:6px !important; text-align:center;">
                             </td>
                             <td style="padding:6px; border:1px solid #ddd;">
                                 <select id="unitPengeluaran3" style="padding:6px !important;">
-                                    <option value="KG">Kilogram (KG)</option>
+                                    <option value="MT">Metrik Tan (MT)</option>
                                     <option value="EKOR">Ekor</option>
                                     <option value="IKAT">Ikat</option>
                                 </select>
@@ -1223,7 +1223,8 @@
                 if (match) {
                     const labelTempoh = match[1].trim();
                     const val = match[2];
-                    const unt = match[3];
+                    const rawUnit = match[3].toUpperCase();
+                    const unt = (rawUnit === 'KG') ? 'MT' : rawUnit;
 
                     const t1 = document.getElementById('lblTahun1').innerText.trim();
                     const t2 = document.getElementById('lblTahun2').innerText.trim();
