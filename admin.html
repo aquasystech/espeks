@@ -13167,7 +13167,14 @@ let monthlyTrendChartInstance = null;
       backdrop: 'rgba(21, 63, 106, 0.75)'
     });
 
-    callApi('dapatkanFailSelamatPegawai', { fileId: fileId }, function(res) {
+    const currentAppId = activeApp ? (activeApp['ID Permohonan'] || activeApp.id || '') : '';
+    const tokenSemasa = window.adminSessionToken || sessionStorage.getItem('espeks_session_token') || '';
+
+    callApi('dapatkanFailSelamatPegawai', {
+      fileId: fileId,
+      appId: currentAppId,
+      sessionToken: tokenSemasa
+    }, function(res) {
       const container = document.getElementById('secureDocViewerBody');
       if (!container) return; // Modal sudah ditutup oleh pengguna
 
