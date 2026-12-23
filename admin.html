@@ -2565,7 +2565,7 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-bold text-secondary mb-1">Bantuan Pernah Diterima (Janaan Sistem)</label>
-                <textarea id="evalBantuanLalu" class="form-control form-control-sm" rows="2" placeholder="Tiada rekod terdahulu (akan dikemas kini oleh penilai)..."></textarea>
+                <textarea id="evalBantuanLalu" class="form-control form-control-sm bg-light text-dark fw-semibold" rows="2" readonly disabled></textarea>
               </div>
 
               <!-- MEDAN PILIHAN PERUNTUKAN (DROPDOWN: KAWALAN KCAN PPN KE ATAS) -->
@@ -4957,8 +4957,8 @@
 
         var inputBantuanLalu = document.getElementById('evalBantuanLalu');
         if (inputBantuanLalu) {
-          inputBantuanLalu.value = app['Bantuan Yang Pernah Diterima'] || '';
-          inputBantuanLalu.disabled = isLocked;
+          inputBantuanLalu.value = app['Bantuan Yang Pernah Diterima'] || 'Tiada rekod';
+          inputBantuanLalu.disabled = true;
         }
 
         var koordinatTerkini = app['Koordinat Lokasi Ladang'] || '';
