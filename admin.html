@@ -5737,7 +5737,14 @@
 
       const origObj      = (window.applicantOriginalItems && window.applicantOriginalItems[idx]) ? window.applicantOriginalItems[idx] : null;
       
-      const asalItem     = isAddedByOfficer || !origObj ? '-'  : String(origObj.item || '-').replace(/\[Sebab:\s*.*?\]/gi, '').trim();
+      let rawAsalItem    = isAddedByOfficer || !origObj ? '-' : String(origObj.item || '-').replace(/\[Sebab:\s*.*?\]/gi, '').trim();
+      let asalSpek       = '';
+      const mSpekAsal    = rawAsalItem.match(/\(Spek:\s*([^\)]+)\)/i);
+      if (mSpekAsal) {
+        asalSpek         = mSpekAsal[1].trim();
+        rawAsalItem      = rawAsalItem.replace(/\(Spek:\s*[^\)]+\)/i, '').trim();
+      }
+      const asalItem     = rawAsalItem;
       const asalSebab    = isAddedByOfficer || !origObj ? '-'  : (origObj.sebab || '-');
       const asalQty      = isAddedByOfficer || !origObj ? 0    : (parseInt(origObj.qty) || 0);
       const asalHarga    = isAddedByOfficer || !origObj ? 0    : parseFloat(origObj.harga || 0);
@@ -5833,7 +5840,9 @@
             : ''}
         </td>
         <td style="${sticky}left:36px;text-align:left;font-weight:600;border:1px solid #dee2e6;padding:6px 10px;min-width:220px;max-width:250px;white-space:normal;word-wrap:break-word;">
-          ${asalItem} ${btnGambarHtml}
+          ${asalItem}
+          ${asalSpek ? `<div style="font-size:0.72rem; font-weight:500; color:#005c99; margin-top:2px;"><i class="bi bi-sliders me-1"></i>Spek: ${escapeHtmlInduk(asalSpek)}</div>` : ''}
+          ${btnGambarHtml}
           ${lencanaStatusItem ? `<br>${lencanaStatusItem}` : ''}
         </td>
         <!-- LAJUR FIZIKAL SEBAB MOHON (PEMOHON) -->
@@ -5931,7 +5940,14 @@
         }
 
         const hargaFmt   = parseFloat(displayHarga || 0).toFixed(2);
-        const itemVal    = String(displayItem    ?? '-').replace(/"/g, '&quot;');
+        let cleanDispItem = String(displayItem ?? '-');
+        let dispSpek = '';
+        const mDispSpek = cleanDispItem.match(/\(Spek:\s*([^\)]+)\)/i);
+        if (mDispSpek) {
+          dispSpek = mDispSpek[1].trim();
+          cleanDispItem = cleanDispItem.replace(/\(Spek:\s*[^\)]+\)/i, '').trim();
+        }
+        const itemVal    = cleanDispItem.replace(/"/g, '&quot;');
         const catatanVal = String(displayCatatan ?? '').replace(/"/g, '&quot;');
 
         const itemSubtotal = parseFloat(displayQty || 0) * parseFloat(displayHarga || 0);
@@ -6003,6 +6019,7 @@
               class="form-control form-control-sm input-item-${idx}-${rc}"
               value="${itemVal}" ${dis}
               style="font-size:0.75rem;padding:2px 6px;min-width:160px; ${isNameChanged ? highlightStyle : ''}">
+            ${dispSpek ? `<div style="font-size:0.68rem; color:#005c99; padding:2px 4px 0; line-height:1.25;">Spek: ${escapeHtmlInduk(dispSpek)}</div>` : ''}
           </td>
           <td style="${bg}border:1px solid #dee2e6;padding:3px;text-align:center;">
             <input type="number"
