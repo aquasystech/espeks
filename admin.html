@@ -14159,6 +14159,10 @@ let monthlyTrendChartInstance = null;
 
   function binaHtmlSuratKeputusan(d) {
     const alamatBaris = escapeHtmlInduk(d.alamatSurat).replace(/\n/g, '<br>');
+    const rawBilMesyuarat = String(d.bilMesyuarat || '-').trim();
+    const tajukMesyuaratSurat = /mesyuarat/i.test(rawBilMesyuarat)
+      ? rawBilMesyuarat
+      : `Mesyuarat Jawatankuasa SPeKS Induk Bil. ${rawBilMesyuarat.replace(/^Bil\.?\s*/i, '')}`;
 
     const blokTandatanganRasmi = `
       <div style="margin-top:26px;">
@@ -14219,7 +14223,7 @@ let monthlyTrendChartInstance = null;
       return `
         ${kepalaSurat}
         <p style="text-align:justify; margin-bottom:12px;">
-          2. &nbsp;&nbsp;&nbsp;Sukacita dimaklumkan bahawa permohonan tuan/puan bagi bantuan di bawah Program Sistem Penyampaian Khidmat Sokongan (SPeKS) Akuakultur telah dipertimbangkan dalam <strong>Mesyuarat Jawatankuasa SPeKS Induk Bil. ${escapeHtmlInduk(d.bilMesyuarat)}</strong> bertarikh <strong>${escapeHtmlInduk(d.tarikhMesyuarat)}</strong> dan telah <strong>DILULUSKAN</strong> berdasarkan butiran berikut:
+          2. &nbsp;&nbsp;&nbsp;Sukacita dimaklumkan bahawa permohonan tuan/puan bagi bantuan di bawah Program Sistem Penyampaian Khidmat Sokongan (SPeKS) Akuakultur telah dipertimbangkan dalam <strong>${escapeHtmlInduk(tajukMesyuaratSurat)}</strong> bertarikh <strong>${escapeHtmlInduk(d.tarikhMesyuarat)}</strong> dan telah <strong>DILULUSKAN</strong> berdasarkan butiran berikut:
         </p>
         <table style="width:92%; margin:12px auto 16px auto; border-collapse:collapse; font-size:11.5pt;">
           <tr>
@@ -14247,7 +14251,7 @@ let monthlyTrendChartInstance = null;
       return `
         ${kepalaSurat}
         <p style="text-align:justify; margin-bottom:12px;">
-          2. &nbsp;&nbsp;&nbsp;Dukacita dimaklumkan bahawa permohonan tuan/puan bagi bantuan di bawah Program Sistem Penyampaian Khidmat Sokongan (SPeKS) Akuakultur (No. Rujukan: <strong>${escapeHtmlInduk(d.idPermohonan)}</strong>) telah dibentangkan dalam <strong>Mesyuarat Jawatankuasa SPeKS Induk Bil. ${escapeHtmlInduk(d.bilMesyuarat)}</strong> bertarikh <strong>${escapeHtmlInduk(d.tarikhMesyuarat)}</strong> dan <strong>TIDAK DILULUSKAN</strong> atas sebab berikut:
+          2. &nbsp;&nbsp;&nbsp;Dukacita dimaklumkan bahawa permohonan tuan/puan bagi bantuan di bawah Program Sistem Penyampaian Khidmat Sokongan (SPeKS) Akuakultur (No. Rujukan: <strong>${escapeHtmlInduk(d.idPermohonan)}</strong>) telah dibentangkan dalam <strong>${escapeHtmlInduk(tajukMesyuaratSurat)}</strong> bertarikh <strong>${escapeHtmlInduk(d.tarikhMesyuarat)}</strong> dan <strong>TIDAK DILULUSKAN</strong> atas sebab berikut:
         </p>
         <div style="margin:12px 0 16px 24px; padding:10px 14px; border-left:3px solid #000; background:#f9f9f9;">
           <strong>Sebab / Catatan Keputusan:</strong><br>
