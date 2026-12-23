@@ -1219,6 +1219,75 @@
             }
         }
 
+        // Pulihkan baris jadual bantuan (termasuk Item, Spesifikasi, Sebab, Qty, Harga) daripada rekod draf/pindaan
+        const rawBantuan = data['Jenis Bantuan Yang Dimohon'] || data['jenisBantuan'] || '';
+        window._rawDraftJenisBantuan = rawBantuan;
+        window._rawDraftSebabBantuan = data['Sebab Bantuan Dimohon'] || data['sebabBantuan'] || '';
+
+        if (rawBantuan && rawBantuan.trim() !== '' && rawBantuan.trim() !== '-') {
+            let barisBantuanArr = [];
+            try {
+                const parsedJson = JSON.parse(rawBantuan);
+                if (Array.isArray(parsedJson)) {
+                    barisBantuanArr = parsedJson;
+                }
+            } catch (e) {
+                barisBantuanArr = rawBantuan.split(/\r?\n|;/).map(s => s.trim()).filter(Boolean);
+            }
+
+            const tbody = document.getElementById('tbodyBantuan');
+            if (tbody && barisBantuanArr.length > 0) {
+                while (tbody.children.length > 1) tbody.removeChild(tbody.lastChild);
+                barisBantuanArr.forEach((entry, idx) => {
+                    if (idx > 0) tambahBarisBantuan();
+                    const tr = tbody.children[idx];
+                    if (!tr) return;
+
+                    if (typeof entry === 'object' && entry !== null) {
+                        if (tr.querySelector('.item-nama'))  tr.querySelector('.item-nama').value = entry.item || entry.nama || '';
+                        if (tr.querySelector('.item-spek'))  tr.querySelector('.item-spek').value = entry.spesifikasi || entry.spek || '';
+                        if (tr.querySelector('.item-sebab')) tr.querySelector('.item-sebab').value = entry.sebab || '';
+                        if (tr.querySelector('.item-qty'))   tr.querySelector('.item-qty').value = entry.qty || '1';
+                        if (tr.querySelector('.item-harga')) tr.querySelector('.item-harga').value = entry.harga || '';
+                        return;
+                    }
+
+                    let teks = String(entry).replace(/^\d+[\.\)]\s*/, '');
+                    let hargaVal = '';
+                    const mHarga = teks.match(/\s*-?\s*RM\s*([\d,\.]+)\s*$/i);
+                    if (mHarga) {
+                        hargaVal = mHarga[1].replace(/,/g, '');
+                        teks = teks.replace(/\s*-?\s*RM\s*[\d,\.]+\s*$/i, '').trim();
+                    }
+                    let sebabVal = '';
+                    const mSebab = teks.match(/\[Sebab:\s*([^\]]+)\]/i);
+                    if (mSebab) {
+                        sebabVal = mSebab[1].trim();
+                        teks = teks.replace(/\[Sebab:\s*[^\]]+\]/i, '').trim();
+                    }
+                    let qtyVal = '1';
+                    const mQty = teks.match(/\[Qty:\s*([^\]]+)\]/i);
+                    if (mQty) {
+                        qtyVal = mQty[1].trim();
+                        teks = teks.replace(/\[Qty:\s*[^\]]+\]/i, '').trim();
+                    }
+                    let spekVal = '';
+                    const mSpek = teks.match(/\(Spek:\s*([^\)]+)\)/i);
+                    if (mSpek) {
+                        spekVal = mSpek[1].trim();
+                        teks = teks.replace(/\(Spek:\s*[^\)]+\)/i, '').trim();
+                    }
+
+                    if (tr.querySelector('.item-nama'))  tr.querySelector('.item-nama').value = teks;
+                    if (tr.querySelector('.item-spek'))  tr.querySelector('.item-spek').value = spekVal;
+                    if (tr.querySelector('.item-sebab')) tr.querySelector('.item-sebab').value = sebabVal;
+                    if (tr.querySelector('.item-qty'))   tr.querySelector('.item-qty').value = qtyVal;
+                    if (tr.querySelector('.item-harga')) tr.querySelector('.item-harga').value = hargaVal;
+                });
+                kiraJumlahKeseluruhan();
+            }
+        }
+
         // Pulihkan baris jadual bantuan (termasuk Item, Spesifikasi, Sebab, Qty, Harga) daripada teks tersimpan
         const rawBantuan = data['Jenis Bantuan Yang Dimohon'] || data['jenisBantuan'] || '';
         if (rawBantuan && rawBantuan.trim() !== '') {
@@ -1602,12 +1671,13 @@
             }
         });
 
-        document.getElementById('jenisBantuan').value = teksCantuman.trim();
+        const hasilAkhir = teksCantuman.trim();
+        document.getElementById('jenisBantuan').value = hasilAkhir || (window._rawDraftJenisBantuan || '');
 
         // Salurkan juga ringkasan sebab ke input tersembunyi untuk rekod Google Sheets sedia ada
         const elSebab = document.getElementById('sebabBantuan');
         if (elSebab) {
-            elSebab.value = senaraiSebab.join('\n');
+            elSebab.value = senaraiSebab.join('\n') || (window._rawDraftSebabBantuan || '');
         }
     }
 
@@ -1636,8 +1706,19 @@
     const kotakEmel = document.getElementById('emel');
     const inputEmel = kotakEmel ? kotakEmel.value.toLowerCase().trim() : "";
     
-    // 1. SEMAKAN BUKAN DRAF (SEMAKAN DOKUMEN WAJIB UNTUK HANTAR PERMOHONAN)
+    // 1. SEMAKAN BUKAN DRAF (SEMAKAN ITEM BANTUAN & DOKUMEN WAJIB UNTUK HANTAR PERMOHONAN)
     if (!isDraf) {
+        const nilaiJenisBantuan = (document.getElementById('jenisBantuan')?.value || '').trim();
+        if (!nilaiJenisBantuan || nilaiJenisBantuan === '-') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Senarai Bantuan Kosong',
+                text: 'Sila isi sekurang-kurangnya SATU (1) item bantuan yang dimohon sebelum menghantar permohonan.',
+                confirmButtonColor: '#153f6a'
+            });
+            return;
+        }
+
         let failBelumMuatNaik = [];
 
         // 1. Salinan Kad Pengenalan / SSM (Wajib)
