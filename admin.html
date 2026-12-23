@@ -2623,11 +2623,11 @@
                 </label>
                 <select id="evalPeruntukan" class="form-select form-select-sm fw-bold text-success border-success" required>
                   <option value="">-- Sila Pilih Peruntukan --</option>
-                  <option value="Peruntukan A">Peruntukan A</option>
-                  <option value="Peruntukan B">Peruntukan B</option>
-                  <option value="Peruntukan C">Peruntukan C</option>
-                  <option value="Peruntukan D">Peruntukan D</option>
-                  <option value="Peruntukan E">Peruntukan E</option>
+                  <option value="Peruntukan A">Peruntukan 109</option>
+                  <option value="Peruntukan B">Peruntukan 110</option>
+                  <option value="Peruntukan C">Peruntukan 111</option>
+                  <option value="Peruntukan D">Peruntukan 112</option>
+                  <option value="Peruntukan E">Peruntukan 113</option>
                 </select>
               </div>
             </div>
@@ -8317,7 +8317,7 @@ function teruskanProsesBukaBatch(targetBatchKey, bilNumber, tahunMesyuarat, tari
     const perananWajibPeruntukan = isKCAN || isJKNegeri || isJKPra || isUrusetiaHQ || isJKInduk;
     if (perananWajibPeruntukan && !isAliranTidakDisokong) {
       if (!evalPeruntukanVal) {
-        bahagianBelumIsi.push('Pilihan Peruntukan (Sila pilih sumber dana: Peruntukan A - E)');
+        bahagianBelumIsi.push('Pilihan Peruntukan (Sila pilih sumber dana: Peruntukan 109 - 113)');
       }
     }
 
@@ -10467,7 +10467,7 @@ let monthlyTrendChartInstance = null;
       const butangNegeri = [
         { nama: 'Proses / Kemaskini', badge: 'bg-primary', lokasi: 'Jadual Utama', fungsi: 'Membuka borang penilaian bagi permohonan aktif peringkat negeri.' },
         ...(isKCAN || isJKNegeri ? [
-          { nama: 'Dropdown Pilihan Peruntukan (A–E)', badge: 'bg-success', lokasi: 'Bahagian 2 (Penetapan Projek)', fungsi: '<b>Wajib dipilih</b> bermula peringkat KCAN PPN ke atas untuk menentukan sumber dana permohonan.' }
+          { nama: 'Dropdown Pilihan Peruntukan (108-113)', badge: 'bg-success', lokasi: 'Bahagian 2 (Penetapan Projek)', fungsi: '<b>Wajib dipilih</b> bermula peringkat KCAN PPN ke atas untuk menentukan sumber dana permohonan.' }
         ] : []),
         { nama: `Sahkan dan Sokong (${role})`, badge: 'bg-success', lokasi: 'Bar Bawah (Sticky Bar)', fungsi: isKCAN ? 'Menghantar permohonan ke mesyuarat <b>Jawatan Kuasa SPeKS Negeri</b>.' : 'Menghantar permohonan ke <b>KCAN PPN</b>.' },
         { nama: 'Permohonan Ini Dibawa Ke Peringkat Seterusnya', badge: 'bg-primary', lokasi: 'Bar Bawah (Kes Tidak Disokong)', fungsi: 'Muncul apabila membuka permohonan berstatus <i>Tidak Disokong</i> dari daerah. Klik butang ini untuk meneruskan kes ke peringkat seterusnya (input dikunci penuh).' },
