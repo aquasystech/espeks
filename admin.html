@@ -4079,7 +4079,8 @@
                 '</select></td>';
         }
 
-        let btnCetakHtml = (st === 'DILULUSKAN' || st === 'SELESAI SERAH BANTUAN') ? ' <button class="btn btn-sm btn-info text-white py-1 px-2 ms-1 fw-bold" style="font-size:0.75rem;" onclick="cetakSuratLulusDariDashboard(\'' + app.id + '\')">🖨️ Surat</button>' : '';
+        const bolehCetakSurat = ['DILULUSKAN', 'SERAHAN SEBAHAGIAN', 'SELESAI SERAH BANTUAN', 'TIADA KELULUSAN', 'DITOLAK'].includes(st);
+        let btnCetakHtml = bolehCetakSurat ? ' <button type="button" class="btn btn-sm btn-outline-dark py-1 px-2 ms-1 fw-bold" style="font-size:0.75rem;" onclick="bukaDokumenRasmiPermohonan(\'' + app.id + '\', \'SURAT_KEPUTUSAN\')" title="Pratonton & Cetak Surat Keputusan Rasmi">🖨️ Surat</button>' : '';
 
         // BUTANG AKUAN TERIMA BERPERINGKAT & PELARASAN HARGA PEROLEHAN
         const roleUpper = String(role || '').trim().toUpperCase();
@@ -4609,7 +4610,9 @@
         var isFinalized = (statusSemasaNorm.includes('DILULUSKAN') || statusSemasaNorm.includes('DITOLAK') || statusSemasaNorm.includes('TIADA KELULUSAN') || statusSemasaNorm.includes('SELESAI'));
         var r = currentUser ? currentUser.role : '';
 
-        // Tentukan status 'Tidak Disokong' SEBELUM jadual & input dirender (termasuk PIC HQ jika negeri tidak sokong)
+        var isUrusetiaNegeriPenilai = (r === 'KCAN PPN' && (activeBatchStage === 'negeri' || statusSemasaNorm === 'DISOKONG KCAN PPN' || statusSemasaNorm === 'TIDAK DISOKONG KCAN PPN' || statusSemasaNorm === 'KIV (JK SPEKS NEGERI)'));
+        window.isUrusetiaNegeriPenilaiGlobal = isUrusetiaNegeriPenilai;
+
         // Tentukan status 'Tidak Disokong' SEBELUM jadual & input dirender
         var isTidakDisokongTerdahulu = (
           (r === 'KDP PPD' && statusSemasaNorm.includes('TIDAK DISOKONG')) ||
