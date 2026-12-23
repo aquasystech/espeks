@@ -11139,6 +11139,9 @@ let monthlyTrendChartInstance = null;
       timerProgressBar: true
     });
 
+    const badgeMenu = document.getElementById('badgePenternakPernahMenu');
+    if (badgeMenu) badgeMenu.innerText = '...';
+
     showSection('table');
     loadTable();
     if (currentUser.role === 'Jawatan Kuasa SPeKS Induk') {
@@ -13095,12 +13098,19 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
       return;
     }
 
+    const previewWin = window.open('', '_blank');
+    if (previewWin) {
+      previewWin.document.write('<!DOCTYPE html><html><head><title>Memuatkan Dokumen...</title></head><body style="font-family:Arial,sans-serif;text-align:center;padding:40px;color:#153f6a;"><h4>Sedang memuatkan dokumen...</h4><p>Sila tunggu sebentar.</p></body></html>');
+      previewWin.document.close();
+    }
+
     Swal.fire({ title: 'Memuatkan Dokumen...', text: fileName || 'Sila tunggu sebentar', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
     google.script.run
       .withSuccessHandler(res => {
         Swal.close();
         if (!res || !res.success || !res.base64) {
+          if (previewWin) previewWin.close();
           return Swal.fire('Akses Dokumen', (res && res.message) ? res.message : 'Gagal membuka dokumen.', 'error');
         }
         const byteChars = atob(res.base64);
@@ -13108,10 +13118,15 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
         for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
         const blob = new Blob([new Uint8Array(byteNumbers)], { type: res.mimeType || 'application/pdf' });
         const blobUrl = URL.createObjectURL(blob);
-        window.open(blobUrl, '_blank');
+        if (previewWin) {
+          previewWin.location.href = blobUrl;
+        } else {
+          window.open(blobUrl, '_blank');
+        }
       })
       .withFailureHandler(err => {
         Swal.close();
+        if (previewWin) previewWin.close();
         Swal.fire('Ralat Pelayan', err.message, 'error');
       })
       .dapatkanFailSelamatPegawai({
@@ -14337,6 +14352,10 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
   let _uploadProgressTimer = null;
 
   function tunjukProgressMuatNaik(tajuk, keterangan) {
+    if (typeof Swal !== 'undefined') Swal.close();
+    const oldOverlay = document.getElementById('_speks_overlay');
+    if (oldOverlay) oldOverlay.style.display = 'none';
+
     const overlay = document.getElementById('mobileUploadProgressOverlay');
     const bar = document.getElementById('uploadProgressBar');
     const pct = document.getElementById('uploadProgressPercent');
