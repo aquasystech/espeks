@@ -3,7 +3,7 @@
 <head>
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pendaftaran Kehadiran Mesyuarat SPeKS</title>
+  <title>Pengesahan &amp; Pendaftaran Kehadiran Mesyuarat SPeKS</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -17,7 +17,7 @@
     .integrity-box h6 { color: #856404; font-weight: 800; font-size: 0.95rem; }
     .integrity-highlight { font-weight: 700; color: #153f6a; background: #e8f4fd; padding: 2px 6px; border-radius: 4px; }
     .form-label { font-weight: 700; font-size: 0.82rem; color: #495057; margin-bottom: 4px; }
-    .form-control { font-size: 0.9rem; padding: 10px 12px; border-radius: 8px; }
+    .form-control, .form-select { font-size: 0.9rem; padding: 10px 12px; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -26,7 +26,7 @@
   <!-- HEADER BANNER -->
   <div class="header-banner">
     <img src="https://raw.githubusercontent.com/usopdrahman/logbookdof/main/LOGO%20JABATAN%20PERIKANAN%20MALAYSIA.png" alt="DOF Logo">
-    <h5 class="fw-bold mb-1">Pendaftaran Kehadiran Mesyuarat</h5>
+    <h5 class="fw-bold mb-1" id="bannerTajuk">Pendaftaran Kehadiran Mesyuarat</h5>
     <p class="small text-white-50 mb-0">Sistem Penyampaian Khidmat Sokongan Akuakultur (SPeKS)</p>
   </div>
 
@@ -36,8 +36,38 @@
     <div class="small text-secondary mt-1" id="display-mesyuarat-sub">Sila tunggu sebentar.</div>
   </div>
 
+  <!-- BORANG MOD 1: PENGESAHAN KEHADIRAN AWAL (RSVP) DARIPADA E-MEL -->
+  <form id="formRsvp" onsubmit="hantarRsvp(event)" style="display:none;">
+    <div class="mb-3">
+      <label class="form-label">E-mel Jemputan</label>
+      <input type="email" id="rsvpEmel" class="form-control bg-light" readonly required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Nama Penuh &amp; Jawatan <span class="text-danger">*</span></label>
+      <input type="text" id="rsvpNama" class="form-control" placeholder="Contoh: En. Ahmad Bin Ali (KDP PPD)" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Status Kehadiran <span class="text-danger">*</span></label>
+      <select id="rsvpStatus" class="form-select" onchange="toggleMedanWakilRsvp()" required>
+        <option value="HADIR">HADIR</option>
+        <option value="TIDAK_HADIR">TIDAK HADIR / HANTAR WAKIL</option>
+      </select>
+    </div>
+
+    <div class="mb-4" id="blokWakilRsvp">
+      <label class="form-label">Nama &amp; E-mel Wakil (Jika Tidak Hadir)</label>
+      <input type="text" id="rsvpWakil" class="form-control" placeholder="Nyatakan nama &amp; e-mel wakil jika tidak dapat hadir">
+    </div>
+
+    <button type="submit" id="btnHantarRsvp" class="btn btn-primary w-100 py-2.5 fw-bold rounded-pill shadow-sm">
+      <i class="bi bi-send-check-fill me-1"></i> HANTAR PENGESAHAN KEHADIRAN
+    </button>
+  </form>
+
+  <!-- BORANG MOD 2: PENDAFTARAN KEHADIRAN QR & INTEGRITY PACT -->
   <form id="formKehadiran" onsubmit="hantarKehadiran(event)">
-    <!-- BUTIRAN AHLI MESYUARAT -->
     <div class="row g-2 mb-3">
       <div class="col-12">
         <label class="form-label">Nama Penuh <span class="text-danger">*</span></label>
@@ -75,7 +105,7 @@
       </div>
     </div>
 
-    <!-- TEKS RASMI INTEGRITY PACT (TELAH DISELARASKAN PENEMPATAN) -->
+    <!-- TEKS RASMI INTEGRITY PACT -->
     <div class="integrity-box">
       <h6 class="text-center mb-3"><i class="bi bi-shield-check me-1"></i> SURAT AKUAN INTEGRITY PACT</h6>
       <p class="mb-3">
@@ -105,24 +135,25 @@
 </div>
 
 <script>
-  // 1. Baca maklumat mesyuarat terus daripada URL pelayar (hasil imbasan QR)
   const urlParams = new URLSearchParams(window.location.search);
+  const pageMode = String(urlParams.get('mode') || urlParams.get('page') || '').trim().toLowerCase();
+
   let meetingParams = {
-    batchKey: urlParams.get('batchKey') || urlParams.get('batch') || "",
+    batchKey: urlParams.get('mesyuarat') || urlParams.get('batchKey') || urlParams.get('batch') || "",
     stage: urlParams.get('stage') || urlParams.get('peringkat') || "",
     bil: urlParams.get('bil') || urlParams.get('bilNumber') || "",
     tahun: urlParams.get('tahun') || urlParams.get('tahunMesyuarat') || "",
-    negeri: urlParams.get('negeri') || ""
+    negeri: urlParams.get('negeri') || "",
+    emel: urlParams.get('emel') || "",
+    status: urlParams.get('status') || "HADIR"
   };
 
-  // Fallback sekiranya batchKey belum dibina secara penuh
   if (!meetingParams.batchKey && meetingParams.bil && meetingParams.tahun) {
     const stageTitle = meetingParams.stage === 'negeri' ? `Jawatan Kuasa SPeKS Negeri (${meetingParams.negeri})` :
                        meetingParams.stage === 'pra' ? 'Jawatan Kuasa Pra SPeKS' : 'Jawatan Kuasa SPeKS Induk';
     meetingParams.batchKey = `Mesyuarat ${stageTitle} ${meetingParams.bil}/ ${meetingParams.tahun}`;
   }
 
-  // 2. Peta Negeri & Daerah terbina (Segera dimuatkan tanpa lengah masa)
   let petaNegeriDaerah = {
     "Ibu Pejabat (HQ)": [
       "Ibu Pejabat Putrajaya", "Bahagian Akuakultur", "Bahagian Dasar dan Perancangan Strategik",
@@ -165,7 +196,6 @@
     }
   }
 
-  // Kemas kini peta secara dinamik jika terdapat tab 'Senarai Daerah & Negeri' khas di Google Sheet
   function muatPetaNegeriDaerahDariServer() {
     if (typeof google !== 'undefined' && google.script && google.script.run) {
       google.script.run
@@ -182,20 +212,85 @@
     }
   }
 
+  function toggleMedanWakilRsvp() {
+    const status = document.getElementById('rsvpStatus').value;
+    const blokWakil = document.getElementById('blokWakilRsvp');
+    if (blokWakil) {
+      blokWakil.style.display = (status === 'TIDAK_HADIR') ? 'block' : 'none';
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
-    // 1. Papar Tajuk Mesyuarat Rasmi daripada URL
-    const tajukMesyuarat = meetingParams.batchKey || 'Pendaftaran Kehadiran Mesyuarat SPeKS';
+    const tajukMesyuarat = meetingParams.batchKey || 'Mesyuarat Jawatankuasa SPeKS';
     document.getElementById('display-mesyuarat-title').innerHTML = `<i class="bi bi-calendar-event me-1 text-primary"></i> ${tajukMesyuarat}`;
-    document.getElementById('display-mesyuarat-sub').innerText = `Sila lengkapkan butiran kehadiran dan akuan Integrity Pact di bawah.`;
 
-    // 2. Isi Dropdown Negeri serta-merta
-    isiDropdownNegeri();
+    if (pageMode === 'rsvp') {
+      document.title = 'Pengesahan Kehadiran Awal (RSVP) - eSPeKS';
+      document.getElementById('bannerTajuk').innerText = 'Pengesahan Kehadiran Mesyuarat (RSVP)';
+      document.getElementById('display-mesyuarat-sub').innerText = 'Sila sahkan status kehadiran anda lebih awal bagi tujuan persiapan urus setia.';
+      document.getElementById('formKehadiran').style.display = 'none';
+      document.getElementById('formRsvp').style.display = 'block';
 
-    // 3. Semak kemas kini data daerah dari Google Sheet di sebalik tabir
-    muatPetaNegeriDaerahDariServer();
+      document.getElementById('rsvpEmel').value = meetingParams.emel.toLowerCase();
+      const statusNorm = String(meetingParams.status || 'HADIR').toUpperCase();
+      document.getElementById('rsvpStatus').value = (statusNorm === 'TIDAK_HADIR') ? 'TIDAK_HADIR' : 'HADIR';
+      toggleMedanWakilRsvp();
+    } else {
+      document.getElementById('display-mesyuarat-sub').innerText = 'Sila lengkapkan butiran kehadiran dan akuan Integrity Pact di bawah.';
+      document.getElementById('formRsvp').style.display = 'none';
+      document.getElementById('formKehadiran').style.display = 'block';
+      isiDropdownNegeri();
+      muatPetaNegeriDaerahDariServer();
+    }
   });
 
-  // Logik Tukar Negeri -> Muat Daerah Berkaitan
+  function hantarRsvp(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnHantarRsvp');
+    const emel = document.getElementById('rsvpEmel').value.trim().toLowerCase();
+    const nama = document.getElementById('rsvpNama').value.trim();
+    const status = document.getElementById('rsvpStatus').value;
+    const wakil = document.getElementById('rsvpWakil').value.trim();
+
+    if (!meetingParams.batchKey || !emel) {
+      Swal.fire('Pautan Tidak Lengkap', 'Maklumat persidangan atau e-mel jemputan tidak ditemui pada pautan ini.', 'warning');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan Pengesahan...';
+
+    const payload = {
+      meetingKey: meetingParams.batchKey,
+      emel: emel,
+      nama: nama,
+      status: status,
+      wakil: status === 'TIDAK_HADIR' ? (wakil || '-') : '-'
+    };
+
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send-check-fill me-1"></i> HANTAR PENGESAHAN KEHADIRAN';
+        if (res && res.success) {
+          Swal.fire({
+            title: 'Pengesahan Direkodkan!',
+            text: `Terima kasih. Status kehadiran anda (${status.replace('_', ' ')}) telah berjaya direkodkan.`,
+            icon: 'success',
+            confirmButtonColor: '#153f6a'
+          });
+        } else {
+          Swal.fire('Gagal', (res && res.message) ? res.message : 'Sila cuba lagi.', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-send-check-fill me-1"></i> HANTAR PENGESAHAN KEHADIRAN';
+        Swal.fire('Ralat Pelayan', err.message || 'Gagal berhubung dengan pelayan.', 'error');
+      })
+      .simpanRekodRsvpMesyuarat(payload);
+  }
+
   function tukarNegeriBertugas() {
     const selNegeri = document.getElementById('negeriBertugas');
     const selDaerah = document.getElementById('daerahBertugas');
