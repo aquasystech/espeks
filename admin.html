@@ -5744,21 +5744,25 @@
       const asalJumlah   = isAddedByOfficer || !origObj ? '-'  : 'RM ' + formatDuit(asalQty * asalHarga);
       const asalHargaTxt = isAddedByOfficer || !origObj ? '-'  : formatDuit(asalHarga);
 
-      // Gambar item pemohon
+      // Gambar item pemohon (menyokong 1 hingga 3 sudut gambar)
       let btnGambarHtml = '';
       if (!isAddedByOfficer && activeApp) {
           const itemImages = activeApp.itemImageUrls || {};
           const senaraiSemuaGambar = activeApp.senaraiGambar || [];
           const itemIdx = idx + 1;
 
-          let targetImgUrl = itemImages[itemIdx] || itemImages[String(itemIdx)];
-          if (!targetImgUrl && senaraiSemuaGambar.length === 1) {
-              targetImgUrl = senaraiSemuaGambar[0].url;
+          let rawTarget = itemImages[itemIdx] || itemImages[String(itemIdx)];
+          let urlsList = Array.isArray(rawTarget) ? rawTarget : (rawTarget ? [rawTarget] : []);
+
+          if (urlsList.length === 0 && senaraiSemuaGambar.length === 1 && globalListItems.length === 1) {
+              urlsList = [senaraiSemuaGambar[0].url];
           }
 
-          if (targetImgUrl) {
+          if (urlsList.length > 0) {
               const cleanItemTitle = String(asalItem || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-              btnGambarHtml = ' <br><button type="button" class="btn btn-sm btn-info text-white py-0 px-2 mt-1 fw-bold" style="font-size:0.68rem; border-radius:10px;" onclick="paparGambarItemModal(\'' + targetImgUrl + '\', \'' + cleanItemTitle + '\')" title="Lihat Lampiran Gambar">📷 Buka Gambar</button>';
+              const encodedUrls = encodeURIComponent(JSON.stringify(urlsList));
+              const labelBil = urlsList.length > 1 ? `📷 Buka Gambar (${urlsList.length} Sudut)` : '📷 Buka Gambar';
+              btnGambarHtml = ' <br><button type="button" class="btn btn-sm btn-info text-white py-0 px-2 mt-1 fw-bold" style="font-size:0.68rem; border-radius:10px;" onclick="paparGambarItemModal(\'' + encodedUrls + '\', \'' + cleanItemTitle + '\')" title="Lihat Lampiran Gambar">' + labelBil + '</button>';
           }
       }
 
@@ -6082,34 +6086,56 @@ function escapeHtmlInduk(value) {
   }
   function escapeAttrInduk(value) { return escapeHtmlInduk(value); }
 
-  // Fungsi Pratonton Gambar Item (Dikekalkan untuk Jadual Standard)
-  function paparGambarItemModal(url, namaItem) {
-    if (!url || url === '#' || url === '-') return;
+  // Fungsi Pratonton Galeri Gambar Item Pelbagai Sudut
+  function paparGambarItemModal(urlOrEncodedList, namaItem) {
+    if (!urlOrEncodedList || urlOrEncodedList === '#' || urlOrEncodedList === '-') return;
 
-    var fileId = '';
-    var m1 = url.match(/id=([a-zA-Z0-9_-]+)/);
-    var m2 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (m1) fileId = m1[1];
-    else if (m2) fileId = m2[1];
+    let urls = [];
+    try {
+      const decoded = decodeURIComponent(urlOrEncodedList);
+      if (decoded.startsWith('[')) {
+        urls = JSON.parse(decoded);
+      } else {
+        urls = [urlOrEncodedList];
+      }
+    } catch (e) {
+      urls = [urlOrEncodedList];
+    }
 
-    var imgDisplayUrl = fileId ? 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w800' : url;
+    urls = urls.filter(u => u && u !== '#' && u !== '-');
+    if (urls.length === 0) return;
+
+    const toThumb = (u) => {
+      const m1 = u.match(/id=([a-zA-Z0-9_-]+)/);
+      const m2 = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const fid = m1 ? m1[1] : (m2 ? m2[1] : '');
+      return fid ? 'https://drive.google.com/thumbnail?id=' + fid + '&sz=w900' : u;
+    };
+
+    const galeriHtml = urls.map((u, i) => {
+      const thumbUrl = toThumb(u);
+      return `
+        <div class="mb-3 p-2 border rounded bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-1 px-1">
+            <span class="badge bg-primary">Sudut ${i + 1} daripada ${urls.length}</span>
+            <a href="${u}" target="_blank" class="small text-decoration-none fw-bold">
+              <i class="bi bi-box-arrow-up-right me-1"></i>Buka Saiz Penuh
+            </a>
+          </div>
+          <div style="max-height:360px; min-height:160px; display:flex; align-items:center; justify-content:center; background:#ffffff; border-radius:6px; border:1px solid #e2e8f0; overflow:hidden;">
+            <img src="${thumbUrl}" style="max-width:100%; max-height:350px; object-fit:contain;" alt="Sudut ${i + 1}" onerror="this.onerror=null; this.src='https://placehold.co/400x300/e9ecef/555?text=Imej+Sedang+Diproses+Drive';">
+          </div>
+        </div>
+      `;
+    }).join('');
 
     Swal.fire({
-      title: '<span style="font-size:16px; color:#153f6a; font-weight:bold;">📷 Gambar Item: ' + escapeHtmlInduk(namaItem || 'Bantuan') + '</span>',
-      html: '<div style="text-align:center; padding:10px;">' +
-              '<div style="max-height:400px; min-height:180px; display:flex; align-items:center; justify-content:center; background:#f8f9fa; border-radius:8px; border:1px solid #ddd; overflow:hidden;">' +
-                '<img src="' + imgDisplayUrl + '" style="max-width:100%; max-height:380px; object-fit:contain; border-radius:6px;" alt="Gambar Item" onerror="this.onerror=null; this.src=\'https://placehold.co/400x300/e9ecef/555?text=Imej+Sedang+Diproses+Drive\';">' +
-              '</div>' +
-              '<div class="mt-3">' +
-                '<a href="' + url + '" target="_blank" class="btn btn-sm btn-outline-primary" style="font-size:12px; border-radius:20px; text-decoration:none;">' +
-                  '<i class="bi bi-box-arrow-up-right me-1"></i> Buka Imej Asal di Google Drive' +
-                '</a>' +
-              '</div>' +
-            '</div>',
+      title: '<span style="font-size:16px; color:#153f6a; font-weight:bold;">📷 Galeri Item: ' + escapeHtmlInduk(namaItem || 'Bantuan') + ' (' + urls.length + ' Gambar)</span>',
+      html: '<div style="text-align:center; padding:6px; max-height:68vh; overflow-y:auto;">' + galeriHtml + '</div>',
       showConfirmButton: true,
-      confirmButtonText: '✕ Tutup Pratonton',
+      confirmButtonText: '✕ Tutup Galeri',
       confirmButtonColor: '#153f6a',
-      width: '540px',
+      width: '620px',
       padding: '15px',
       backdrop: 'rgba(21, 63, 106, 0.7)',
       allowOutsideClick: true
