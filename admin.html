@@ -13703,9 +13703,35 @@ function bukaDokumenSelamat(fileId, fileName, fallbackUrl) {
     if (!bodyEl) return;
 
     const bantuanHtml = p.pernahTerimaBantuan
-      ? `<div class="alert alert-success py-2 px-3 small mb-3">
-           <strong><i class="bi bi-check-circle-fill me-1"></i> Rekod Bantuan SPeKS Terdahulu:</strong>
-           <ul class="mb-0 mt-1 ps-3">${p.bantuanList.map(b => `<li>${escapeHtmlInduk(b)}</li>`).join('')}</ul>
+      ? `<div class="card border-success mb-3 shadow-sm">
+           <div class="card-header bg-success bg-opacity-10 border-success py-2 px-3">
+             <span class="fw-bold small text-success"><i class="bi bi-check-circle-fill me-1"></i> Rekod Bantuan SPeKS Terdahulu</span>
+           </div>
+           <div class="table-responsive">
+             <table class="table table-sm table-bordered mb-0 small align-middle">
+               <thead class="table-light">
+                 <tr>
+                   <th class="text-center" style="width: 90px;">Tahun</th>
+                   <th>Item / Bantuan Diterima</th>
+                   <th class="text-end" style="width: 145px;">Nilai Bantuan</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 ${p.bantuanList.map(b => {
+                   const isObj = (b && typeof b === 'object');
+                   const tahun = isObj ? (b.tahun || '-') : '-';
+                   const item = isObj ? (b.item || '-') : String(b || '-');
+                   const nilai = isObj ? (b.nilai || '-') : '-';
+                   return `
+                     <tr>
+                       <td class="fw-bold text-center">${escapeHtmlInduk(tahun)}</td>
+                       <td>${escapeHtmlInduk(item)}</td>
+                       <td class="fw-bold text-end text-nowrap">${escapeHtmlInduk(nilai)}</td>
+                     </tr>`;
+                 }).join('')}
+               </tbody>
+             </table>
+           </div>
          </div>`
       : `<div class="alert alert-secondary py-2 px-3 small mb-3">
            <i class="bi bi-info-circle me-1"></i> Tiada rekod bantuan SPeKS terdahulu dicatatkan bagi penternak ini.
