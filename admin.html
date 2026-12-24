@@ -9746,7 +9746,7 @@ let monthlyTrendChartInstance = null;
         : '<span class="text-muted fst-italic" title="Rekod sejarah penternak (2021–2025)">Rekod Sejarah</span>';
 
       const paparanKelulusan = d.kelulusan > 0
-        ? `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">${d.kelulusan.toLocaleString('en-US')}</span>`
+        ? `<span class="fw-bold text-success">${d.kelulusan.toLocaleString('en-US')}</span>`
         : '<span class="text-muted">0</span>';
 
       const paparanPenerima = bilPenerimaTahunIni > 0
@@ -9880,9 +9880,9 @@ let monthlyTrendChartInstance = null;
       if (!count || count === 0) {
         return '<span class="text-muted opacity-50">-</span>';
       } else if (count > 5) {
-        return `<span class="badge bg-danger rounded-pill px-2 py-1 shadow-sm fw-bold">${count}</span>`;
+        return `<span class="fw-bold text-danger">${count}</span>`;
       } else {
-        return `<span class="badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold">${count}</span>`;
+        return `<span class="fw-bold text-warning-emphasis">${count}</span>`;
       }
     };
 
@@ -9916,7 +9916,7 @@ let monthlyTrendChartInstance = null;
           <td>${renderBadgeCell(d.picHq)}</td>
           <td>${renderBadgeCell(d.praSpeks)}</td>
           <td>${renderBadgeCell(d.induk)}</td>
-          <td class="bg-primary bg-opacity-10 fw-bold text-primary">${belumProses > 0 ? `<span class="badge bg-primary px-2 py-1">${belumProses}</span>` : '<span class="text-muted">-</span>'}</td>
+          <td class="bg-primary bg-opacity-10 fw-bold text-primary">${belumProses > 0 ? belumProses : '<span class="text-muted">-</span>'}</td>
           <td class="text-success fw-bold">${d.selesaiLulus > 0 ? d.selesaiLulus : '<span class="text-muted">-</span>'}</td>
           <td class="text-danger fw-bold">${d.selesaiTolak > 0 ? d.selesaiTolak : '<span class="text-muted">-</span>'}</td>
           <td class="fw-bold bg-light">${totalGrp}</td>
