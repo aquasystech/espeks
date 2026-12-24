@@ -1121,6 +1121,49 @@
         </div>
       </div>
 
+      <!-- RINGKASAN PRESTASI SPEKS MENGIKUT TAHUN (PERMOHONAN, KELULUSAN & PENERIMA UNIK) -->
+      <div class="row g-3 mb-4" id="ringkasan-tahunan-speks-card">
+        <div class="col-12">
+          <div class="card border shadow-sm p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+              <div>
+                <h6 class="fw-bold text-dark mb-0" id="tajukRingkasanTahunanSpeks">
+                  <i class="bi bi-calendar3 text-primary me-2"></i>Ringkasan Prestasi Permohonan, Kelulusan &amp; Penerima Bantuan SPeKS Mengikut Tahun
+                </h6>
+                <small class="text-muted d-block" style="font-size: 0.72rem;" id="subtajukRingkasanTahunanSpeks">
+                  Menggabungkan rekod sejarah bantuan (2021–2025) dan permohonan dalam sistem mengikut skop wilayah anda.
+                </small>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 fw-bold" id="badgeWilayahTahunanSpeks" style="font-size: 0.75rem;">
+                Skop: Memuatkan...
+              </span>
+            </div>
+
+            <div class="table-responsive border rounded-3">
+              <table class="table table-bordered table-hover table-sm align-middle text-center mb-0" style="font-size: 0.82rem;">
+                <thead id="theadRingkasanTahunanSpeks" class="table-dark text-nowrap">
+                  <tr>
+                    <th style="width: 110px;">Tahun</th>
+                    <th>Jumlah Permohonan</th>
+                    <th>Jumlah Kelulusan</th>
+                    <th>Jumlah Penerima Bantuan (Unik)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRingkasanTahunanSpeks">
+                  <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">Menjana statistik tahunan...</td>
+                  </tr>
+                </tbody>
+                <tfoot id="tfootRingkasanTahunanSpeks" class="table-light fw-bold border-top border-2"></tfoot>
+              </table>
+            </div>
+            <small class="text-muted d-block mt-2" style="font-size: 0.72rem;">
+              <i class="bi bi-info-circle me-1"></i> <b>Nota:</b> <i>Jumlah Penerima Bantuan (Unik)</i> dikira berdasarkan No. Kad Pengenalan / SSM unik bagi tahun tersebut (penerima yang mendapat lebih daripada 1 kelulusan dalam tahun sama dikira sebagai 1 penerima).
+            </small>
+          </div>
+        </div>
+      </div>
+      
       <!-- ROW MATRIKS ADAPTIF: NEGERI/DAERAH VS PERINGKAT TINDAKAN PENILAIAN -->
       <div class="row g-3 mb-4">
         <div class="col-12">
@@ -9045,6 +9088,11 @@ let monthlyTrendChartInstance = null;
 
       const groups = Object.keys(groupStats).sort();
 
+      // BINA RINGKASAN PRESTASI MENGIKUT TAHUN (WILAYAH AUTOMATIK, RM UNTUK HQ SAHAJA)
+      if (typeof binaJadualRingkasanTahunanSpeks === 'function') {
+        binaJadualRingkasanTahunanSpeks();
+      }
+
       // BINA MATRIKS TINDAKAN: NEGERI / DAERAH VS PERINGKAT PENILAIAN
       binaMatriksNegeriPeringkat(dataset);
 
@@ -9481,6 +9529,262 @@ let monthlyTrendChartInstance = null;
     }
   }
 
+  // =========================================================================
+  // JADUAL RINGKASAN PRESTASI MENGIKUT TAHUN (WILAYAH AUTOMATIK & RM HQ SAHAJA)
+  // =========================================================================
+  function binaJadualRingkasanTahunanSpeks() {
+    const thead = document.getElementById('theadRingkasanTahunanSpeks');
+    const tbody = document.getElementById('tbodyRingkasanTahunanSpeks');
+    const tfoot = document.getElementById('tfootRingkasanTahunanSpeks');
+    const badgeWilayah = document.getElementById('badgeWilayahTahunanSpeks');
+    const subtajukEl = document.getElementById('subtajukRingkasanTahunanSpeks');
+    if (!thead || !tbody || !currentUser) return;
+
+    const roleUpper = String(currentUser.role || '').toUpperCase().trim();
+    const userNegeri = String(currentUser.negeri || '').trim();
+    const userDaerah = String(currentUser.daerah || '').trim();
+
+    // Tentukan skop peranan: HQ vs Negeri (PPN) vs Daerah (PPD)
+    const isHQRole = roleUpper.includes('URUSETIA') ||
+                     roleUpper.includes('FA HQ') ||
+                     roleUpper.includes('PIC HQ') ||
+                     roleUpper.includes('PRA') ||
+                     roleUpper.includes('INDUK');
+    const isPPDRole = !isHQRole && roleUpper.includes('PPD');
+    const isNegeriRole = !isHQRole && !isPPDRole && (roleUpper.includes('PPN') || roleUpper.includes('NEGERI'));
+
+    // Paparkan label skop wilayah pada lencana
+    if (badgeWilayah) {
+      if (isHQRole) {
+        badgeWilayah.innerHTML = '<i class="bi bi-globe-asia-australia me-1"></i> Skop: Seluruh Negara (Malaysia)';
+      } else if (isNegeriRole) {
+        badgeWilayah.innerHTML = `<i class="bi bi-building me-1"></i> Skop: Negeri ${escapeHtmlInduk(userNegeri || '-')}`;
+      } else {
+        badgeWilayah.innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i> Skop: Daerah ${escapeHtmlInduk(userDaerah || '-')}, ${escapeHtmlInduk(userNegeri || '-')}`;
+      }
+    }
+
+    if (subtajukEl) {
+      subtajukEl.textContent = isHQRole
+        ? 'Memaparkan jumlah permohonan, kelulusan rasmi, penerima unik, dan nilai bantuan diluluskan (RM) peringkat nasional.'
+        : 'Memaparkan jumlah permohonan, kelulusan rasmi, dan bilangan penerima bantuan unik mengikut skop wilayah anda.';
+    }
+
+    // Lajur Nilai Bantuan (RM) hanya dijana di DOM jika peranan ialah HQ sahaja
+    thead.innerHTML = `
+      <tr>
+        <th style="width: 110px;">Tahun</th>
+        <th>Jumlah Permohonan</th>
+        <th>Jumlah Kelulusan</th>
+        <th>Jumlah Penerima Bantuan (Unik)</th>
+        ${isHQRole ? '<th class="bg-success text-white">Nilai Bantuan Diluluskan (RM)</th>' : ''}
+      </tr>
+    `;
+
+    // Jika data direktori penternak (2021-2025) belum dimuatkan, tarik sekali dan render semula
+    if ((!allPenternakData || allPenternakData.length === 0) && !window._sedangMuatPenternakUntukDash) {
+      window._sedangMuatPenternakUntukDash = true;
+      tbody.innerHTML = `<tr><td colspan="${isHQRole ? 5 : 4}" class="text-center py-3 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Menyelaraskan rekod sejarah 2021–2025 &amp; data semasa...</td></tr>`;
+      google.script.run
+        .withSuccessHandler(res => {
+          window._sedangMuatPenternakUntukDash = false;
+          if (res && res.success) {
+            allPenternakData = res.penternakList || [];
+          }
+          binaJadualRingkasanTahunanSpeks();
+        })
+        .withFailureHandler(() => {
+          window._sedangMuatPenternakUntukDash = false;
+          binaJadualRingkasanTahunanSpeks();
+        })
+        .dapatkanSenaraiPenternakWilayah({
+          role: currentUser.role,
+          negeri: userNegeri,
+          daerah: userDaerah
+        });
+      return;
+    }
+
+    // Struktur pengumpulan data mengikut tahun:
+    // yearStats[tahun] = { permohonan: 0, kelulusan: 0, penerimaSet: Set(), nilaiRM: 0, adaRekodSistem: false }
+    const yearStats = {};
+    const ensureYear = (yr) => {
+      if (!yearStats[yr]) {
+        yearStats[yr] = {
+          permohonan: 0,
+          kelulusan: 0,
+          penerimaSet: new Set(),
+          nilaiRM: 0,
+          adaRekodSistem: false
+        };
+      }
+      return yearStats[yr];
+    };
+
+    const parseMoneyClean = (val) => {
+      if (val === null || val === undefined || val === '' || val === '-') return 0;
+      const num = parseFloat(String(val).replace(/RM/gi, '').replace(/,/g, '').trim());
+      return isNaN(num) ? 0 : num;
+    };
+
+    // 1. Kumpul rekod sejarah bantuan (2021–2025) daripada allPenternakData (sudah ditapis wilayah oleh pelayan)
+    (allPenternakData || []).forEach(p => {
+      if (!p || !p.pernahTerimaBantuan || !Array.isArray(p.bantuanList)) return;
+
+      // Penapisan keselamatan tambahan di klien mengikut wilayah pegawai
+      if (isNegeriRole && userNegeri) {
+        if (!(p.negeriList || []).some(n => String(n).toLowerCase().trim() === userNegeri.toLowerCase())) return;
+      } else if (isPPDRole && userDaerah) {
+        const matchDae = (p.tapakList || []).some(t =>
+          (!userNegeri || String(t.negeri || '').toLowerCase().trim() === userNegeri.toLowerCase()) &&
+          String(t.daerah || '').toLowerCase().trim() === userDaerah.toLowerCase()
+        );
+        if (!matchDae) return;
+      }
+
+      const idUnikPenternak = String(p.ic || p.nama || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+      p.bantuanList.forEach(b => {
+        const tahunRaw = (b && typeof b === 'object') ? String(b.tahun || '').trim() : '';
+        const mTahun = tahunRaw.match(/\b(20\d{2})\b/);
+        if (!mTahun) return;
+        const yr = mTahun[1];
+
+        const stObj = ensureYear(yr);
+        stObj.kelulusan += 1;
+        if (idUnikPenternak) stObj.penerimaSet.add(idUnikPenternak);
+        if (isHQRole && b && typeof b === 'object') {
+          stObj.nilaiRM += parseMoneyClean(b.nilai);
+        }
+      });
+    });
+
+    // 2. Kumpul rekod permohonan & kelulusan semasa daripada allAppData (2026 dan seterusnya)
+    (allAppData || []).forEach(app => {
+      if (!app) return;
+
+      // Tapis ikut skop wilayah pegawai
+      const appNeg = String(getNegeriPerusahaan(app) || app.negeri || '').toLowerCase().trim();
+      const appDae = String(getDaerahPerusahaan(app) || app.daerah || '').toLowerCase().trim();
+
+      if (roleUpper === 'PIC HQ') {
+        const uEmel = String(currentUser.emel || '').toLowerCase().trim();
+        if (String(app.picHQAssigned || '').toLowerCase().trim() !== uEmel) return;
+      } else if (isNegeriRole && userNegeri) {
+        if (appNeg !== userNegeri.toLowerCase()) return;
+      } else if (isPPDRole && userNegeri) {
+        if (appNeg !== userNegeri.toLowerCase()) return;
+        if (userDaerah && appDae !== userDaerah.toLowerCase()) return;
+      }
+
+      // Ekstrak tahun permohonan
+      let yr = '';
+      const dateStr = String(app.tarikh || '').trim();
+      const mDate = dateStr.match(/\b(20\d{2})\b/);
+      if (mDate) yr = mDate[1];
+      else {
+        const mId = String(app.id || '').match(/-(20\d{2})-/);
+        if (mId) yr = mId[1];
+      }
+      if (!yr) return;
+
+      const stObj = ensureYear(yr);
+      stObj.adaRekodSistem = true;
+      stObj.permohonan += 1;
+
+      const stNorm = normaliseStatus(app.status);
+      const isLulus = (
+        stNorm === 'DILULUSKAN' ||
+        stNorm === 'SERAHAN SEBAHAGIAN' ||
+        stNorm === 'SELESAI SERAH BANTUAN'
+      );
+
+      if (isLulus) {
+        stObj.kelulusan += 1;
+        const idUnik = String(app.ic || app['No Kad Pengenalan'] || app.nama || app.id || '')
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '');
+        if (idUnik) stObj.penerimaSet.add(idUnik);
+
+        if (isHQRole) {
+          const nilaiDiluluskan = parseMoneyClean(
+            app.nilaiDiluluskan ||
+            app['Nilai Diluluskan (RM)'] ||
+            app['Nilai Total'] ||
+            app.nilaiTotal ||
+            0
+          );
+          stObj.nilaiRM += nilaiDiluluskan;
+        }
+      }
+    });
+
+    const senaraiTahun = Object.keys(yearStats).sort((a, b) => Number(a) - Number(b));
+
+    if (senaraiTahun.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${isHQRole ? 5 : 4}" class="text-center py-4 text-muted">Tiada rekod permohonan atau bantuan ditemui bagi wilayah ini.</td></tr>`;
+      if (tfoot) tfoot.innerHTML = '';
+      return;
+    }
+
+    let totPermohonan = 0;
+    let totKelulusan = 0;
+    let totNilaiRM = 0;
+    const allYearsPenerimaUnikSet = new Set();
+
+    tbody.innerHTML = senaraiTahun.map(yr => {
+      const d = yearStats[yr];
+      const bilPenerimaTahunIni = d.penerimaSet.size;
+
+      totPermohonan += d.permohonan;
+      totKelulusan += d.kelulusan;
+      totNilaiRM += d.nilaiRM;
+      d.penerimaSet.forEach(id => allYearsPenerimaUnikSet.add(id));
+
+      const paparanPermohonan = d.adaRekodSistem
+        ? `<span class="fw-bold text-primary">${d.permohonan.toLocaleString('en-US')}</span>`
+        : '<span class="text-muted fst-italic" title="Rekod sejarah penternak (2021–2025)">Rekod Sejarah</span>';
+
+      const paparanKelulusan = d.kelulusan > 0
+        ? `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-bold">${d.kelulusan.toLocaleString('en-US')}</span>`
+        : '<span class="text-muted">0</span>';
+
+      const paparanPenerima = bilPenerimaTahunIni > 0
+        ? `<span class="fw-bold text-dark">${bilPenerimaTahunIni.toLocaleString('en-US')}</span>`
+        : '<span class="text-muted">0</span>';
+
+      const kolumRMHtml = isHQRole
+        ? `<td class="fw-bold text-success text-end pe-3">RM ${formatDuit(d.nilaiRM)}</td>`
+        : '';
+
+      return `
+        <tr>
+          <td class="fw-bold bg-light text-dark">${escapeHtmlInduk(yr)}</td>
+          <td>${paparanPermohonan}</td>
+          <td>${paparanKelulusan}</td>
+          <td>${paparanPenerima}</td>
+          ${kolumRMHtml}
+        </tr>
+      `;
+    }).join('');
+
+    if (tfoot) {
+      const footerRMHtml = isHQRole
+        ? `<td class="bg-success text-white fw-bold text-end pe-3 fs-6">RM ${formatDuit(totNilaiRM)}</td>`
+        : '';
+
+      tfoot.innerHTML = `
+        <tr class="table-secondary border-top border-2">
+          <td class="fw-bold text-uppercase">JUMLAH</td>
+          <td class="fw-bold text-primary">${totPermohonan > 0 ? totPermohonan.toLocaleString('en-US') : '-'}</td>
+          <td class="fw-bold text-success">${totKelulusan.toLocaleString('en-US')}</td>
+          <td class="fw-bold text-dark" title="Jumlah penerima unik merentasi semua tahun">${allYearsPenerimaUnikSet.size.toLocaleString('en-US')} <small class="text-muted fw-normal">(Unik)</small></td>
+          ${footerRMHtml}
+        </tr>
+      `;
+    }
+  }
+  
   // =========================================================================
   // 3. FUNGSI PENJANAAN MATRIKS: NEGERI/DAERAH VS PERINGKAT TINDAKAN
   // =========================================================================
