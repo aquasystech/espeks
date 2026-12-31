@@ -50,7 +50,7 @@
       margin: 0;
     }
 
-    /* LOGIN UI - INTERACTIVE PARTICLE CONSTELLATION */
+    /* LOGIN UI - INTERACTIVE PARTICLE CONSTELLATION & DARK GLASSMORPHISM */
     #login-section {
       min-height: 100vh;
       display: flex;
@@ -73,12 +73,114 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 440px;
-      padding: 32px 28px;
-      border-radius: 10px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
-      background: rgba(255, 255, 255, 0.98);
-      border-top: 4px solid var(--accent-gold);
+      max-width: 430px;
+      padding: 36px 30px 26px;
+      border-radius: 20px !important;
+      background: rgba(15, 28, 48, 0.72) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border: 1px solid rgba(56, 189, 248, 0.32) !important;
+      border-top: 1px solid rgba(125, 211, 252, 0.52) !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+    }
+    .login-card .login-title {
+      color: #38bdf8 !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.3px;
+    }
+    .login-card .login-subtitle {
+      color: #cbd5e1 !important;
+    }
+    .login-card .glass-input-group {
+      position: relative;
+    }
+    .login-card .glass-input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .login-card input.form-control {
+      background: rgba(30, 41, 59, 0.68) !important;
+      border: 1px solid rgba(148, 163, 184, 0.35) !important;
+      border-radius: 10px !important;
+      color: #ffffff !important;
+      padding: 11px 14px 11px 40px !important;
+      font-size: 0.92rem !important;
+      transition: all 0.2s ease;
+    }
+    .login-card input.form-control.no-icon {
+      padding-left: 14px !important;
+    }
+    .login-card input.form-control::placeholder {
+      color: #94a3b8 !important;
+      opacity: 1;
+    }
+    .login-card input.form-control:focus {
+      background: rgba(30, 41, 59, 0.92) !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+      outline: none;
+    }
+    .login-card .btn-glass-login {
+      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
+      border: 1px solid rgba(125, 211, 252, 0.35) !important;
+      border-radius: 10px !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.5px;
+      padding: 11px !important;
+      box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.5);
+      transition: all 0.2s ease;
+    }
+    .login-card .btn-glass-login:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -4px rgba(2, 132, 199, 0.65);
+    }
+    .login-card .btn-glass-register {
+      background: rgba(30, 58, 138, 0.28) !important;
+      border: 1px solid rgba(56, 189, 248, 0.45) !important;
+      border-radius: 10px !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.5px;
+      padding: 10px !important;
+      transition: all 0.2s ease;
+    }
+    .login-card .btn-glass-register:hover {
+      background: rgba(56, 189, 248, 0.2) !important;
+      border-color: #38bdf8 !important;
+    }
+    .login-card .glass-forgot-link {
+      color: #fca5a5 !important;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .login-card .glass-forgot-link:hover {
+      color: #fecaca !important;
+      text-decoration: underline;
+    }
+    .login-card .glass-footer-note {
+      color: #94a3b8 !important;
+      font-size: 0.74rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding-top: 12px;
+      margin-top: 14px;
+    }
+    .login-card .btn-eye-glass {
+      color: #94a3b8 !important;
+      z-index: 6;
+    }
+    .login-card .btn-eye-glass:hover {
+      color: #ffffff !important;
     }
 
     /* LAYOUT UTAMA: EXECUTIVE NAVY SIDEBAR + WORKSPACE */
@@ -689,63 +791,83 @@
 <!-- Login Section -->
 <div id="login-section">
   <canvas id="loginParticleCanvas" aria-hidden="true"></canvas>
-  <div class="login-card text-center shadow-lg">
-    <img src="Logo-Jabatan-Perikanan-1.png" width="120" class="mb-3">
-    <h5 class="fw-bold text-primary mb-1">Portal Penilaian SPeKS</h5>
-    <p class="text-muted small mb-4">Sistem Penyampaian Khidmat Sokongan Akuakultur</p>
+  <div class="login-card text-center">
+    <img src="Logo-Jabatan-Perikanan-1.png" width="115" class="mb-3" style="filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45));">
+    <h5 class="login-title mb-1">Portal Penilaian SPeKS</h5>
+    <p class="login-subtitle small mb-4">Sistem Penyampaian Khidmat Sokongan Akuakultur</p>
     
     <div id="login-form">
-      <div class="mb-3">
-        <input type="email" id="email" class="form-control form-control-lg fs-6" placeholder="Alamat E-mel Rasmi">
-      </div>
-      <div class="mb-4 position-relative">
-        <input type="password" id="pass" class="form-control form-control-lg fs-6 pe-5" placeholder="Kata Laluan" required>
-        <button class="btn position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 text-secondary" type="button" onclick="togglePasswordVisibility('pass', this)">
-          <i class="bi bi-eye"></i>
-        </button>
-      </div>
-      
-      <button class="btn btn-primary w-100 py-2 mb-2 fw-bold shadow-sm" onclick="handleLogin()">LOG MASUK</button>
-      <button class="btn btn-outline-primary w-100 py-2 mb-3 fw-bold shadow-sm" onclick="toggleForms('register')">DAFTAR AKAUN</button>
+      <form onsubmit="event.preventDefault(); handleLogin();" autocomplete="on">
+        <div class="mb-3 glass-input-group">
+          <i class="bi bi-envelope glass-input-icon"></i>
+          <input type="email" id="email" name="email" autocomplete="username" class="form-control" placeholder="Alamat E-mel Rasmi (@dof.gov.my)" required>
+        </div>
+        <div class="mb-4 glass-input-group">
+          <i class="bi bi-lock glass-input-icon"></i>
+          <input type="password" id="pass" name="password" autocomplete="current-password" class="form-control pe-5" placeholder="Kata Laluan" required>
+          <button class="btn position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 btn-eye-glass" type="button" onclick="togglePasswordVisibility('pass', this)">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        
+        <button type="submit" class="btn btn-glass-login w-100 mb-2">LOG MASUK</button>
+        <button type="button" class="btn btn-glass-register w-100 mb-3" onclick="toggleForms('register')">DAFTAR AKAUN</button>
+      </form>
       
       <div class="text-center">
-        <a href="javascript:void(0)" class="small text-danger text-decoration-none" onclick="toggleForms('activate')">Lupa Password?</a>
+        <a href="javascript:void(0)" class="glass-forgot-link" onclick="toggleForms('activate')">Lupa Password?</a>
       </div>
     </div>
 
     <div id="registration-form" style="display:none;">
-      <h6 class="fw-bold mt-2">Pendaftaran Pegawai</h6>
-      <p class="text-muted small">Masukkan e-mel rasmi. Sistem akan mencari kelayakan anda secara automatik.</p>
-      <input type="email" id="reg-email" class="form-control mb-3" placeholder="contoh: syedyusuf03@gmail.com">
-      <button class="btn btn-primary w-100 mb-2" onclick="handleRegistration()">Semak Kelayakan Daftar</button>
-      <button class="btn btn-link btn-sm text-decoration-none" onclick="toggleForms('login')">Kembali ke Log Masuk</button>
+      <h6 class="fw-bold mt-2 text-info">Pendaftaran Pegawai</h6>
+      <p class="login-subtitle small">Masukkan e-mel rasmi. Sistem akan mencari kelayakan anda secara automatik.</p>
+      <div class="mb-3 glass-input-group">
+        <i class="bi bi-envelope glass-input-icon"></i>
+        <input type="email" id="reg-email" class="form-control" placeholder="contoh: nama@dof.gov.my">
+      </div>
+      <button type="button" class="btn btn-glass-login w-100 mb-2" onclick="handleRegistration()">Semak Kelayakan Daftar</button>
+      <button type="button" class="btn btn-link btn-sm text-info text-decoration-none" onclick="toggleForms('login')">Kembali ke Log Masuk</button>
     </div>
 
     <div id="activation-form" style="display:none;">
-      <h6 class="fw-bold mt-2">Lupa Password</h6>
-      <input type="email" id="email-activate" class="form-control mb-3" placeholder="Alamat E-mel Rasmi">
-      <button type="button" class="btn btn-success w-100 mb-2" onclick="handleActivationRequest()">Hantar Pautan</button>
-      <button type="button" class="btn btn-link btn-sm text-decoration-none" onclick="toggleForms('login')">Kembali</button>
+      <h6 class="fw-bold mt-2 text-info">Lupa Password</h6>
+      <p class="login-subtitle small">Masukkan alamat e-mel rasmi untuk menerima pautan tetapan semula kata laluan.</p>
+      <div class="mb-3 glass-input-group">
+        <i class="bi bi-envelope glass-input-icon"></i>
+        <input type="email" id="email-activate" class="form-control" placeholder="Alamat E-mel Rasmi (@dof.gov.my)">
+      </div>
+      <button type="button" class="btn btn-success w-100 py-2 fw-bold mb-2" style="border-radius:10px !important;" onclick="handleActivationRequest()">Hantar Pautan</button>
+      <button type="button" class="btn btn-link btn-sm text-info text-decoration-none" onclick="toggleForms('login')">Kembali</button>
     </div>
 
     <div id="reset-password-form" style="display:none;">
-      <h6 class="fw-bold mt-2 text-danger">Lengkapkan Profil dan Password</h6>
-      <p class="text-muted small">Sila masukkan nama penuh anda dan tetapkan kata laluan baru.</p>
-      <input type="text" id="new-name" class="form-control mb-2" placeholder="Nama Penuh Anda (Huruf Besar)">
-      <div class="mb-2 position-relative">
+      <h6 class="fw-bold mt-2 text-warning">Lengkapkan Profil dan Password</h6>
+      <p class="login-subtitle small">Sila masukkan nama penuh anda dan tetapkan kata laluan baru.</p>
+      <div class="mb-2 glass-input-group">
+        <i class="bi bi-person glass-input-icon"></i>
+        <input type="text" id="new-name" class="form-control" placeholder="Nama Penuh Anda (Huruf Besar)">
+      </div>
+      <div class="mb-2 glass-input-group">
+        <i class="bi bi-lock glass-input-icon"></i>
         <input type="password" id="new-pass" class="form-control pe-5" placeholder="Password Baru" required>
-        <button class="btn position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 text-secondary" type="button" onclick="togglePasswordVisibility('new-pass', this)">
+        <button class="btn position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 btn-eye-glass" type="button" onclick="togglePasswordVisibility('new-pass', this)">
           <i class="bi bi-eye"></i>
         </button>
       </div>
-      <div class="mb-3 position-relative">
+      <div class="mb-3 glass-input-group">
+        <i class="bi bi-shield-lock glass-input-icon"></i>
         <input type="password" id="confirm-pass" class="form-control pe-5" placeholder="Sahkan Password Baru" required>
-        <button class="btn position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 text-secondary" type="button" onclick="togglePasswordVisibility('confirm-pass', this)">
+        <button class="btn position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 btn-eye-glass" type="button" onclick="togglePasswordVisibility('confirm-pass', this)">
           <i class="bi bi-eye"></i>
         </button>
       </div>
-      <button class="btn btn-danger w-100" onclick="handleResetPassword()">Simpan Maklumat</button>
-      <button class="btn btn-link btn-sm text-decoration-none mt-2" onclick="toggleForms('login')">Batal</button>
+      <button type="button" class="btn btn-danger w-100 py-2 fw-bold" style="border-radius:10px !important;" onclick="handleResetPassword()">Simpan Maklumat</button>
+      <button type="button" class="btn btn-link btn-sm text-info text-decoration-none mt-2" onclick="toggleForms('login')">Batal</button>
+    </div>
+
+    <div class="glass-footer-note">
+      Akses Terhad Pegawai Jabatan Perikanan Malaysia
     </div>
   </div>
 </div>
